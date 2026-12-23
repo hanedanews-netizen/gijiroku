@@ -20,9 +20,25 @@
 .stat-panel{border:1px solid #d3dfe6;background:#fff;padding:12px;border-radius:8px}.stat-panel h3{margin:0}.category-filters label{display:inline-flex;align-items:center;gap:4px;background:white;border:1px solid #d3dfe6;border-radius:5px;padding:5px}.category-filters input{width:auto}.no-print[hidden]{display:none}
 @media(max-width:560px){.mode-line{padding:10px}.mode-line .rec{max-width:94%}.mode-chat .rec{grid-template-columns:minmax(75px,27%) 1fr}.controls button{padding:7px 9px}.rec{padding:8px}}
 @media print{@page{size:A4;margin:14mm}body{background:white;color:#000}header,footer,nav,.no-print,button,select,main>section:not(#view),main>.note{display:none!important}main{max-width:none;padding:0}.record-view{display:block}.rec{break-inside:auto;margin:8px 0}.rec-name{break-after:avoid}.mode-line .rec{max-width:100%;margin:6px 0}.mode-line{background:white!important}.tablewrap,.mode-table{overflow:visible}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+.original-layout{margin:12px 0;padding:10px;background:white;border:1px solid #c9d7e0;border-radius:8px;white-space:normal;text-align:left;color:#18333b;min-width:0;max-width:100%;break-inside:avoid}
+.original-layout figcaption{display:flex;gap:7px;flex-wrap:wrap;font-size:.9rem}
+.layout-stage{overflow-x:auto;margin-top:6px;min-height:100px;background:#fff;text-align:center}
+.layout-stage img{width:100%;height:auto;display:block;max-width:100%;margin:auto}
+.layout-stage img[hidden]{display:none}
+.layout-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:.82rem}
+.layout-controls button{font-size:.82rem;padding:5px 9px}
+.layout-expanded .layout-stage img{width:1040px;min-width:1040px;max-width:none}
+.layout-extracted{font-size:.85rem;white-space:normal;margin:6px 0;color:#526b70}
+.layout-extracted .body{white-space:pre-wrap}
+.mode-line .rec.has-layout{max-width:100%;align-self:stretch}
+.mode-chat .rec.has-layout{display:block}
+.mode-table .original-layout{min-width:260px}
+.layout-gallery{display:grid;gap:12px}
+@media print{.original-layout{margin:0;padding:0;border:0;break-before:page;break-inside:avoid}.original-layout figcaption{font-size:10px}.layout-stage{overflow:visible}.layout-stage img,.layout-expanded .layout-stage img{max-width:100%;width:auto;min-width:0;max-height:245mm;object-fit:contain}.layout-extracted{display:none}.layout-controls{display:none!important}.mode-table .original-layout{min-width:0}}
 </style></head><body><header><h1>中城村議会 会議録</h1><p>2025年（令和7年）・公開見本</p><a href="https://www.vill.nakagusuku.okinawa.jp/gikai/kaigiroku/">中城村公式会議録</a></header><main>
 <div class="note">羽田ゆきまさ報道局による非公式の公開見本です。PDFの抽出テキストであり、表や段組の順序は公式原本を確認してください。</div>
 <section><a href="../">会期一覧（公式原本リンク）</a></section><section><nav><button id="home">年度・会期一覧</button><button id="search">全文検索</button><button id="extra">表紙・日程等</button></nav></section>
 <section id="view"></section></main><footer>出典：中城村議会公式PDF　｜　非公式公開見本</footer>
-<script defer src="reader-v2.js"></script><script defer src="app.js?v=speech-v2"></script></body></html>
+<script defer src="layout-reader.js?v=1"></script><script defer src="reader-v3.js?v=1"></script><script defer src="app.js?v=speech-v2"></script></body></html>
 
