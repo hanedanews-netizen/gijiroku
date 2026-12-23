@@ -121,8 +121,128 @@ function page(p,url,mode,q){
  }else{const b=el('div',undefined,'body');highlighted(b,formatted(p,url,0,null,mode==='raw'),q);c.append(b)}
  return c;
 }
-async function meeting(m,target,q){clear();const g=generation;try{const pp=await pages(m);if(g!==generation)return;view.append(button('会期一覧へ',home),el('h2',m.title+'　第'+m.day+'日目'),el('p',m.date+'　PDF '+m.start+'～'+m.end+'ページ'),link('公式原本',m.url+'#page='+m.start));const controls=el('div',undefined,'controls');let mode='normal';const box=el('div');const render=()=>{box.replaceChildren(...(mode!=='raw'?[continuous(pp,m.url,q,target,mode)]:pp.map(p=>page(p,m.url,mode,q))))};controls.append(button('読みやすい表示',()=>{mode='normal';render()}),button('発言マーカー表示',()=>{mode='chat';render()}),button('原文の改行表示',()=>{mode='raw';render()}));view.append(controls,el('p','読みやすい表示では、ページ番号を本文から除き、確認できる文章の続きはページをまたいで接続します。原文の改行表示でページ番号と原本を確認できます。判定が不明な箇所の改行は維持します。','muted'),box);render();if(target)document.getElementById('p'+target)?.scrollIntoView()}catch(e){fail(e,g)}}
+/* Read-only index, source-offset verification and speaker-centred reader. */
+let speakerIndexPromise;
+function getSpeakerIndex(){
+ if(!speakerIndexPromise)speakerIndexPromise=fetch('speaker-index.json').then(r=>{if(!r.ok)throw Error('発言者DB HTTP '+r.status);return r.json()}).then(x=>{if(x.version!=='1.0.0'||!Array.isArray(x.people)||!Array.isArray(x.roles)||!x.meetings)throw Error('発言者DBの版が不一致');return x}).catch(e=>{speakerIndexPromise=null;throw e});
+ return speakerIndexPromise;
+}
+function speakerSignature(t){let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return (h>>>0).toString(16).padStart(8,'0')}
+function verifiedTurns(index,m,f){
+ const entry=index.meetings[m.date];if(!entry||entry.length!==f.text.length||entry.signature!==speakerSignature(f.text))throw Error('発言者DBと本文の版が一致しません');
+ let previous=0;
+ for(const t of entry.turns){const [a,h,e,p,r,pg,ep,line]=t;if(a<previous||h<=a||e<h||e>f.text.length||!index.people[p-1]||!index.roles[r-1]||!f.spans.some(s=>s.page===pg&&s.start<=a&&a<s.end)||ep<pg||line<1||f.text[a]!=='○')throw Error('発言者DBの位置が不正');if(previous&&a!==previous)throw Error('発言者DBの区間が不連続');previous=e}
+ if(entry.turns.length&&previous!==f.text.length)throw Error('発言者DBの末尾が不一致');
+ return entry.turns;
+}
+function optionSelect(label,all,items){
+ const s=el('select');s.setAttribute('aria-label',label);s.append(new Option(all,''));for(const item of items)s.append(new Option(item[1],String(item[0])));return s;
+}
+function personLabel(p){return p.name+(p.seat!=null?'（'+p.seat+'番）':'')}
+function turnUrl(m,n,page,mode='line'){return '?'+new URLSearchParams({date:m.date,page:String(page),display:mode,turn:String(n)})}
+function addTurnText(node,text,q){highlighted(node,text,q)}
+function speakerControls(index,turns,change){
+ const filter=el('div',undefined,'speaker-filter');
+ const pid=new Set(turns.map(t=>t[3])),rid=new Set(turns.map(t=>t[4]));
+ const person=optionSelect('発言者','全発言者',index.people.filter(p=>pid.has(p.id)).map(p=>[p.id,personLabel(p)]));
+ const kind=optionSelect('発言時の区分','全区分',[['議員','議員'],['議長等','議長・副議長'],['委員長','委員長'],['理事者','理事者・行政職員']]);
+ const role=optionSelect('発言時の役職','全役職',index.roles.filter(r=>rid.has(r.id)).map(r=>[r.id,r.name]));
+ const status=el('p','','muted'); status.setAttribute('role','status');
+ const clearFilters=button('絞り込み解除',()=>{person.value='';kind.value='';role.value='';change()});
+ for(const s of [person,kind,role])s.onchange=change;
+ filter.append(person,kind,role,clearFilters,status);
+ return {filter,person,kind,role,status};
+}
+function renderSpeakerTurns(index,m,f,turns,mode,filter,q,targetTurn,targetPage){
+ const box=el('div',undefined,mode==='line'?'speaker-thread':'speaker-list');
+ const selected=turns.map((t,i)=>({t,i})).filter(({t})=>(!filter.person.value||+filter.person.value===t[3])&&(!filter.role.value||+filter.role.value===t[4])&&(!filter.kind.value||filter.kind.value===index.roles[t[4]-1].kind));
+ filter.status.textContent=selected.length+' / '+turns.length+' 発言者区間';
+ if(!filter.person.value&&!filter.role.value&&!filter.kind.value&&turns[0]?.[0]>0){const pre=el('details',undefined,'speaker-preface');pre.append(el('summary','出席者・議事日程等（発言者記載前）'),el('div',f.text.slice(0,turns[0][0]),'body'));box.append(pre)}
+ if(!selected.length){box.append(el('p','該当する発言者区間はありません。','muted'));return box}
+ for(const {t,i} of selected){
+  const [a,h,e,pid,rid,pg,ep]=t,p=index.people[pid-1],r=index.roles[rid-1];
+  const card=el('article',undefined,'speech-card '+(r.kind==='理事者'?'executive':r.kind==='議長等'?'chair':r.kind==='委員長'?'committee':'member'));
+  card.id='turn-'+(i+1);card.dataset.page=String(pg);card.dataset.endPage=String(ep);
+  const head=el('div',undefined,'speech-meta');head.append(el('strong',p.name),el('span',r.name+(r.kind==='議員'&&p.seat!=null?' ・ '+p.seat+'番':''),'speech-role'));card.append(head);
+  const content=el('div',undefined,'speech-body body');
+  addTurnText(content,f.text.slice(h,e).trim(),q);card.append(content);
+  const foot=el('div',undefined,'speech-source');
+  foot.append(link('PDF '+pg+(ep!==pg?'〜'+ep:'')+'ページ',m.url+'#page='+pg));
+  const share=el('a','発言リンク');share.href=turnUrl(m,i+1,pg,mode);foot.append(share);
+  // Source role wording is retained for verification, even when canonical role differs.
+  const source=el('details',undefined,'speech-original');source.append(el('summary','原表記'),el('span',f.text.slice(a,h)));foot.append(source);
+  card.append(foot);box.append(card);
+ }
+ return box;
+}
+function showSpeakerDirectory(){
+ clear();const g=generation;view.append(el('h2','議員・役職・発言検索'),el('p','2025年の会議録に実際に記載された発言者と、その発言時の役職です。発言者区間には議案資料等を含む場合があります。','muted'));
+ const root=el('div');view.append(root);
+ getSpeakerIndex().then(index=>{
+  if(g!==generation)return;
+  const person=optionSelect('発言者','全発言者',index.people.map(p=>[p.id,personLabel(p)]));
+  const kind=optionSelect('発言区分','全区分',[['議員','議員'],['議長等','議長・副議長'],['委員長','委員長'],['理事者','理事者・行政職員']]);
+  const role=optionSelect('役職','全役職',index.roles.map(r=>[r.id,r.name]));
+  const date=optionSelect('会議日','全会議日',D.meetings.map(m=>[m.date,m.date+' '+m.title]));
+  const keyword=el('input');keyword.placeholder='発言内容（任意）';keyword.setAttribute('aria-label','発言内容');
+  const status=el('p','','muted');status.setAttribute('role','status');
+  const result=el('div');const list=el('div',undefined,'speaker-directory');
+  const counts=new Map();for(const x of Object.values(index.meetings))for(const t of x.turns){if(!counts.has(t[3]))counts.set(t[3],{n:0,roles:new Set()});const c=counts.get(t[3]);c.n++;c.roles.add(t[4])}
+  for(const p of index.people){const c=counts.get(p.id);if(!c)continue;const b=button(personLabel(p)+' ・ '+[...c.roles].map(id=>index.roles[id-1].name).join('／')+'（'+c.n+'区間）',()=>{person.value=String(p.id);run()});list.append(b)}
+  let runId=0;
+  async function run(){const my=++runId;result.replaceChildren();list.hidden=true;status.textContent='検索中…';let n=0;
+   try{for(const m of D.meetings){if(date.value&&date.value!==m.date)continue;const entry=index.meetings[m.date];if(!entry)continue;
+    const matching=entry.turns.map((t,i)=>({t,i})).filter(({t})=>(!person.value||+person.value===t[3])&&(!role.value||+role.value===t[4])&&(!kind.value||kind.value===index.roles[t[4]-1].kind));
+    if(!matching.length)continue;const f=flow(await pages(m),m.url);if(g!==generation||my!==runId)return;verifiedTurns(index,m,f);
+    for(const {t,i} of matching){const [a,h,e,pid,rid,pg,ep]=t,body=f.text.slice(h,e);if(keyword.value&&!normal(body).includes(normal(keyword.value)))continue;n++;if(n>150)continue;
+     const c=el('article',undefined,'card');const p=index.people[pid-1],r=index.roles[rid-1];
+     c.append(button(m.date+' '+p.name+' ・ '+r.name+'　PDF '+pg+(ep!==pg?'〜'+ep:'')+'ページ',()=>meeting(m,pg,keyword.value,i+1,'line')));
+     const found=keyword.value?matchRange(body,keyword.value):null;const sample=found?body.slice(Math.max(0,found[0]-55),found[1]+90):body.trim().slice(0,140);
+     const b=el('p',undefined,'muted');highlighted(b,sample,keyword.value);c.append(b);result.append(c)
+    }
+   }if(g===generation&&my===runId)status.textContent=n+'発言者区間該当'+(n>150?'（先頭150件表示）':'');
+   }catch(e){if(g===generation&&my===runId)status.textContent='検索できません：'+e.message}}
+  const reset=button('人物一覧に戻る',()=>{runId++;result.replaceChildren();person.value=kind.value=role.value=date.value=keyword.value='';status.textContent=index.people.length+'人／'+index.roles.length+'役職';list.hidden=false});
+  const fields=el('div',undefined,'speaker-filter');fields.append(person,kind,role,date,keyword,button('発言検索',run),reset);root.append(fields,status,list,result);status.textContent=index.people.length+'人／'+index.roles.length+'役職';keyword.onkeydown=e=>{if(e.key==='Enter')run()}
+ }).catch(e=>{if(g===generation)root.append(el('p','発言者DBを読み込めません。'+e.message,'note'))});
+}
+
+async function meeting(m,target,q,targetTurn,requestedMode){
+ clear();const g=generation;
+ try{
+  const pp=await pages(m);if(g!==generation)return;
+  view.append(button('会期一覧へ',home),el('h2',m.title+'　第'+m.day+'日目'),el('p',m.date+'　PDF '+m.start+'～'+m.end+'ページ'),link('公式原本',m.url+'#page='+m.start));
+  const controls=el('div',undefined,'controls'),filters=el('div'),box=el('div'),notice=el('p','','muted');
+  const allowed=['normal','line','list','raw'];let saved='normal';try{saved=localStorage.getItem('hdi-min-display-v1')||'normal'}catch(_){}
+  let mode=allowed.includes(requestedMode)?requestedMode:(q&&!targetTurn?'normal':allowed.includes(saved)?saved:'normal');
+  let index=null,turns=null,f=null,filter=null,renderId=0;
+  const buttons={};
+  function scrollToTarget(){
+   if(mode==='line'||mode==='list'){
+    let n=targetTurn;if(!n&&target&&turns)n=turns.findIndex(t=>t[5]<=target&&t[6]>=target)+1;
+    if(n)document.getElementById('turn-'+n)?.scrollIntoView();
+   }else if(target)document.getElementById('p'+target)?.scrollIntoView();
+  }
+  const refresh=()=>{if(filter&&f&&turns)box.replaceChildren(renderSpeakerTurns(index,m,f,turns,mode,filter,q,targetTurn,target))};
+  async function render(scroll=false){
+   const r=++renderId;for(const [k,b] of Object.entries(buttons)){b.classList.toggle('active',k===mode);b.setAttribute('aria-pressed',String(k===mode))}
+   filters.replaceChildren();notice.textContent=mode==='raw'?'原本のページ番号・改行を確認できます。':mode==='normal'?'ページ番号を除去し、文の続きを接続しています。':'発言者・役職は当日の原表記に基づきます。発言者区間には議案資料・議事進行等を含む場合があります。';
+   if(mode==='normal'||mode==='raw'){box.replaceChildren(...(mode==='normal'?[continuous(pp,m.url,q,target,'normal')]:pp.map(p=>page(p,m.url,'raw',q))));if(scroll)scrollToTarget();return}
+   box.replaceChildren(el('p','発言者DBを読み込み中…','muted'));
+   try{if(!index){const loaded=await getSpeakerIndex();if(g!==generation||r!==renderId)return;const ff=flow(pp,m.url),tt=verifiedTurns(loaded,m,ff);index=loaded;f=ff;turns=tt}
+    if(g!==generation||r!==renderId)return;
+    if(!filter)filter=speakerControls(index,turns,refresh);
+    filters.append(filter.filter);refresh();if(scroll)scrollToTarget()
+   }catch(e){if(g===generation&&r===renderId){box.replaceChildren(el('p','発言者表示ができません。原文をご確認ください。 '+e.message,'note'),button('読みやすい表示へ',()=>{mode='normal';render(true)}))}}
+  }
+  for(const [k,label] of [['normal','読みやすい表示'],['line','LINE風表示'],['list','発言一覧'],['raw','原文の改行表示']]){
+   buttons[k]=button(label,()=>{mode=k;try{localStorage.setItem('hdi-min-display-v1',k)}catch(_){}render(true)});controls.append(buttons[k])
+  }
+  view.append(controls,notice,filters,box);await render(true);
+ }catch(e){fail(e,g)}
+}
+
 const normal=s=>s.normalize('NFKC').replace(/\s/g,'').toLowerCase();
 function search(){clear();view.append(el('h2','全文検索'));const q=el('input');q.placeholder='キーワード・氏名・議案番号';q.setAttribute('aria-label','検索語');const s=el('select');s.setAttribute('aria-label','会期');s.append(new Option('全会期',''));for(const t of [...new Set(D.meetings.map(m=>m.title))])s.append(new Option(t,t));const box=el('div');const status=el('p','検索語を入力してください','muted');status.id='status';status.setAttribute('role','status');async function run(){const g=++generation;box.replaceChildren();const term=normal(q.value);if(!term){status.textContent='検索語を入力してください';return}status.textContent='全文データを読み込み中…';try{let n=0;for(const m of D.meetings){if(s.value&&s.value!==m.title)continue;const pp=await pages(m);if(g!==generation)return;const f=flow(pp,m.url),cross=crossing(f,term);for(const p of pp){if(g!==generation)return;const span=f.spans.find(s=>s.page===p.p),rawHit=normal(f.text.slice(span.start,span.end)).includes(term),hit=cross.get(p.p);if(!rawHit&&!hit)continue;n++;if(n>150)continue;const c=el('article',undefined,'card');c.append(button(m.date+'　'+m.title+'　PDF '+p.p+(hit?'〜'+hit.to:'')+'ページ',()=>meeting(m,p.p,q.value)),el('p',hit?hit.excerpt:excerpt(p,m.url,q.value),'muted'));box.append(c)}}for(const v of D.volumes){if(s.value)break;for(const p of await pages(v)){if(g!==generation)return;if(!normal(p.t).includes(term))continue;n++;if(n<=150){const c=el('article',undefined,'card');c.append(el('h3',v.title),link('表紙・日程等　PDF '+p.p+'ページ',v.url+'#page='+p.p));box.append(c)}}}status.textContent=n+'ページ該当'+(n>150?'（先頭150件表示）':'')}catch(e){if(g===generation)status.textContent='読み込みエラー。再検索してください。 '+e.message}}q.onkeydown=e=>{if(e.key==='Enter')run()};s.onchange=run;view.append(q,s,button('検索',run),status,box);q.focus()}
 async function extra(){clear();const g=generation;view.append(el('h2','表紙・目次・会期日程等'));try{for(const v of D.volumes){const pp=await pages(v);if(g!==generation)return;view.append(el('h3',v.title));for(const p of pp)view.append(page(p,v.url,'normal'))}}catch(e){fail(e,g)}}
-document.querySelector('#home').onclick=home;document.querySelector('#search').onclick=search;document.querySelector('#extra').onclick=extra;const params=new URLSearchParams(location.search);const selected=D.meetings.find(m=>m.date===params.get('date'));if(selected)meeting(selected,Number(params.get('page'))||null);else if(params.get('view')==='search')search();else home();
+document.querySelector('nav').append(button('議員・役職・発言検索',showSpeakerDirectory));document.querySelector('#home').onclick=home;document.querySelector('#search').onclick=search;document.querySelector('#extra').onclick=extra;const params=new URLSearchParams(location.search);const selected=D.meetings.find(m=>m.date===params.get('date'));if(selected)meeting(selected,Number(params.get('page'))||null,null,Number(params.get('turn'))||null,params.get('display'));else if(params.get('view')==='speakers')showSpeakerDirectory();else if(params.get('view')==='search')search();else home();
