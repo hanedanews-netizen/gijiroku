@@ -19,14 +19,15 @@ function loadLayout(fig){const state=layoutTasks.get(fig);if(!state)return Promi
  }state.image.src=output.toDataURL('image/png');if(output!==canvas)output.width=output.height=1;await state.image.decode();state.image.hidden=false;state.status.hidden=true;state.button.hidden=true;canvas.width=canvas.height=1;page.cleanup();fig.dataset.rendered='true'};
  state.promise=layoutQueue.then(render).catch(e=>{state.status.hidden=false;state.status.textContent='原本描画に失敗しました。公式PDFでご確認ください。';state.button.hidden=false;state.promise=null;fig.dataset.rendered='error';throw e});layoutQueue=state.promise.catch(()=>{});return state.promise
 }
-function layoutCard(src,m,pageNo){const info=layoutPageInfo(src,pageNo);if(!info)return null;const fig=el('figure',undefined,'original-layout');fig.id='p'+pageNo;fig.dataset.sourcePage=String(pageNo);const cap=el('figcaption');cap.append(el('strong','原本レイアウト　PDF '+pageNo+'ページ'),el('span','（'+info[1]+'）','muted'));fig.append(cap);
+function layoutCard(src,m,pageNo,raw=false,q=null){const info=layoutPageInfo(src,pageNo);if(!info)return null;const fig=el('figure',undefined,'original-layout');fig.id='p'+pageNo;fig.dataset.sourcePage=String(pageNo);const cap=el('figcaption');cap.append(el('strong','原本レイアウト　PDF '+pageNo+'ページ'),el('span','（'+info[1]+'）','muted'));fig.append(cap);
  const controls=el('div',undefined,'layout-controls no-print'),zoom=button('拡大',()=>{const expanded=fig.classList.toggle('layout-expanded');zoom.textContent=expanded?'全体表示':'拡大';zoom.setAttribute('aria-pressed',String(expanded))});controls.append(zoom,link('公式PDFを開く',m.url+'#page='+pageNo),link('原本レイアウトPDF',src.asset+'#page='+info[0]));fig.append(controls);
+ if(!raw&&src.structured?.[pageNo]){fig.classList.add('structured-layout');fig.dataset.rendered='true';fig.append(renderTablePage(src.structured[pageNo],q));return fig}
  const stage=el('div',undefined,'layout-stage');const image=el('img');image.hidden=true;image.alt='公式原本 PDF '+pageNo+'ページのレイアウト';const status=el('p','原本ページを読み込みます。','muted'),load=button('原本を表示',()=>loadLayout(fig).catch(()=>{}));stage.append(image,status,load);fig.append(stage);
  layoutTasks.set(fig,{src,index:info[0],image,status,button:load,promise:null});observeLayout(fig);return fig
 }
 function layoutSegments(f,begin,end,src){const out=[];let pos=begin;for(const span of f.spans){if(!layoutPageInfo(src,span.page)||span.end<=begin||span.start>=end)continue;const a=Math.max(begin,span.start),b=Math.min(end,span.end);if(a>pos)out.push({begin:pos,end:a,page:null});if(b>a)out.push({begin:a,end:b,page:span.page});pos=b}if(pos<end)out.push({begin:pos,end,page:null});return out}
 function appendLayoutContent(parent,m,f,begin,end,src,seen,q){for(const part of layoutSegments(f,begin,end,src)){let t=f.text.slice(part.begin,part.end);if(!part.page){const body=el('span');highlighted(body,t,q);parent.append(body);continue}
- if(!seen.has(part.page)){seen.add(part.page);parent.append(layoutCard(src,m,part.page))}
+ if(!seen.has(part.page)){seen.add(part.page);parent.append(layoutCard(src,m,part.page,false,q))}
  else{const a=el('a','PDF '+part.page+'ページの原本レイアウトへ');a.href='#p'+part.page;a.className='layout-jump';parent.append(a)}
  const detail=el('details',undefined,'layout-extracted');detail.append(el('summary','検索用抽出テキスト（表の列順は原本参照）'));const body=el('div',undefined,'body');highlighted(body,t,q);detail.append(body);if(q){detail.classList.add('layout-search-match');detail.open=true}parent.append(detail)
 }}
@@ -37,5 +38,5 @@ function layoutContinuous(m,f,src,q,target){const root=el('article',undefined,'p
   const b=el('span');highlighted(b,f.text.slice(Math.max(position,part.begin),part.end),q);root.append(b)
  }position=part.end}return root
 }
-function layoutGallery(m,src,pp){const root=el('div',undefined,'layout-gallery');let n=0;for(const p of pp){const fig=layoutCard(src,m,p.p);if(fig){root.append(fig);n++}}if(!n)root.append(el('p','この会議日に原本レイアウトの対象ページはありません。','muted'));return root}
+function layoutGallery(m,src,pp,q=null){const root=el('div',undefined,'layout-gallery');let n=0;for(const p of pp){const fig=layoutCard(src,m,p.p,false,q);if(fig){root.append(fig);n++}}if(!n)root.append(el('p','この会議日に原本レイアウトの対象ページはありません。','muted'));return root}
 async function printWithLayouts(out){const figures=[...out.querySelectorAll('.original-layout')];try{for(const fig of figures)await loadLayout(fig);if(figures.some(f=>f.dataset.rendered!=='true'))throw Error('原本ページ未描画');window.print()}catch(e){window.alert('原本ページを印刷できませんでした。画面の公式PDFリンクからご確認ください。')}}
