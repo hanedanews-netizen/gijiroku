@@ -1,7 +1,7 @@
 /* HDI table data: DB cell rows, searchable/exportable without rasterization. */
 let tableIndexPromise;const tableChunkCache=new Map();
-function tableIndex(){return tableIndexPromise??=fetch('tables/index.json').then(r=>{if(!r.ok)throw Error('表DB HTTP '+r.status);return r.json()}).then(x=>{if(x.version!==1)throw Error('表DB版不一致');return x}).catch(e=>{tableIndexPromise=null;throw e})}
-function tableChunk(name){if(!/^[a-z0-9]+-\d+\.json$/.test(name))throw Error('表DBファイル名');if(!tableChunkCache.has(name))tableChunkCache.set(name,fetch('tables/'+name).then(r=>{if(!r.ok)throw Error('表DB取得失敗');return r.json()}).catch(e=>{tableChunkCache.delete(name);throw e}));return tableChunkCache.get(name)}
+function tableIndex(){return tableIndexPromise??=fetch('tables/index.json?v=2').then(r=>{if(!r.ok)throw Error('表DB HTTP '+r.status);return r.json()}).then(x=>{if(x.version!==1)throw Error('表DB版不一致');return x}).catch(e=>{tableIndexPromise=null;throw e})}
+function tableChunk(name){if(!/^[a-z0-9]+-\d+\.json$/.test(name))throw Error('表DBファイル名');if(!tableChunkCache.has(name))tableChunkCache.set(name,fetch('tables/'+name+'?v=2').then(r=>{if(!r.ok)throw Error('表DB取得失敗');return r.json()}).catch(e=>{tableChunkCache.delete(name);throw e}));return tableChunkCache.get(name)}
 async function getTablePages(url,nums){const ix=await tableIndex(),key=new URL(url).pathname.split('/').pop(),mapping=ix.sources[key]?.pages||{},names=[...new Set(nums.map(n=>mapping[n]).filter(Boolean))],chunks=await Promise.all(names.map(tableChunk)),all=Object.assign({},...chunks);return Object.fromEntries(nums.filter(n=>all[n]).map(n=>[n,all[n]]))}
 function tableNorm(t){return String(t).normalize('NFKC').replace(/[\s,，]/gu,'').toLowerCase()}
 function tableMatch(text,q,exact=false){const n=tableNorm(q);return n&&(exact?tableNorm(text)===n:tableNorm(text).includes(n))}
