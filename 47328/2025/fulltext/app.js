@@ -38,6 +38,79 @@ function excerpt(p,url,q){
  if(!r)return t.slice(0,130);
  return (r[0]>45?'…':'')+t.slice(Math.max(0,r[0]-45),Math.min(t.length,r[1]+85))+(r[1]+85<t.length?'…':'');
 }
+/* HDI PDF PageFlow 1.0.0 — pure, dependency-free, no document or network access. */
+const HDIPdfPageFlow = (() => {
+ const version='1.0.0';
+ const defaultHeading=/^(?:[○〇◯●◎◇◆■]|[（(]|日程第|議事日程|議案第|第[０-９0-9一二三四五六七八九十]+[条項号]|(?:開会|閉会|散会|休憩|再開)(?:$|[　 ：:]))/u;
+ const numberedHeader=/^[─━—–－\-]\s*[0-9０-９]+\s*[─━—–－\-]$/u;
+ const lineEnds=/[。！？!?．.」』）)】］\]]$/u;
+ const ascii=/[A-Za-z0-9Ａ-Ｚａ-ｚ０-９]/u;
+ function separator(a,b){return ascii.test(a.slice(-1))&&ascii.test(b[0]||'')?' ':''}
+ function info(page,opts){
+  const lines=page.t.split('\n');
+  const header=opts.pageHeader||numberedHeader;
+  const removed=[];let first=0,last=lines.length-1;
+  const top=lines.findIndex(s=>s.trim());
+  if(top>=0&&header.test(lines[top].trim())){removed.push(top);first=top+1}
+  while(last>=first&&!lines[last].trim())last--;
+  if(last>=first&&header.test(lines[last].trim())){removed.push(last);last--;while(last>=first&&!lines[last].trim())last--}
+  return {page,lines,first,last,removed,firstLine:lines[first]||'',lastLine:lines[last]||''};
+ }
+ function decision(a,b,opts){
+  if(!a||!b||b.page.p!==a.page.p+1)return 'non-adjacent';
+  if(a.last<a.first||b.last<b.first||!b.firstLine.trim())return 'empty';
+  const heading=opts.isHeading||((s)=>defaultHeading.test(s.trimStart()));
+  if(heading(b.firstLine)||b.page.markers?.some(([n])=>n===b.first+1))return 'heading';
+  if(/^\s/u.test(b.firstLine)||/\s$/u.test(a.lastLine)||lineEnds.test(a.lastLine.trim()))return 'paragraph';
+  if(!opts.edgeEvidence?.(a,b))return 'unverified-layout';
+  if(ascii.test(a.lastLine.slice(-1))&&ascii.test(b.firstLine[0]))return 'ambiguous-latin';
+  return 'join';
+ }
+ // Caller must pass pages from one document and meeting only, in original order.
+ // Raw data is never mutated. Output offsets are UTF-16, suitable for DOM/JS search.
+ function build(pages,opts={}){
+  let text='',prev=null;const spans=[],boundaries=[],removed=[];
+  for(const page of pages){
+   const v=info(page,opts);
+   const part=(opts.format?opts.format(page,v.first,v.last+1):v.lines.slice(v.first,v.last+1).join('\n')).trimEnd();
+   const reason=prev?decision(prev,v,opts):'start';
+   if(prev){const sep=reason==='join'?separator(text,part):'\n';const offset=text.length;text+=sep;boundaries.push({from:prev.page.p,to:page.p,offset,nextOffset:text.length,reason});}
+   const start=text.length;text+=part;spans.push({page:page.p,start,end:text.length});
+   for(const n of v.removed)removed.push({page:page.p,line:n+1,text:v.lines[n]});
+   prev=v;
+  }
+  return {version,text,spans,boundaries,removed};
+ }
+ return {version,build,decision,info,numberedHeader};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=HDIPdfPageFlow;
+
+
+function flow(pp,url){
+ return HDIPdfPageFlow.build(pp,{format:(p,start,end)=>formatted(p,url,start,end),edgeEvidence:(a,b)=>{
+  const x=readingLayout[url]?.[String(a.page.p)]||[],y=readingLayout[url]?.[String(b.page.p)]||[];
+  return a.last===76&&b.first===1&&a.removed.includes(0)&&b.removed.includes(0)&&x.length>=20&&y.length>=20&&a.lastLine.length>=18&&!/\s{2,}/.test(a.lastLine.trim())&&!/\s{2,}/.test(b.firstLine.trim());
+ }});
+}
+function continuous(pp,url,q,target,mode='normal'){
+ const f=flow(pp,url),c=el('article',undefined,'page');let body=el('div',undefined,'body');c.append(body);
+ const selected=f.spans.find(s=>s.page===target);const end=selected?(f.boundaries.find(b=>b.from===target&&b.reason==='join')?f.spans[f.spans.indexOf(selected)+1].end:selected.end):f.text.length;const offset=selected?.start||0;const hit=q?matchRange(f.text.slice(offset,end),q):null;const r=hit?hit.map(n=>n+offset):null;
+ function appendPart(s,e){if(e<=s)return;if(!r||r[1]<=s||r[0]>=e){body.append(document.createTextNode(f.text.slice(s,e)));return}
+ const a=Math.max(s,r[0]),b=Math.min(e,r[1]);
+ if(a>s)body.append(document.createTextNode(f.text.slice(s,a)));body.append(el('mark',f.text.slice(a,b)));if(b<e)body.append(document.createTextNode(f.text.slice(b,e)))}
+ const events=f.spans.map(s=>({offset:s.start,page:s.page}));if(mode==='chat')for(const m of f.text.matchAll(/^○/gm))events.push({offset:m.index,bubble:true});events.sort((a,b)=>a.offset-b.offset||(a.bubble?-1:1));let pos=0;for(const event of events){appendPart(pos,event.offset);pos=event.offset;if(event.bubble){body=el('div',undefined,'bubble');c.append(body)}else{const anchor=el('span');anchor.id='p'+event.page;anchor.setAttribute('aria-hidden','true');body.append(anchor)}}appendPart(pos,f.text.length);return c;
+}
+function crossing(f,term){
+ const hits=new Map();for(const b of f.boundaries){
+  if(b.reason!=='join')continue;
+  const left=f.spans.find(s=>s.page===b.from),right=f.spans.find(s=>s.page===b.to);
+  const a=f.text.slice(left.start,left.end),z=f.text.slice(right.start,right.end);
+  const A=normal(a),Z=normal(z);const lo=Math.max(0,A.length-term.length+1);
+  // Must actually consume text from both pages, not just match either separately.
+  for(let j=lo;j<A.length;j++){if(j+term.length>A.length&&(A+Z).startsWith(term,j)){hits.set(b.from,{to:b.to,excerpt:a.slice(-85)+z.slice(0,85)});break}}
+ }return hits;
+}
+
 function page(p,url,mode,q){
  const c=el('article',undefined,'page');c.id='p'+p.p;
  const h=el('div',undefined,'pagehead');h.append(el('span','PDF '+p.p+'ページ'),link('公式原本を開く',url+'#page='+p.p));c.append(h);
@@ -48,8 +121,8 @@ function page(p,url,mode,q){
  }else{const b=el('div',undefined,'body');highlighted(b,formatted(p,url,0,null,mode==='raw'),q);c.append(b)}
  return c;
 }
-async function meeting(m,target,q){clear();const g=generation;try{const pp=await pages(m);if(g!==generation)return;view.append(button('会期一覧へ',home),el('h2',m.title+'　第'+m.day+'日目'),el('p',m.date+'　PDF '+m.start+'～'+m.end+'ページ'),link('公式原本',m.url+'#page='+m.start));const controls=el('div',undefined,'controls');let mode='normal';const box=el('div');const render=()=>{box.replaceChildren(...pp.map(p=>page(p,m.url,mode,q)))};controls.append(button('読みやすい表示',()=>{mode='normal';render()}),button('発言マーカー表示',()=>{mode='chat';render()}),button('原文の改行表示',()=>{mode='raw';render()}));view.append(controls,el('p','読みやすい表示では、PDFの2段組の折り返しを補正します。段落や表の判定が不明な場合は元の改行を残しています。原文の改行表示で確認できます。発言マーカーは○印に基づく候補です。','muted'),box);render();if(target)document.getElementById('p'+target)?.scrollIntoView()}catch(e){fail(e,g)}}
+async function meeting(m,target,q){clear();const g=generation;try{const pp=await pages(m);if(g!==generation)return;view.append(button('会期一覧へ',home),el('h2',m.title+'　第'+m.day+'日目'),el('p',m.date+'　PDF '+m.start+'～'+m.end+'ページ'),link('公式原本',m.url+'#page='+m.start));const controls=el('div',undefined,'controls');let mode='normal';const box=el('div');const render=()=>{box.replaceChildren(...(mode!=='raw'?[continuous(pp,m.url,q,target,mode)]:pp.map(p=>page(p,m.url,mode,q))))};controls.append(button('読みやすい表示',()=>{mode='normal';render()}),button('発言マーカー表示',()=>{mode='chat';render()}),button('原文の改行表示',()=>{mode='raw';render()}));view.append(controls,el('p','読みやすい表示では、ページ番号を本文から除き、確認できる文章の続きはページをまたいで接続します。原文の改行表示でページ番号と原本を確認できます。判定が不明な箇所の改行は維持します。','muted'),box);render();if(target)document.getElementById('p'+target)?.scrollIntoView()}catch(e){fail(e,g)}}
 const normal=s=>s.normalize('NFKC').replace(/\s/g,'').toLowerCase();
-function search(){clear();view.append(el('h2','全文検索'));const q=el('input');q.placeholder='キーワード・氏名・議案番号';q.setAttribute('aria-label','検索語');const s=el('select');s.setAttribute('aria-label','会期');s.append(new Option('全会期',''));for(const t of [...new Set(D.meetings.map(m=>m.title))])s.append(new Option(t,t));const box=el('div');const status=el('p','検索語を入力してください','muted');status.id='status';status.setAttribute('role','status');async function run(){const g=++generation;box.replaceChildren();const term=normal(q.value);if(!term){status.textContent='検索語を入力してください';return}status.textContent='全文データを読み込み中…';try{let n=0;for(const m of D.meetings){if(s.value&&s.value!==m.title)continue;for(const p of await pages(m)){if(g!==generation)return;if(!normal(p.t).includes(term))continue;n++;if(n>150)continue;const c=el('article',undefined,'card');c.append(button(m.date+'　'+m.title+'　PDF '+p.p+'ページ',()=>meeting(m,p.p,q.value)),el('p',excerpt(p,m.url,q.value),'muted'));box.append(c)}}for(const v of D.volumes){if(s.value)break;for(const p of await pages(v)){if(g!==generation)return;if(!normal(p.t).includes(term))continue;n++;if(n<=150){const c=el('article',undefined,'card');c.append(el('h3',v.title),link('表紙・日程等　PDF '+p.p+'ページ',v.url+'#page='+p.p));box.append(c)}}}status.textContent=n+'ページ該当'+(n>150?'（先頭150件表示）':'')}catch(e){if(g===generation)status.textContent='読み込みエラー。再検索してください。 '+e.message}}q.onkeydown=e=>{if(e.key==='Enter')run()};s.onchange=run;view.append(q,s,button('検索',run),status,box);q.focus()}
+function search(){clear();view.append(el('h2','全文検索'));const q=el('input');q.placeholder='キーワード・氏名・議案番号';q.setAttribute('aria-label','検索語');const s=el('select');s.setAttribute('aria-label','会期');s.append(new Option('全会期',''));for(const t of [...new Set(D.meetings.map(m=>m.title))])s.append(new Option(t,t));const box=el('div');const status=el('p','検索語を入力してください','muted');status.id='status';status.setAttribute('role','status');async function run(){const g=++generation;box.replaceChildren();const term=normal(q.value);if(!term){status.textContent='検索語を入力してください';return}status.textContent='全文データを読み込み中…';try{let n=0;for(const m of D.meetings){if(s.value&&s.value!==m.title)continue;const pp=await pages(m);if(g!==generation)return;const f=flow(pp,m.url),cross=crossing(f,term);for(const p of pp){if(g!==generation)return;const span=f.spans.find(s=>s.page===p.p),rawHit=normal(f.text.slice(span.start,span.end)).includes(term),hit=cross.get(p.p);if(!rawHit&&!hit)continue;n++;if(n>150)continue;const c=el('article',undefined,'card');c.append(button(m.date+'　'+m.title+'　PDF '+p.p+(hit?'〜'+hit.to:'')+'ページ',()=>meeting(m,p.p,q.value)),el('p',hit?hit.excerpt:excerpt(p,m.url,q.value),'muted'));box.append(c)}}for(const v of D.volumes){if(s.value)break;for(const p of await pages(v)){if(g!==generation)return;if(!normal(p.t).includes(term))continue;n++;if(n<=150){const c=el('article',undefined,'card');c.append(el('h3',v.title),link('表紙・日程等　PDF '+p.p+'ページ',v.url+'#page='+p.p));box.append(c)}}}status.textContent=n+'ページ該当'+(n>150?'（先頭150件表示）':'')}catch(e){if(g===generation)status.textContent='読み込みエラー。再検索してください。 '+e.message}}q.onkeydown=e=>{if(e.key==='Enter')run()};s.onchange=run;view.append(q,s,button('検索',run),status,box);q.focus()}
 async function extra(){clear();const g=generation;view.append(el('h2','表紙・目次・会期日程等'));try{for(const v of D.volumes){const pp=await pages(v);if(g!==generation)return;view.append(el('h3',v.title));for(const p of pp)view.append(page(p,v.url,'normal'))}}catch(e){fail(e,g)}}
 document.querySelector('#home').onclick=home;document.querySelector('#search').onclick=search;document.querySelector('#extra').onclick=extra;const params=new URLSearchParams(location.search);const selected=D.meetings.find(m=>m.date===params.get('date'));if(selected)meeting(selected,Number(params.get('page'))||null);else if(params.get('view')==='search')search();else home();
