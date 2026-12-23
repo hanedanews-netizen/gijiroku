@@ -36,9 +36,22 @@
 .mode-table .original-layout{min-width:260px}
 .layout-gallery{display:grid;gap:12px}
 @media print{.original-layout{margin:0;padding:0;border:0;break-before:page;break-inside:avoid}.original-layout figcaption{font-size:10px}.layout-stage{overflow:visible}.layout-stage img,.layout-expanded .layout-stage img{max-width:100%;width:auto;min-width:0;max-height:245mm;object-fit:contain}.layout-extracted{display:none}.layout-controls{display:none!important}.mode-table .original-layout{min-width:0}}
+/* Compact presentation: no page chrome or whitespace between original table fragments. */
+.layout-compact{min-width:0;max-width:100%}
+.layout-compact .layout-gallery{display:block;gap:0;background:white}
+.layout-compact .original-layout{margin:0;padding:0;border:0;border-radius:0;background:white;max-width:100%;break-inside:avoid}
+.layout-compact .layout-stage{margin:0;min-height:0;overflow:visible;line-height:0}
+.layout-compact .layout-stage p{line-height:1.5}
+.layout-compact .layout-stage button{line-height:1.5}
+.layout-compact:not(.layout-show-pages) .original-layout figcaption,.layout-compact:not(.layout-show-pages) .layout-controls,.layout-compact:not(.layout-show-pages) .layout-extracted:not(.layout-search-match),.layout-compact:not(.layout-show-pages) .layout-jump,.layout-compact:not(.layout-show-pages) .speech-source{display:none}
+.layout-compact.layout-show-pages .original-layout{margin:12px 0}
+.layout-compact.layout-zoom-all .layout-gallery{overflow-x:auto}
+.layout-compact.layout-zoom-all:not(:has(.layout-gallery)){overflow-x:auto}
+.layout-compact.layout-zoom-all .layout-stage img{min-width:1040px;width:1040px;max-width:none;margin:0}
+@media print{.layout-compact .original-layout{break-before:auto;break-inside:avoid}.layout-compact .layout-stage img,.layout-compact.layout-zoom-all .layout-stage img{width:auto;min-width:0;max-width:100%;max-height:245mm;margin:auto}.layout-compact .layout-gallery{overflow:visible!important}}
 </style></head><body><header><h1>中城村議会 会議録</h1><p>2025年（令和7年）・公開見本</p><a href="https://www.vill.nakagusuku.okinawa.jp/gikai/kaigiroku/">中城村公式会議録</a></header><main>
 <div class="note">羽田ゆきまさ報道局による非公式の公開見本です。PDFの抽出テキストであり、表や段組の順序は公式原本を確認してください。</div>
 <section><a href="../">会期一覧（公式原本リンク）</a></section><section><nav><button id="home">年度・会期一覧</button><button id="search">全文検索</button><button id="extra">表紙・日程等</button></nav></section>
 <section id="view"></section></main><footer>出典：中城村議会公式PDF　｜　非公式公開見本</footer>
-<script defer src="layout-reader.js?v=1"></script><script defer src="reader-v3.js?v=1"></script><script defer src="app.js?v=speech-v2"></script></body></html>
+<script defer src="layout-reader.js?v=2"></script><script defer src="reader-v3.js?v=2"></script><script defer src="app.js?v=speech-v2"></script></body></html>
 
