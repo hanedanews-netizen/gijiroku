@@ -63,9 +63,35 @@ for code,extra,note in [
     ('01586',[('https://www.town.mukawa.lg.jp/2865.htm','議会の概要'),('https://www.town.mukawa.lg.jp/item/4544.htm','議会だより第77号掲載案内（2026年10月）')],'公式議員名簿・議会概要・議会だより掲載案内を調べましたが、現任期の会派構成は確認できませんでした。')]:
     D[code].update(faction_note=note+' 会派制度の有無も未確認です。政党・党派を会派に読み替えません。',faction_evidence=extra)
 D['10523'].update(faction_note='公式議員名簿の所属会派欄で全11人が無所属と記載されています。無所属を1つの会派として集計しません。',individual_labels={'無所属':list(range(1,12))},factions={})
-D['46468']['committees']['議会改革等調査特別委員会']={'人数':'議会だより第181号では町議会議員6名の参加を確認。氏名・役職・現在の設置状況は未確認。'}
-D['46468']['committee_sources']={'議会改革等調査特別委員会':('https://www.town.kagoshima-osaki.lg.jp/gj_shomu/machiannai/chogikai/gikaidayori/2026/documents/181_all.pdf#page=14','2026年11月13日号')}
-D['12426']['committee_note']='議会基本条例策定特別委員会の委員長は公式名簿に記載がないため、推定で登録していません。'
+# Distinguish documented non-adoption, absence of evidence, and unidentified membership.
+# Archive search counts refer to the public 2023–2025 conversion bundles, not all official records.
+for code,count,findings,refs in [
+    ('47328',23,'議会基本条例・会議規則・委員会条例に会派制度を定める記載は見当たりません。政務活動費条例第3条は議員個人を交付対象としています。現行の公式名簿は全員無所属（党派）で、会派名は記載されていません。会派制度を採用していない可能性が高いものの、制度の有無について事務局の確認は得ていません。',[
+        ('https://www1.g-reiki.net/vill.nakagusuku/reiki_honbun/q927RG00000016.html','議会基本条例'),('https://www1.g-reiki.net/vill.nakagusuku/reiki_honbun/q927RG00000021.html','議会会議規則'),('https://www1.g-reiki.net/vill.nakagusuku/reiki_honbun/q927RG00000020.html','議会委員会条例'),('https://www1.g-reiki.net/vill.nakagusuku/reiki_honbun/q927RG00000033.html','政務活動費交付条例（第3条）')]),
+    ('12426',14,'議会基本条例・会議規則・委員会条例及び例規集の議会関係目次を調べましたが、会派制度の根拠規定は見当たりません。政務活動費の公式説明は議員個人への交付です。会派制度を採用していない可能性が高いものの、事務局の確認は得ていません。',[
+        ('https://www1.g-reiki.net/nagara/reiki_honbun/g066RG00000701.html','議会基本条例'),('https://www1.g-reiki.net/nagara/reiki_honbun/g066RG00000019.html','議会会議規則'),('https://www1.g-reiki.net/nagara/reiki_honbun/g066RG00000018.html','議会委員会条例'),('https://www1.g-reiki.net/nagara/reiki_taikei/r_taikei_03.html','例規集の議会関係目次'),('https://www.town.nagara.chiba.jp/soshiki/10/9655.html','政務活動費の公式説明')]),
+    ('46468',15,'議会基本条例・会議規則・委員会条例及び議会関係例規の目次を照合しましたが、会派制度の根拠規定は見当たりません。議会だより第181号では政務活動費の導入が見送られたことも確認しました。会派制度を採用していない可能性がありますが、制度の有無を断定できる公式記載は未確認です。',[
+        ('https://www1.g-reiki.net/town.kagoshima-osaki/reiki_honbun/q771RG00000008.html','議会基本条例'),('https://www1.g-reiki.net/town.kagoshima-osaki/reiki_honbun/q771RG00000011.html','議会会議規則'),('https://www1.g-reiki.net/town.kagoshima-osaki/reiki_honbun/q771RG00000012.html','議会委員会条例'),('https://www1.g-reiki.net/town.kagoshima-osaki/reiki_taikei/r_taikei_02.html','議会関係例規目次')]),
+    ('01432',26,'2026年6月29日現在の例規集で議会会議規則・委員会条例を確認しましたが、会派制度を定める記載は見当たりません。会派制度を採用していない可能性がありますが、制度の有無を断定できる公式記載は未確認です。',[
+        ('https://www.town.shintotsukawa.lg.jp/reiki/reiki.html','例規集（2026年6月29日現在）'),('https://www.town.shintotsukawa.lg.jp/reiki/H362915100002/H362915100002.html','議会会議規則'),('https://www.town.shintotsukawa.lg.jp/reiki/H362901010014/H362901010014.html','議会委員会条例')]),
+    ('01586',24,'2017年第1回定例会の公式会議録（委員会報告）に、むかわ町議会が会派制度を採用していない旨の明記があります。2022年度議会概要（議会基本条例を含む）・2026年の議会概要及び改選後の名簿にも、会派制度の導入を示す記載は確認できません。現時点でも非採用が継続している可能性が高いですが、最新の例規集本文は取得できず、現行制度の有無について事務局の確認は得ていません。',[
+        ('https://www.town.mukawa.lg.jp/secure/8403/H290305-H29-1teirei.pdf#page=36','2017年第1回定例会会議録（会派制度非採用の記録）'),('https://www.town.mukawa.lg.jp/secure/4460/R04_gikaigaiyou.pdf','2022年度議会概要（基本条例収録）')])
+]:
+    D[code].update(faction_status='過去の制度非採用を公式確認・現在は未確定' if code=='01586' else '会派制度の採用を確認できず（非採用の可能性）',
+        faction_note=findings+f' 公開版の2023～2025年会議録収録データ（{count}ファイル）のテキスト検索でも、当該議会自身の会派を示す記載は確認できませんでした。抽出・OCRの限界があり、制度不存在を証明するものではありません。党派と会派は区別しています。',
+        faction_date='2026年12月24日追加調査',
+        faction_evidence=D[code]['faction_evidence']+refs)
+D['46468']['committees']['議会改革等調査特別委員会']=c(2,7,3,4,6,11)
+D['46468']['committee_sources']={'議会改革等調査特別委員会':('https://www.town.kagoshima-osaki.lg.jp/gj_shomu/machiannai/chogikai/kaigiroku/documents/202603_kaigiroku.pdf#page=259','2026年3月18日選任・互選')}
+D['46468']['committee_details']={'議会改革等調査特別委員会':('2026年3月18日定例会で6人の選任と正副委員長の互選を確認。11月13日号の議会だよりでも6人の参加が確認できますが、その後の個別異動又は閉会後の設置状況は未確認です。',[('https://www.town.kagoshima-osaki.lg.jp/gj_shomu/machiannai/chogikai/gikaidayori/2026/documents/181_all.pdf#page=14','議会だより第181号（2026年11月13日）')])}
+D['12426']['committee_note']='議会基本条例策定特別委員会の現任委員長は公式名簿に記載がなく、2026年の公開会議録でも確認できませんでした。過去の役職と現任役職を区別しています。'
+D['12426']['committee_sources']={'議会基本条例策定特別委員会':('https://www.town.nagara.chiba.jp/site/gikai/23.html','2026年9月1日更新名簿・9月24日会議録で照合')}
+D['12426']['committee_details']={'議会基本条例策定特別委員会':('2023年12月8日の会議録では三枝新一が委員長、古坂勇人が副委員長。三枝氏は2025年8月5日から議長となり、現行名簿では当委員会に所属していません。2026年9月の名簿では古坂氏の副委員長を確認。特別委員会規程第4条では正副委員長は互選とされ、委員会条例では委員長欠員時に副委員長が職務を代行する規定があります。ただし現任委員長や実際の職務代行は未確認です。',[
+    ('https://www.town.nagara.chiba.jp/uploaded/attachment/4799.pdf#page=155','2023年12月8日会議録（過去の正副委員長）'),
+    ('https://www.town.nagara.chiba.jp/uploaded/attachment/6402.pdf#page=1','2025年8月5日議長選出資料'),
+    ('https://www.town.nagara.chiba.jp/uploaded/attachment/7238.pdf#page=11','2026年9月24日会議録（新委員の選任）'),
+    ('https://www1.g-reiki.net/nagara/reiki_honbun/g066RG00000684.html','議会基本条例策定特別委員会規程'),
+    ('https://www1.g-reiki.net/nagara/reiki_honbun/g066RG00000018.html','議会委員会条例')])}
 
 NAV=[('','会議録一覧'),('search','全文・資料検索'),('members','議員名簿'),('factions','会派'),('committees','委員会'),('about','出典・案内'),('demo','議事録の追加・更新')]
 def nav(code,route,base):
@@ -90,11 +116,12 @@ for code,d in D.items():
     if code in ('40205','32202','10523'):assert set(fact)|set(indiv)=={i for i,n in names.items() if n!='欠員'}
     memrows=[]
     for i,n in names.items():
-        memrows.append([E(str(i) if d['numbered'] else '—'), E(n) if n=='欠員' else search(n),E(d['roles'].get(i,'—')),E(fact.get(i,'個人表記：'+indiv[i] if i in indiv else ('—' if n=='欠員' else '会派未確認'))),E(d['parties'].get(i,'—'))])
+        memrows.append([E(str(i) if d['numbered'] else '—'), E(n) if n=='欠員' else search(n),E(d['roles'].get(i,'—')),E(fact.get(i,'個人表記：'+indiv[i] if i in indiv else ('—' if n=='欠員' else ('制度調査結果参照' if d.get('faction_status') else '会派未確認')))),E(d['parties'].get(i,'—'))])
     content={}
     content['members']=source(d['url'],d['date'],'公式議員名簿')+f'<p>名簿掲載議員 {len(ns)-ns.count("欠員")}人'+(f'・欠員 {ns.count("欠員")}席' if '欠員' in ns else '')+'。氏名をクリックすると、公開会議録の本文検索へ移動します。氏名の出現を検索するもので、本人発言だけに限定されません。</p>'+table(['議席','氏名（本文検索）','役職','会派（資料時点）','政党・党派'],memrows)
     f=d['factions']; p=d['parties']
     content['factions']=source(d['faction_url'],d.get('faction_date',d['date']),'公式資料')+'<p>'+E(d['faction_note'] or ('公式資料の会派欄に基づき掲載しています。' if f else '公式資料で会派の構成員を確認できていません。政党・党派と会派は異なるため、推定で登録しません。'))+'</p>'
+    if d.get('faction_status'):content['factions']='<h2>'+E(d['faction_status'])+'</h2>'+content['factions']
     if f:content['factions']+=table(['会派（資料時点）','人数','構成員'],[[E(k),str(len(ids)),'、'.join(search(names[i]) for i in ids)] for k,ids in f.items()])
     if individual:content['factions']+='<h2>個人の所属表記（会派として集計しない）</h2>'+table(['所属表記','人数','議員'],[[E(k),str(len(ids)),'、'.join(search(names[i]) for i in ids)] for k,ids in individual.items()])
     if d.get('faction_evidence'):content['factions']+='<h2>追加照合資料</h2><ul>'+''.join('<li>'+link(u,l)+'</li>' for u,l in d['faction_evidence'])+'</ul>'
@@ -106,9 +133,11 @@ for code,d in D.items():
     for group,vals in d['committees'].items():
         evidence=d.get('committee_sources',{}).get(group)
         detail=source(*evidence,'個別委員会の公式資料') if evidence else ''
+        extra=d.get('committee_details',{}).get(group)
+        if extra:detail+='<p>'+E(extra[0])+'</p><ul>'+''.join('<li>'+link(u,l)+'</li>' for u,l in extra[1])+'</ul>'
         if '人数' not in vals:detail+='<p>構成員 '+str(sum(len(v) for v in vals.values()))+'人</p>'
-        content['committees']+='<section class="profile-panel"><h2>'+E(group)+'</h2>'+detail+(' <p>'+E(vals['人数'])+'</p>' if '人数' in vals else table(['役職','構成員'],[[E(role),'、'.join(search(names[i]) for i in ids)] for role,ids in vals.items() if ids]))+'</section>'
-    content['about']='<h2>公開内容</h2><p>2023～2025年の公式会議録を対象とした非公式の試験公開です。抽出・整形された本文は公式原本と照合してください。2026年の更新体験は現在のタブ内だけの試験データで、公式記録や公開済みの本文を変更しません。</p><h2>公式出典</h2><ul>'+''.join('<li>'+link(u,l)+'</li>' for u,l in [(official,'会議録掲載ページ'),(d['url'],'議員名簿'),(d['committee_url'],'委員会資料'),(d['faction_url'],'会派関連資料')]+d.get('faction_evidence',[])+[(u,k+'（'+date+'）') for k,(u,date) in d.get('committee_sources',{}).items()])+'</ul><h2>無償提供について</h2><p>議事録検索システムの導入費用を抑えるための試験公開です。プログラム本体の Apache License 2.0 による公開を準備中です。</p><p><a href="../../">試験公開議会一覧・プロジェクト説明</a></p>'
+        content['committees']+='<section class="profile-panel"><h2>'+E(group)+'</h2>'+detail+(' <p>'+E(vals['人数'])+'</p>' if '人数' in vals else table(['役職','構成員'],[[E(role),'、'.join(search(names[i]) for i in ids) if ids else '現任者未確認'] for role,ids in vals.items() if ids or (extra and role=='委員長')]))+'</section>'
+    content['about']='<h2>公開内容</h2><p>2023～2025年の公式会議録を対象とした非公式の試験公開です。抽出・整形された本文は公式原本と照合してください。2026年の更新体験は現在のタブ内だけの試験データで、公式記録や公開済みの本文を変更しません。</p><h2>公式出典</h2><ul>'+''.join('<li>'+link(u,l)+'</li>' for u,l in [(official,'会議録掲載ページ'),(d['url'],'議員名簿'),(d['committee_url'],'委員会資料'),(d['faction_url'],'会派関連資料')]+d.get('faction_evidence',[])+[item for _,links in d.get('committee_details',{}).values() for item in links]+[(u,k+'（'+date+'）') for k,(u,date) in d.get('committee_sources',{}).items()])+'</ul><h2>無償提供について</h2><p>議事録検索システムの導入費用を抑えるための試験公開です。プログラム本体の Apache License 2.0 による公開を準備中です。</p><p><a href="../../">試験公開議会一覧・プロジェクト説明</a></p>'
     for route,body in content.items():
         title=dict(NAV)[route]; dest=path/route/'index.html';dest.parent.mkdir(exist_ok=True)
         dest.write_text(f'<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{name}｜{title}</title><link rel="stylesheet" href="../../assets/style.css"><link rel="stylesheet" href="../../assets/council-profile.css?v=20261224-profile"><link rel="stylesheet" href="../../assets/demo-session.css?v=20261224-reader"></head><body><a class="skip" href="#main">本文へ</a><header class="mast"><div class="wrap top"><a class="brand" href="../../"><span class="logo">議</span><div>議会議事録<span>羽田ゆきまさ報道局</span></div></a>{nav(code,route,"../")}</div></header><main class="wrap profile-page" id="main"><section class="hero"><div class="eyebrow">{name}</div><h1>{title}</h1></section>{body}</main><footer class="foot"><div class="wrap">羽田ゆきまさ報道局｜議事録検索システム無償提供プロジェクト・非公式試験公開</div></footer><script type="module" src="../../assets/demo-nav.mjs?v=20261224-views"></script></body></html>',encoding='utf-8')
