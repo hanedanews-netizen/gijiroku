@@ -53,18 +53,25 @@ export function detectErrors(text){
 }
 export function unresolvedErrors(item){
  const all=detectErrors(item.text);
- if(item.realTraining)return all.filter(q=>item.trainingTargets.some(t=>t.start===q.start&&t.original===q.original&&t.suggestion===q.suggestion));
+ if(item.realTraining)return item.trainingTargets.map(t=>all.find(q=>t.start===q.start&&t.original===q.original&&t.suggestion===q.suggestion)||{...t,rule:t.rule||'TRAINING',type:t.type||'練習用誤記',reason:'練習用に追加された未確認箇所です。本文と原本を照合してください。'}).sort((a,b)=>a.start-b.start);
  return all.filter(q=>!item.ack.some(a=>a.rule===q.rule&&a.start===q.start&&a.original===q.original));
 }
-export function applyCorrection(item,q,replacement){
+export function applyCorrection(item,q,replacement,{allowTrainingMismatch=false}={}){
  if(item.text.slice(q.start,q.end)!==q.original)throw Error('対象の本文が変更されています。再検査してください。');
- if(replacement===q.original)throw Error('訂正前と同じ内容です。');
- if(item.realTraining&&replacement!==q.suggestion)throw Error('原文と一致する訂正候補を入力してください。');
+ const trainingMismatch=item.realTraining&&replacement!==q.suggestion;
+ if(replacement===q.original&&!(item.realTraining&&allowTrainingMismatch))throw Error('訂正前と同じ内容です。');
+ if(trainingMismatch&&!allowTrainingMismatch)throw Error('原文と一致する訂正候補を入力してください。');
+ if(item.realTraining&&!item.trainingTargets.some(t=>t.start===q.start&&t.original===q.original&&t.suggestion===q.suggestion))throw Error('対象の練習項目が見つかりません。');
  const delta=replacement.length-q.original.length;
  item.text=item.text.slice(0,q.start)+replacement+item.text.slice(q.end);
- if(item.realTraining)item.trainingTargets=item.trainingTargets.filter(t=>!(t.start===q.start&&t.original===q.original)).map(t=>t.start>=q.end?{...t,start:t.start+delta,end:t.end+delta}:t);
+ if(item.realTraining){
+  item.trainingTargets=item.trainingTargets.filter(t=>!(t.start===q.start&&t.original===q.original)).map(t=>t.start>=q.end?{...t,start:t.start+delta,end:t.end+delta}:t);
+  item.trainingDiffs=(item.trainingDiffs||[]).map(t=>t.start>=q.end?{...t,start:t.start+delta,end:t.end+delta}:t);
+  if(trainingMismatch)item.trainingDiffs.push({start:q.start,end:q.start+replacement.length,actual:replacement,expected:q.suggestion});
+  item.mismatchConfirmed=false;
+ }
  item.ack=item.ack.flatMap(a=>a.start>=q.end?[{...a,start:a.start+delta,end:a.end+delta}]:a.end<=q.start?[a]:[]);
- item.changes.push({rule:q.rule,type:q.type,before:q.original,after:replacement,status:'訂正'});
+ item.changes.push({rule:q.rule,type:q.type,before:q.original,after:replacement,status:trainingMismatch?'試験用の原本不一致':'訂正',...(trainingMismatch?{expected:q.suggestion}: {})});
  item.confirmed=false;
 }
 export function keepOriginal(item,q,reason){
@@ -142,8 +149,17 @@ export function seedOfficialTraining(original,limit=6){
  }
  const detected=detectErrors(text);
  if(!targets.length||targets.some(t=>!detected.some(q=>q.start===t.start&&q.original===t.original&&q.suggestion===t.suggestion)))throw Error('原文から安全な練習用の誤記を生成できませんでした。');
+ for(const t of targets){const q=detected.find(q=>q.start===t.start&&q.original===t.original&&q.suggestion===t.suggestion);t.rule=q.rule;t.type=q.type;}
  return {text,targets};
 }
 export function exactTrainingMatch(item){
  return !item.realTraining||(!item.trainingTargets.length&&item.text===item.sourceText&&(!item.sourceDate||item.date===item.sourceDate)&&(!item.sourceTitle||item.title===item.sourceTitle));
+}
+
+// Create a visibly different, typographical (not factual) training alternative.
+export function alternativeTrainingAnswer(q){
+ const good=q.suggestion??'',chars=Array.from(good);
+ if(!chars.length)return q.original+'（練習）';
+ for(const c of [chars[0]+good,good+chars.at(-1),good+chars.at(-1)+chars.at(-1)])if(c!==q.original&&c!==good)return c;
+ return good+'（練習）';
 }
