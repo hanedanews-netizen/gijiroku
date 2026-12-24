@@ -35,7 +35,7 @@ export function joinPdfPages(pages){
  return {text:parts.join(''),joined};
 }
 
-export function normalizePdfPages(input){
+export function normalizePdfPages(input,{decisions=[],word=false}={}){
  const pages=input.map((p,i)=>({...p,number:Number.isInteger(p.number)?p.number:i+1,text:String(p.text??'')}));
  const lineSets=pages.map(p=>p.text.split(/\r?\n/));
  const headerFrequency=new Map();
@@ -52,7 +52,7 @@ export function normalizePdfPages(input){
    const c=classify(lines[j]);if(!c)continue;
    const side=j===first?'first':j===last?'last':j===second?'second':'margin';
    const margin=Array.isArray(p.marginLines)&&p.marginLines.includes(j);
-   const key=[c.style,c.n-p.number,c.total??'',side==='second'?'second':'edge'].join('|');
+   const key=[c.style,c.n-p.number,c.total??'',c.style==='counter'?'counter':side==='second'?'second':'edge'].join('|');
    const item={...c,i,j,side,margin,key,header:side==='second'&&headerFrequency.get(header)>=2?header:null};
    candidates.push(item);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item);
   }
@@ -63,18 +63,30 @@ export function normalizePdfPages(input){
   const adjacent=ids.slice(1).filter((n,i)=>n===ids[i]+1).length;
   evidence.set(key,{count:ids.length,adjacent,margin:items.every(x=>x.margin),ids});
  }
- const removed=[],uncertain=[],headersSeen=new Set(),deleted=lineSets.map(()=>new Set());
+ const removed=[],uncertain=[],retained=[],headersSeen=new Set(),deleted=lineSets.map(()=>new Set());
+ const decisionMap=new Map(decisions.map(d=>[d[0]+':'+d[1],d]));
+ const tocPages=lineSets.map(lines=>lines.filter(l=>/[.…・·]{6,}/u.test(l)).length>=3);
+ const tablePages=lineSets.map(lines=>lines.filter(l=>/^\s*[0-9０-９,，]+\s*$/u.test(l)).length>=4&&lines.some(l=>/(?:単位[：:]|予算現額|給料月額|資産|歳入|歳出|[0-9０-９][,，][0-9０-９]{3})/u.test(l)));
+ const printMarkers=new Set(candidates.filter(c=>c.style==='dash'&&(c.side==='first'||c.side==='last')).map(c=>c.i));
  // Process in source page order so that a repeated running header is retained once.
  for(const c of candidates){
   const ev=evidence.get(c.key),p=pages[c.i];
   const isBoundary=c.side==='first'||c.side==='last';
   const sequence=ev.count>=3&&ev.adjacent>=2;
+  const approved=decisionMap.get(p.number+':'+(c.j+1));
+  const checked=approved&&approved[2]===c.style&&approved[3]===lineSets[c.i][c.j]?approved:null;
+  const centered=Array.isArray(p.centeredMarginLines)&&p.centeredMarginLines.includes(c.j);
+  const localPair=ev.adjacent>=1&&centered&&ev.ids.some(i=>Math.abs(i-c.i)===1&&candidates.some(x=>x.key===c.key&&x.i===i&&pages[i].centeredMarginLines?.includes(x.j)));
+  const tocPair=c.style==='paren'&&ev.adjacent>=1&&tocPages[c.i]&&ev.ids.some(i=>Math.abs(i-c.i)===1&&tocPages[i])&&ev.ids.some(i=>lineSets[i].some(l=>/会議録\s*目次/u.test(l)));
+  const bodyNumber=c.style==='bare'&&((tocPages[c.i]&&!centered)||(printMarkers.has(c.i)&&tablePages[c.i]));
+  const entry={page:p.number,line:c.j+1,style:c.style};
+  if(checked?.[4]==='retain'||(!checked&&bodyNumber)){retained.push({...entry,reason:checked?.[5]||'body-number'});continue;}
   const shortSequence=ev.count>=2&&ev.adjacent>=1&&ev.count===pages.length&&(c.style==='counter'||c.style==='label'||ev.margin);
   const counterExact=c.style==='counter'&&c.total===pages.length&&c.n===c.i+1&&(ev.count>=2||c.margin);
   const clearDash=c.style==='dash'&&isBoundary;
   // Bare/parenthesized numbers need a repeated sequence; a single isolated number is never removed.
-  const accepted=clearDash||sequence||shortSequence||counterExact||(c.style==='label'&&c.margin);
-  if(!accepted){uncertain.push({page:p.number,line:c.j+1,style:c.style});continue;}
+  const accepted=checked?.[4]==='remove'||clearDash||(!word&&(sequence||shortSequence||counterExact||localPair||tocPair||(c.style==='label'&&c.margin)))||(word&&c.style==='counter'&&sequence&&counterExact);
+  if(!accepted){uncertain.push(entry);continue;}
   if(deleted[c.i].has(c.j))continue;
   deleted[c.i].add(c.j);removed.push({page:p.number,line:c.j+1,style:c.style});
   if(c.header){
@@ -84,27 +96,34 @@ export function normalizePdfPages(input){
   }
  }
  const cleaned=pages.map((p,i)=>({...p,text:lineSets[i].map((l,j)=>deleted[i].has(j)?'':l).join('\n')}));
- return {pages:cleaned,...joinPdfPages(cleaned),removed,uncertain};
+ if(word){
+  // Word retains paragraph and run boundaries; only the visual page break disappears.
+  // Do not infer paragraph structure from PDF heuristics or trim run whitespace.
+  const text=pages.map((p,i)=>lineSets[i].filter((_,j)=>!deleted[i].has(j)).join('\n')).join('');
+  return {pages:cleaned,text,joined:pages.filter(p=>p.wordContinuation).length,removed,uncertain,retained};
+ }
+ return {pages:cleaned,...joinPdfPages(cleaned),removed,uncertain,retained};
 }
 
 // Keep the existing PDF.js text reading order. Record only lines whose every
 // text item is in the page's top/bottom margin as extra layout evidence.
 export function pdfItemsToPage(number,items,viewport){
- let text='',line=0;const meta=new Map();
+ let text='',line=0;const meta=new Map(),centers=new Map();
  for(const item of items){
   if(typeof item.str!=='string')continue;
   const raw=item.str,part=raw+(item.hasEOL?'\n':' ');
-  let inMargin=false;
+  let inMargin=false,centered=false;
   if(item.transform?.length>=6&&viewport?.convertToViewportPoint&&Number.isFinite(viewport.height)){
-   const [,y]=viewport.convertToViewportPoint(item.transform[4],item.transform[5]);
+   const [x,y]=viewport.convertToViewportPoint(item.transform[4],item.transform[5]);
    const edge=Math.min(55,viewport.height*.075);
    inMargin=Number.isFinite(y)&&(y<=edge||y>=viewport.height-edge);
+   centered=inMargin&&Number.isFinite(x)&&Number.isFinite(viewport.width)&&(x+(item.width||0)/2)>=viewport.width*.39&&(x+(item.width||0)/2)<=viewport.width*.61;
   }
   for(const chunk of part.split(/(\n)/u)){
    if(chunk==='\n'){line++;continue;}
-   if(chunk.trim()){const prior=meta.get(line);meta.set(line,prior===undefined?inMargin:prior&&inMargin);}
+   if(chunk.trim()){const prior=meta.get(line);meta.set(line,prior===undefined?inMargin:prior&&inMargin);const priorCenter=centers.get(line);centers.set(line,priorCenter===undefined?centered:priorCenter&&centered);}
   }
   text+=part;
  }
- return {number,status:'text',text,marginLines:[...meta].filter(([,v])=>v).map(([n])=>n)};
+ return {number,status:'text',text,marginLines:[...meta].filter(([,v])=>v).map(([n])=>n),centeredMarginLines:[...centers].filter(([,v])=>v).map(([n])=>n)};
 }

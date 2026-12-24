@@ -12,3 +12,13 @@ n=normalizePdfPages(make(['○議長（山田）\n－１－\n数字は重要。'
 n=normalizePdfPages([{number:1,status:'text',text:'○議長（山田） 続く'},{number:2,status:'missing',text:''},{number:3,status:'text',text:'文章。'}]);assert(n.text.includes('［文字情報を確認できない箇所：公式原本をご確認ください］'));assert.equal(n.joined,0);
 const pm=pdfItemsToPage(1,[{str:'1ページ',hasEOL:true,transform:[0,0,0,0,10,5]},{str:'発言',hasEOL:true,transform:[0,0,0,0,10,200]}],{height:800,convertToViewportPoint:(x,y)=>[x,y]});assert.deepEqual(pm.marginLines,[0]);assert.equal(normalizePdfPages([pm]).removed.length,1);
 console.log('PASS synthetic safety tests');
+const splitCounter=normalizePdfPages(make(['1 / 3\n○議長（山田） 発言の途','令和7年浜田市議会委員会\n2 / 3\n中です。','令和7年浜田市議会委員会\n3 / 3\n次です。']));
+assert.equal(splitCounter.uncertain.length,0);assert.equal(splitCounter.removed.filter(x=>x.style==='counter').length,3);
+const tinyToc=normalizePdfPages(make(['表紙','（1）\n会議録目次\n項目………………1\n項目………………2\n項目………………3','（2）\n項目………………4\n項目………………5\n項目………………6','本文']));
+assert.equal(tinyToc.removed.length,2);
+const word=normalizePdfPages([{number:1,text:'語の途中 '},{number:2,text:'で再開。\n新しい段落\n',wordContinuation:true},{number:3,text:'別段落。\n100万円'}],{word:true});
+assert.equal(word.text,'語の途中 で再開。\n新しい段落\n別段落。\n100万円');assert.equal(word.joined,1);
+const ledgerTest=normalizePdfPages(make(['本文\n3','本文\n23']),{decisions:[[1,2,'bare','3','remove','verified'],[2,2,'bare','23','retain','verified']]});
+assert.equal(ledgerTest.removed.length,1);assert.equal(ledgerTest.retained.length,1);assert(ledgerTest.text.includes('23'));
+const mismatch=normalizePdfPages(make(['本文\n4']),{decisions:[[1,2,'bare','3','remove','verified']]});assert.equal(mismatch.removed.length,0);assert.equal(mismatch.uncertain.length,1);
+console.log('PASS page-count, two-page TOC, exact Word continuity, and guarded decision tests');

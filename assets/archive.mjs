@@ -1,5 +1,6 @@
 import {mountReader} from './demo-reader.mjs?v=20261224-reader';
-import {normalizePdfPages} from './pdf-page-normalizer.mjs?v=20261224-auto';
+import {normalizePdfPages} from './pdf-page-normalizer.mjs?v=20261224-auto2';
+import {pageEvidence} from './page-evidence.mjs?v=20261224-auto2';
 const host=document.querySelector('#archive'), fallback=document.querySelector('#archive-fallback');
 const e=(tag,text,cls)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x;};
 const a=(text,href,cls)=>{const x=e('a',text,cls);x.href=href;return x;};
@@ -40,7 +41,7 @@ async function loadDocument(r){
     const bundle=await bundleCache.get(r.bundle);d=bundle.documents?.find(x=>x.id===r.id);
    }else d=await readCompressed('archive/'+r.id+'.json.gz');
    if(!d||d.id!==r.id||d.sourceSha!==r.sha256||!Array.isArray(d.pages)||d.pages.length!==r.pages||d.pages.some(p=>typeof p.text!=='string'||!Number.isInteger(p.number)))throw Error('原本照合情報が一致しません。');
-   if(continuousReader(r)){const normalized=normalizePdfPages(d.pages);d={...d,pages:normalized.pages,continuous:normalized.text,pageProcessing:{removed:normalized.removed.length,joined:normalized.joined,uncertain:normalized.uncertain.length}};}
+   if(continuousReader(r)){const normalized=normalizePdfPages(d.pages,{decisions:pageEvidence(r.id,r.sha256)});d={...d,pages:normalized.pages,continuous:normalized.text,pageProcessing:{removed:normalized.removed.length,joined:normalized.joined,uncertain:normalized.uncertain.length,retained:normalized.retained.length}};}
    return d;
   })().catch(err=>{dataCache.delete(r.id);throw err;}));
  }

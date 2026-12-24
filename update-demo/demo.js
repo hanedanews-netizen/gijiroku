@@ -1,4 +1,4 @@
-import {normalizePdfPages,pdfItemsToPage} from '../assets/pdf-page-normalizer.mjs?v=20261224-auto';
+import {normalizePdfPages,pdfItemsToPage} from '../assets/pdf-page-normalizer.mjs?v=20261224-auto2';
 import {detectErrors,unresolvedErrors,applyCorrection,keepOriginal,makeWord,seedOfficialTraining,exactTrainingMatch,alternativeTrainingAnswer} from './err-tools.mjs?v=20261224-choice';
 import {loadState,saveState,clearState,compactMeeting,councilURL,meetingURL} from '../assets/demo-state.mjs?v=20261224-nine';
 const $=id=>document.getElementById(id), MAX=25*1024*1024, TTL=60*60*1000, NS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -38,18 +38,25 @@ async function digest(bytes){return Array.from(new Uint8Array(await crypto.subtl
 async function inflateLimited(bytes,limit){const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), parts=[];let n=0;try{while(true){const {done,value}=await reader.read();if(done)break;n+=value.length;ensure(n<=limit,'展開上限を超えています。');parts.push(value);}}finally{await reader.cancel().catch(()=>{});}const all=new Uint8Array(n);let i=0;for(const part of parts){all.set(part,i);i+=part.length;}return all;}
 async function docx(bytes){const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength), u16=o=>d.getUint16(o,true),u32=o=>d.getUint32(o,true);let end=-1;for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--)if(u32(i)===0x06054b50&&i+22+u16(i+20)===bytes.length){end=i;break;}ensure(end>=0,'WordファイルのZIP構造を確認できません。');ensure(u16(end+4)===0&&u16(end+6)===0&&u16(end+8)===u16(end+10),'分割ZIPは未対応です。');let pos=u32(end+16), size=u32(end+12), count=u16(end+10), total=0, body=null;ensure(count<=2000&&pos+size===end,'Wordファイルの構造が上限外です。');const names=new Set(), decoder=new TextDecoder('utf-8',{fatal:true});
 for(let i=0;i<count;i++){ensure(pos+46<=end&&u32(pos)===0x02014b50,'中央ディレクトリが破損しています。');const flag=u16(pos+8),method=u16(pos+10),comp=u32(pos+20),raw=u32(pos+24),nl=u16(pos+28),el=u16(pos+30),cl=u16(pos+32),offset=u32(pos+42);ensure(pos+46+nl+el+cl<=end,'ZIP項目が破損しています。');const name=decoder.decode(bytes.subarray(pos+46,pos+46+nl));pos+=46+nl+el+cl;ensure(!(flag&1)&&!names.has(name)&&!name.includes('..')&&!name.includes('\\')&&!name.startsWith('/'),'暗号化または不正なZIP形式です。');names.add(name);total+=raw;ensure(total<=50*1024*1024,'Word展開サイズが上限を超えています。');ensure(!/vbaProject|word\/embeddings\//i.test(name),'マクロ・埋め込みオブジェクトを含むファイルは対象外です。');if(name!=='word/document.xml')continue;ensure(offset+30<=end&&u32(offset)===0x04034b50,'Word本文の位置が不正です。');const start=offset+30+u16(offset+26)+u16(offset+28);ensure(start+comp<=end&&raw<=30*1024*1024,'Word本文が上限外です。');ensure(method===0||method===8,'未対応の圧縮方式です。');body=method===0?bytes.subarray(start,start+comp):await inflateLimited(bytes.subarray(start,start+comp),raw);ensure(body.length===raw,'Word本文の展開サイズが一致しません。');}
-ensure(pos===end&&body,'Word本文が見つかりません。');const xml=decoder.decode(body);ensure(!/<!DOCTYPE|<!ENTITY/i.test(xml),'外部実体のあるXMLは対象外です。');const doc=new DOMParser().parseFromString(xml,'application/xml');ensure(!doc.querySelector('parsererror'),'Word本文XMLが破損しています。');const root=doc.getElementsByTagNameNS(NS,'body')[0];ensure(root,'Word本文がありません。');for(const tag of ['ins','del','moveFrom','moveTo','vanish','webHidden','object','altChunk','drawing'])ensure(!root.getElementsByTagNameNS(NS,tag).length,'変更履歴・非表示文字・埋め込み図版等があります。公式原本を確認してください。');
+ensure(pos===end&&body,'Word本文が見つかりません。');const xml=decoder.decode(body);ensure(!/<!DOCTYPE|<!ENTITY/i.test(xml),'外部実体のあるXMLは対象外です。');const doc=new DOMParser().parseFromString(xml,'application/xml');ensure(!doc.querySelector('parsererror'),'Word本文XMLが破損しています。');const root=doc.getElementsByTagNameNS(NS,'body')[0];ensure(root,'Word本文がありません。');for(const tag of ['ins','del','moveFrom','moveTo','vanish','webHidden','object','altChunk'])ensure(!root.getElementsByTagNameNS(NS,tag).length,'変更履歴・非表示文字・埋め込み図版等があります。公式原本を確認してください。');
+// Only a text-free, image-free horizontal line is presentation formatting.
+for(const drawing of root.getElementsByTagNameNS(NS,'drawing')){
+ const all=Array.from(drawing.getElementsByTagName('*')),extent=all.find(x=>x.localName==='extent'),geom=all.filter(x=>x.localName==='prstGeom');
+ ensure(extent&&Number(extent.getAttribute('cy'))===0&&Number(extent.getAttribute('cx'))>0&&geom.length===1&&geom[0].getAttribute('prst')==='line'&&!all.some(x=>['t','txbx','txbxContent','blip','pic','chart','oleObj'].includes(x.localName))&&all.filter(x=>['headEnd','tailEnd'].includes(x.localName)).every(x=>!x.hasAttribute('type')||x.getAttribute('type')==='none'),'未対応の図版や図形があります。PDF原本をご利用ください。');
+}
 // A VML horizontal divider is formatting-only; reject all other VML pictures.
 for(const pict of root.getElementsByTagNameNS(NS,'pict')){
  const rs=pict.getElementsByTagNameNS('urn:schemas-microsoft-com:vml','rect');
- ensure(rs.length===1&&rs[0].getAttributeNS('urn:schemas-microsoft-com:office:office','hr')==='t'&&!pict.getElementsByTagNameNS(NS,'t').length&&Array.from(pict.getElementsByTagName('*')).every(e=>['rect','textbox'].includes(e.localName)),'未対応の図版や図形があります。PDF原本をご利用ください。');
+ const ls=pict.getElementsByTagNameNS('urn:schemas-microsoft-com:vml','line'),line=ls[0],from=line?.getAttribute('from')?.split(','),to=line?.getAttribute('to')?.split(',');
+ const lineOnly=ls.length===1&&from?.length===2&&to?.length===2&&from[1].trim()===to[1].trim()&&from[0]!==to[0]&&Array.from(pict.getElementsByTagName('*')).every(e=>e.localName==='line');
+ ensure((lineOnly||rs.length===1&&rs[0].getAttributeNS('urn:schemas-microsoft-com:office:office','hr')==='t'&&!pict.getElementsByTagNameNS(NS,'t').length&&Array.from(pict.getElementsByTagName('*')).every(e=>['rect','textbox'].includes(e.localName)))&&!pict.getElementsByTagNameNS(NS,'t').length,'未対応の図版や図形があります。PDF原本をご利用ください。');
 }
 // Word headers/footers are outside document.xml body. Do not guess a physical
 // page for ordinary paragraphs: normalize only when explicit/rendered page breaks exist.
 const paragraphs=Array.from(root.getElementsByTagNameNS(NS,'p'));
 const pages=[{number:1,status:'text',text:''}];let explicitBreaks=0;
 const current=()=>pages[pages.length-1];
-function newPage(forceBreakBefore){if(!current().text.trim()){current().forceBreakBefore=!!forceBreakBefore;return;}explicitBreaks++;pages.push({number:pages.length+1,status:'text',text:'',forceBreakBefore:!!forceBreakBefore});}
+function newPage(forceBreakBefore){if(!current().text.trim()){current().forceBreakBefore=!!forceBreakBefore;return;}explicitBreaks++;pages.push({number:pages.length+1,status:'text',text:'',forceBreakBefore:!!forceBreakBefore,wordContinuation:!forceBreakBefore});}
 for(let j=0;j<paragraphs.length;j++){
  const p=paragraphs[j],nodes=Array.from(p.getElementsByTagNameNS(NS,'*'));
  const chunks=nodes.map(n=>n.localName==='t'?{text:n.textContent}:n.localName==='tab'?{text:'\t'}:(n.localName==='lastRenderedPageBreak'||(n.localName==='br'&&n.getAttributeNS(NS,'type')==='page'))?{page:true}:['br','cr'].includes(n.localName)?{text:'\n'}:{text:''});
@@ -57,12 +64,15 @@ for(let j=0;j<paragraphs.length;j++){
  let hasText=false;
  for(let k=0;k<chunks.length;k++){
   const c=chunks[k];
-  if(c.page){const later=chunks.slice(k+1).some(x=>x.text?.trim());newPage(!hasText||!later);continue;}
+  if(c.page){const later=chunks.slice(k+1).some(x=>x.text?.trim());newPage(!hasText||!later||/\n$/u.test(current().text));continue;}
   current().text+=c.text;if(c.text?.trim())hasText=true;
  }
  if(j<paragraphs.length-1)current().text+='\n';
+ // A paragraph-level section break defaults to a new page unless continuous/column.
+ const sect=Array.from(p.getElementsByTagNameNS(NS,'sectPr')).find(n=>n.parentNode?.localName==='pPr');
+ if(sect&&j<paragraphs.length-1&&!['continuous','nextColumn'].includes(sect.getElementsByTagNameNS(NS,'type')[0]?.getAttributeNS(NS,'val')))newPage(true);
 }
-return explicitBreaks?{...normalizePdfPages(pages),wordPageBreaks:explicitBreaks}:{text:pages[0].text,removed:[],joined:0,uncertain:[],wordPageBreaks:0};}
+return explicitBreaks?{...normalizePdfPages(pages,{word:true}),wordPageBreaks:explicitBreaks}:{text:pages[0].text,removed:[],joined:0,uncertain:[],wordPageBreaks:0};}
 async function pdf(bytes,e){ensure(bytes[0]===37&&bytes[1]===80&&bytes[2]===68&&bytes[3]===70,'PDF形式が確認できません。');const lib=await import('./vendor/pdf.min.mjs');alive(e);lib.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.mjs',import.meta.url).href;const job=lib.getDocument({data:bytes,isEvalSupported:false,useWasm:false,disableFontFace:true,stopAtErrors:true});pdfTask=job;try{const doc=await job.promise;ensure(doc.numPages<=500,'500ページを超えるPDFは対象外です。');const parts=[];let n=0;for(let i=1;i<=doc.numPages;i++){alive(e);const page=await doc.getPage(i),text=await page.getTextContent();const part=pdfItemsToPage(i,text.items,page.getViewport({scale:1}));ensure(part.text.trim().length>0,'文字情報がないページがあります。OCR済み原本を用意してください。');n+=part.text.length;ensure(n<=3000000,'抽出文字数が上限を超えています。');parts.push(part);page.cleanup();}return normalizePdfPages(parts);}finally{if(pdfTask===job)pdfTask=null;await job.destroy().catch(()=>{});}}
 function infer(text,file,sha){const source=window.realSamples[$('council').value]?.files.find(f=>f.sha===sha);if(source)return {...source,match:true};const practice=window.practiceSamples?.[sha];if(practice)return {...practice,match:false};const official=$('council').value==='47350'&&window.officialSamples[sha];if(official)return {...official,match:true};const t=(file+'\n'+text.slice(0,3500)).normalize('NFKC');const m=t.match(/(?:令和\s*8\s*年|2026\s*年)[度\s]*(?:第\s*(\d+)\s*回)?[^\n]{0,30}?(定例会|臨時会|本会議)/);const y=t.match(/(?:令和\s*8\s*年|2026\s*年)\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/)||t.match(/2026[-/.](\d{1,2})[-/.](\d{1,2})/);const date=y?'2026-'+y[1].padStart(2,'0')+'-'+y[2].padStart(2,'0'):'';return {title:m?'令和8年'+(m[1]?'第'+m[1]+'回':'')+m[2]:'',date,match:false,practice:text.trimStart().startsWith('【操作練習用・架空の会議録】'),reimported:true};}
 async function importFiles(getFiles,training=false,expected=null){
