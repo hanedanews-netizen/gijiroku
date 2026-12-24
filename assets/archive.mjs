@@ -1,6 +1,6 @@
 import {mountReader} from './demo-reader.mjs?v=20261224-reader';
-import {normalizePdfPages} from './pdf-page-normalizer.mjs?v=20261224-auto2';
-import {pageEvidence} from './page-evidence.mjs?v=20261224-auto2';
+import {normalizePdfPages} from './pdf-page-normalizer.mjs?v=20261224-cross1';
+import {pageEvidence} from './page-evidence.mjs?v=20261224-cross1';
 const host=document.querySelector('#archive'), fallback=document.querySelector('#archive-fallback');
 const e=(tag,text,cls)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x;};
 const a=(text,href,cls)=>{const x=e('a',text,cls);x.href=href;return x;};

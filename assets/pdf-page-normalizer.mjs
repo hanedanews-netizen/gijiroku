@@ -1,3 +1,5 @@
+import {inspectUnknown} from './pagination-rule-engine.mjs?v=20261224-cross1';
+import {PAGINATION_RULES} from './pagination-rule-registry.mjs?v=20261224-cross1';
 // Common PDF pagination normalization. Source bytes and source page text are never overwritten.
 // Only remove isolated page markers with strong layout/sequence evidence.
 const DIG='[0-9０-９]', DASH='[-－―ー‐−–—ｰ一─━]';
@@ -35,7 +37,7 @@ export function joinPdfPages(pages){
  return {text:parts.join(''),joined};
 }
 
-export function normalizePdfPages(input,{decisions=[],word=false}={}){
+export function normalizePdfPages(input,{decisions=[],word=false,rules=PAGINATION_RULES}={}){
  const pages=input.map((p,i)=>({...p,number:Number.isInteger(p.number)?p.number:i+1,text:String(p.text??'')}));
  const lineSets=pages.map(p=>p.text.split(/\r?\n/));
  const headerFrequency=new Map();
@@ -86,7 +88,7 @@ export function normalizePdfPages(input,{decisions=[],word=false}={}){
   const clearDash=c.style==='dash'&&isBoundary;
   // Bare/parenthesized numbers need a repeated sequence; a single isolated number is never removed.
   const accepted=checked?.[4]==='remove'||clearDash||(!word&&(sequence||shortSequence||counterExact||localPair||tocPair||(c.style==='label'&&c.margin)))||(word&&c.style==='counter'&&sequence&&counterExact);
-  if(!accepted){uncertain.push(entry);continue;}
+  if(!accepted){uncertain.push({...entry,reason:'insufficient-evidence',raw:lineSets[c.i][c.j],layout:p.lineLayout?.[c.j]||null});continue;}
   if(deleted[c.i].has(c.j))continue;
   deleted[c.i].add(c.j);removed.push({page:p.number,line:c.j+1,style:c.style});
   if(c.header){
@@ -94,6 +96,14 @@ export function normalizePdfPages(input,{decisions=[],word=false}={}){
    if(headersSeen.has(c.header)&&h>=0){deleted[c.i].add(h);removed.push({page:p.number,line:h+1,style:'running-header'});}
    headersSeen.add(c.header);
   }
+ }
+ // Learned formats are isolated from legacy marker rules. Never delete a new
+ // shape without an approved rule and consistent, actual page-layout evidence.
+ const unknowns=inspectUnknown(pages,lineSets,new Set(candidates.map(c=>c.i+':'+c.j)),rules,{word});
+ for(const r of unknowns){
+  const entry={page:r.page,line:r.line,style:r.style,signature:r.shape.signature,ruleId:r.ruleId};
+  if(r.ruleId){deleted[r.pageIndex].add(r.line-1);removed.push(entry);}
+  else uncertain.push({...entry,reason:'unknown-format',raw:r.raw,layout:r.layout});
  }
  const cleaned=pages.map((p,i)=>({...p,text:lineSets[i].map((l,j)=>deleted[i].has(j)?'':l).join('\n')}));
  if(word){
@@ -108,22 +118,30 @@ export function normalizePdfPages(input,{decisions=[],word=false}={}){
 // Keep the existing PDF.js text reading order. Record only lines whose every
 // text item is in the page's top/bottom margin as extra layout evidence.
 export function pdfItemsToPage(number,items,viewport){
- let text='',line=0;const meta=new Map(),centers=new Map();
+ let text='',line=0;const meta=new Map(),centers=new Map(),geometry=new Map();
  for(const item of items){
   if(typeof item.str!=='string')continue;
   const raw=item.str,part=raw+(item.hasEOL?'\n':' ');
-  let inMargin=false,centered=false;
+  let inMargin=false,centered=false,box=null;
   if(item.transform?.length>=6&&viewport?.convertToViewportPoint&&Number.isFinite(viewport.height)){
    const [x,y]=viewport.convertToViewportPoint(item.transform[4],item.transform[5]);
    const edge=Math.min(55,viewport.height*.075);
    inMargin=Number.isFinite(y)&&(y<=edge||y>=viewport.height-edge);
    centered=inMargin&&Number.isFinite(x)&&Number.isFinite(viewport.width)&&(x+(item.width||0)/2)>=viewport.width*.39&&(x+(item.width||0)/2)<=viewport.width*.61;
+   if(Number.isFinite(x)&&Number.isFinite(y)&&viewport.width>0&&viewport.height>0){
+    const w=Number.isFinite(item.width)?Math.abs(item.width):0;
+    const h=Number.isFinite(item.height)?Math.abs(item.height):0;
+    box={x0:x/viewport.width,x1:(x+w)/viewport.width,y0:(y-h)/viewport.height,y1:y/viewport.height};
+   }
   }
   for(const chunk of part.split(/(\n)/u)){
    if(chunk==='\n'){line++;continue;}
-   if(chunk.trim()){const prior=meta.get(line);meta.set(line,prior===undefined?inMargin:prior&&inMargin);const priorCenter=centers.get(line);centers.set(line,priorCenter===undefined?centered:priorCenter&&centered);}
+   if(chunk.trim()){const prior=meta.get(line);meta.set(line,prior===undefined?inMargin:prior&&inMargin);const priorCenter=centers.get(line);centers.set(line,priorCenter===undefined?centered:priorCenter&&centered);
+    const prev=geometry.get(line);
+    if(box&&prev!==null)geometry.set(line,prev?{x0:Math.min(prev.x0,box.x0),x1:Math.max(prev.x1,box.x1),y0:Math.min(prev.y0,box.y0),y1:Math.max(prev.y1,box.y1)}:box);
+    else geometry.set(line,null);}
   }
   text+=part;
  }
- return {number,status:'text',text,marginLines:[...meta].filter(([,v])=>v).map(([n])=>n),centeredMarginLines:[...centers].filter(([,v])=>v).map(([n])=>n)};
+ return {number,status:'text',text,marginLines:[...meta].filter(([,v])=>v).map(([n])=>n),centeredMarginLines:[...centers].filter(([,v])=>v).map(([n])=>n),lineLayout:Object.fromEntries([...geometry].filter(([,b])=>b))};
 }

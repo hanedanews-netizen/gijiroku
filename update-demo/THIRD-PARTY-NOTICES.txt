@@ -1,3 +1,5 @@
 PDF.js 5.6.205 — Mozilla and contributors. Apache License 2.0; see vendor/LICENSE. https://github.com/mozilla/pdf.js. Distributed unchanged; document extraction only.
 
 The illustrative PDF embeds a subset of Noto Sans CJK JP (SIL Open Font License 1.1); see examples/FONT-LICENSE.txt.
+
+Adobe predefined CMap resources — Copyright 1990–2009 Adobe Systems Incorporated; redistributed unmodified as base64 with PDF.js 5.6.205. Separate BSD-style terms and full disclaimer: vendor/cmaps/LICENSE.

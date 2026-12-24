@@ -1,4 +1,4 @@
-import {normalizePdfPages,pdfItemsToPage} from '../assets/pdf-page-normalizer.mjs?v=20261224-auto2';
+import {normalizePdfPages,pdfItemsToPage} from '../assets/pdf-page-normalizer.mjs?v=20261224-cross1';
 import {detectErrors,unresolvedErrors,applyCorrection,keepOriginal,makeWord,seedOfficialTraining,exactTrainingMatch,alternativeTrainingAnswer} from './err-tools.mjs?v=20261224-choice';
 import {loadState,saveState,clearState,compactMeeting,councilURL,meetingURL} from '../assets/demo-state.mjs?v=20261224-nine';
 const $=id=>document.getElementById(id), MAX=25*1024*1024, TTL=60*60*1000, NS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -73,7 +73,7 @@ for(let j=0;j<paragraphs.length;j++){
  if(sect&&j<paragraphs.length-1&&!['continuous','nextColumn'].includes(sect.getElementsByTagNameNS(NS,'type')[0]?.getAttributeNS(NS,'val')))newPage(true);
 }
 return explicitBreaks?{...normalizePdfPages(pages,{word:true}),wordPageBreaks:explicitBreaks}:{text:pages[0].text,removed:[],joined:0,uncertain:[],wordPageBreaks:0};}
-async function pdf(bytes,e){ensure(bytes[0]===37&&bytes[1]===80&&bytes[2]===68&&bytes[3]===70,'PDF形式が確認できません。');const lib=await import('./vendor/pdf.min.mjs');alive(e);lib.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.mjs',import.meta.url).href;const job=lib.getDocument({data:bytes,isEvalSupported:false,useWasm:false,disableFontFace:true,stopAtErrors:true});pdfTask=job;try{const doc=await job.promise;ensure(doc.numPages<=500,'500ページを超えるPDFは対象外です。');const parts=[];let n=0;for(let i=1;i<=doc.numPages;i++){alive(e);const page=await doc.getPage(i),text=await page.getTextContent();const part=pdfItemsToPage(i,text.items,page.getViewport({scale:1}));ensure(part.text.trim().length>0,'文字情報がないページがあります。OCR済み原本を用意してください。');n+=part.text.length;ensure(n<=3000000,'抽出文字数が上限を超えています。');parts.push(part);page.cleanup();}return normalizePdfPages(parts);}finally{if(pdfTask===job)pdfTask=null;await job.destroy().catch(()=>{});}}
+async function pdf(bytes,e){ensure(bytes[0]===37&&bytes[1]===80&&bytes[2]===68&&bytes[3]===70,'PDF形式が確認できません。');const lib=await import('./vendor/pdf.min.mjs');alive(e);lib.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.mjs',import.meta.url).href;const {LocalCMapFactory}=await import('./vendor/cmaps/index.mjs?v=20261224-cross1');alive(e);const job=lib.getDocument({data:bytes,isEvalSupported:false,useWasm:false,disableFontFace:true,stopAtErrors:true,useWorkerFetch:false,cMapPacked:true,BinaryDataFactory:LocalCMapFactory});pdfTask=job;try{const doc=await job.promise;ensure(doc.numPages<=500,'500ページを超えるPDFは対象外です。');const parts=[];let n=0;for(let i=1;i<=doc.numPages;i++){alive(e);const page=await doc.getPage(i),text=await page.getTextContent();const part=pdfItemsToPage(i,text.items,page.getViewport({scale:1}));ensure(part.text.trim().length>0,'文字情報がないページがあります。OCR済み原本を用意してください。');n+=part.text.length;ensure(n<=3000000,'抽出文字数が上限を超えています。');parts.push(part);page.cleanup();}return normalizePdfPages(parts);}finally{if(pdfTask===job)pdfTask=null;await job.destroy().catch(()=>{});}}
 function infer(text,file,sha){const source=window.realSamples[$('council').value]?.files.find(f=>f.sha===sha);if(source)return {...source,match:true};const practice=window.practiceSamples?.[sha];if(practice)return {...practice,match:false};const official=$('council').value==='47350'&&window.officialSamples[sha];if(official)return {...official,match:true};const t=(file+'\n'+text.slice(0,3500)).normalize('NFKC');const m=t.match(/(?:令和\s*8\s*年|2026\s*年)[度\s]*(?:第\s*(\d+)\s*回)?[^\n]{0,30}?(定例会|臨時会|本会議)/);const y=t.match(/(?:令和\s*8\s*年|2026\s*年)\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/)||t.match(/2026[-/.](\d{1,2})[-/.](\d{1,2})/);const date=y?'2026-'+y[1].padStart(2,'0')+'-'+y[2].padStart(2,'0'):'';return {title:m?'令和8年'+(m[1]?'第'+m[1]+'回':'')+m[2]:'',date,match:false,practice:text.trimStart().startsWith('【操作練習用・架空の会議録】'),reimported:true};}
 async function importFiles(getFiles,training=false,expected=null){
  if(!active()||busy)return;
@@ -92,6 +92,7 @@ async function importFiles(getFiles,training=false,expected=null){
     const extracted=ext==='docx'?await docx(bytes):await pdf(bytes,e);const text=extracted.text;alive(e);
     ensure(text.trim().length>=30&&text.length<=3000000,'抽出本文が少なすぎるか多すぎます。');
     const meta=infer(text,file.name,sha);const warnings=[];
+    const pageReport={version:'20261224-cross1',sourceSha:sha,file:file.name,format:ext,removed:extracted.removed.length,joined:extracted.joined,retained:extracted.retained?.length||0,pending:extracted.uncertain.map(x=>({page:x.page,line:x.line,style:x.style,raw:String(x.raw??'').slice(0,100),signature:x.signature||null,reason:x.reason||'insufficient-evidence',layout:x.layout||null}))};
     if(training&&meta.practice)throw Error('架空の練習文書はこのモードでは利用できません。2026年の公式原本をご用意ください。');
     if(!meta.match&&!meta.practice)warnings.push('公式原本の照合情報がないため会議名・開催日を確認してください。');
     if(ext==='pdf'){warnings.push('ページ番号・反復見出し '+extracted.removed.length+'箇所を除去、ページをまたぐ文 '+extracted.joined+'箇所を連結しました。'+(extracted.uncertain.length?'判定保留の数字 '+extracted.uncertain.length+'箇所は原文のままです。':'')+' PDFの段組み・文字順を必ず確認してください。');}
@@ -100,8 +101,8 @@ async function importFiles(getFiles,training=false,expected=null){
     if(/(.)\1{15,}/u.test(text))warnings.push('同一文字の長い連続があります（罫線等を含む）。');
     if(training){
      const seed=seedOfficialTraining(text);warnings.push('加工した文字は練習用です。元の会議録に誤記があったという意味ではありません。');
-     pending.push({sha,file:file.name,text:seed.text,originalText:seed.text,sourceText:text,realTraining:true,trainingTargets:seed.targets,trainingDiffs:[],sourceTitle:meta.match?meta.title:null,sourceDate:meta.match?meta.date:null,ext,...meta,warnings,ack:[],changes:[],initialErrors:seed.targets.length,confirmed:false});
-    }else pending.push({sha,file:file.name,text,originalText:text,ext,...meta,warnings,ack:[],changes:[],initialErrors:detectErrors(text).length,confirmed:false});
+     pending.push({sha,file:file.name,text:seed.text,originalText:seed.text,sourceText:text,realTraining:true,trainingTargets:seed.targets,trainingDiffs:[],sourceTitle:meta.match?meta.title:null,sourceDate:meta.match?meta.date:null,ext,...meta,warnings,pageReport,ack:[],changes:[],initialErrors:seed.targets.length,confirmed:false});
+    }else pending.push({sha,file:file.name,text,originalText:text,ext,...meta,warnings,pageReport,ack:[],changes:[],initialErrors:detectErrors(text).length,confirmed:false});
    }catch(err){if(e===epoch)errors.push(file.name+'：'+err.message);}
   }
  }catch(err){if(e===epoch)errors.push(err.message);}
@@ -211,6 +212,18 @@ function errPanel(item){
  }
  panel.append(error,changeHistory(item));return panel;
 }
+function pageReportPanel(item){
+ const report=item.pageReport;if(!report||!Array.isArray(report.pending)||!report.pending.length)return null;
+ const d=node('details'),summary=node('summary','ページ処理の判定保留（'+report.pending.length+'か所・原文維持）');d.append(summary);
+ d.append(node('p','ページ番号か本文の数字かを確定できない箇所です。自動削除せずに維持しました。判定結果はこの端末内で確認・保存でき、他の利用者には送信しません。'));
+ const ul=node('ul');for(const v of report.pending.slice(0,100))ul.append(node('li',v.page+'ページ '+v.line+'行：'+(v.raw||'（数字）')+'／'+(v.style==='unknown-format'?'未知の書式':'判定根拠不足')));
+ d.append(ul);if(report.pending.length>100)d.append(node('p','全候補は下のJSONに保存できます。'));
+ d.append(button('判定保留レポートをJSONで保存',()=>{
+  const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob);downloadUrls.add(url);
+  const a=node('a');a.href=url;a.download='pagination-review-'+report.sourceSha.slice(0,12)+'.json';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>{URL.revokeObjectURL(url);downloadUrls.delete(url);},60000);
+ },'secondary'));return d;
+}
 function focusReview(item){const card=Array.from($('review').children).find(el=>el.dataset.sha===item.sha);card?.querySelector('.err-panel h4')?.scrollIntoView({block:'nearest'});}
 function renderReview(){
  const r=$('review');r.replaceChildren();
@@ -219,6 +232,7 @@ function renderReview(){
   const box=node('div',null,'review-card'+(item.practice?' practice':''));box.dataset.sha=item.sha;
   if(item.realTraining)box.append(node('span','公式原本を使用した訂正練習｜誤記はシステムが意図的に追加','practice-label'));else if(item.practice)box.append(node('span','架空の練習データ・実在の議事録ではありません','practice-label'));
   box.append(node('h3',item.file),node('p',item.realTraining?(item.match?'公式原本のSHA-256一致・練習誤記をブラウザ内で生成':'読み込んだ原文を基準に練習誤記を生成（公式原本かは利用者確認）'):item.practice?(item.reimported?'架空の練習データ・本文から会議情報を推定しました。':'練習用原本の照合済み・会議名と開催日を自動設定'):item.match?'公式原本のSHA-256一致・会議名と開催日を自動設定':'本文から会議情報を推定しました。',(item.match||item.practice)?'':'warn'),node('p','抽出文字数：'+item.originalText.length.toLocaleString()+'字'+(item.warnings.length?'｜読み込み時の注意：'+item.warnings.join('／'):'')));
+  const pagePanel=pageReportPanel(item);if(pagePanel)box.append(pagePanel);
   const title=node('input');title.type='text';title.value=item.title;title.maxLength=200;title.setAttribute('aria-label','会議名');title.oninput=()=>{item.title=title.value;item.confirmed=false;};
   const date=node('input');date.type='date';date.min='2026-01-01';date.max='2026-12-31';date.value=item.date;date.setAttribute('aria-label','開催日');date.oninput=()=>{item.date=date.value;item.confirmed=false;};
   const tl=node('label','会議名'),dl=node('label','開催日');tl.append(title);dl.append(date);if(item.realTraining&&item.match){title.readOnly=true;date.readOnly=true;}box.append(tl,dl);if(item.realTraining&&item.url)box.append(link('公式原本を確認',item.url,true));box.append(errPanel(item));
