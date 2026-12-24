@@ -1,0 +1,7 @@
+.council-menu{display:flex;flex-wrap:wrap;gap:.35rem .65rem;align-items:center;width:100%;padding:.65rem 0;justify-content:flex-start}
+.council-menu a{display:inline-block;text-decoration:none;color:#f4f8fc;padding:.48rem .65rem;border-radius:6px;font-weight:700;white-space:nowrap;font-size:.89rem}
+.council-menu a:hover,.council-menu a:focus-visible{background:#30556a;text-decoration:underline}
+.council-menu a[aria-current=page]{color:#143443;background:#e6f3f4}
+header.mast .top:has(.council-menu){flex-wrap:wrap;gap:.25rem}
+.profile-page{padding-bottom:2rem}.profile-page .hero{margin-bottom:1rem}.profile-source{font-size:.9rem;color:#42566a}.profile-table{overflow-x:auto;margin:1rem 0 1.5rem;border:1px solid #d5e0ea;border-radius:8px;background:#fff}.profile-table table{width:100%;border-collapse:collapse;text-align:left;min-width:460px}.profile-table th,.profile-table td{padding:.7rem .8rem;border-bottom:1px solid #e0e7ef;vertical-align:top}.profile-table th{background:#edf4fa;color:#1d3c55}.profile-table tbody tr:last-child td{border-bottom:none}.profile-panel{margin:1rem 0}.profile-panel h2{font-size:1.2rem}.profile-shortcuts{margin-top:1.5rem}
+@media(max-width:600px){.council-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem}.council-menu a{white-space:normal;font-size:.85rem;padding:.45rem}.profile-table th,.profile-table td{padding:.55rem}.profile-page .hero h1{font-size:1.65rem}}
