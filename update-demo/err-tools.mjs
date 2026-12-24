@@ -1,0 +1,102 @@
+// Browser-local subset of MIN-ERR mechanical screening concepts. Candidates require human review.
+// E02 repeat, E03 conversion, E08 dates, E09 number notation, E10 symbols; selected V4 literal rules.
+const literal=[
+ ['V4-定型語','ご説明明','ご説明','文字の重複'],
+ ['V4-定型語','委員員会','委員会','文字の重複'],
+ ['V4-定型語','予算算案','予算案','文字の重複'],
+ ['V4-定型語','ご覧覧','ご覧','文字の重複'],
+ ['V4-定型語','しなけれれば','しなければ','文字の重複'],
+ ['V4-定型語','いただけけ','いただけ','文字の重複'],
+ ['V4-定型語','議案案第','議案第','文字の重複'],
+ ['V4-定型語','ご協力力','ご協力','文字の重複'],
+ ['V4-定型語','ご理解解','ご理解','文字の重複'],
+ ['E03-001','条例を施工','条例を施行','法令の用語・誤変換候補'],
+ ['E03-002','法律を施工','法律を施行','法令の用語・誤変換候補'],
+ ['E03-003','工事を施行','工事を施工','工事用語・誤変換候補'],
+ ['E03-005','電子決裁サービス','電子決済サービス','誤変換候補'],
+ ['E03-006','議会の回帰','議会の会期','誤変換候補']
+];
+const words=['考えております','申し上げまして','お願い申し上げ','いただきまして','ご報告いたし','ご説明申し上げ','させていただき','しなければなら','する必要があり','ということでござい'];
+const weekdays='日月火水木金土';
+export function detectErrors(text){
+ const found=[];
+ const add=(rule,type,start,original,suggestion,reason)=>{if(original.length&&original!==suggestion)found.push({rule,type,start,end:start+original.length,original,suggestion,reason});};
+ for(const [rule,bad,good,type] of literal){let at=0;while((at=text.indexOf(bad,at))!==-1){add(rule,type,at,bad,good,'定型語の表記や文脈を原本・資料と照合してください。');at+=bad.length;}}
+ for(const word of words){let at=0;if(word==='')continue;while((at=text.indexOf(word+word,at))!==-1){add('E02-001','語句の連続重複',at,word+word,word,'同じ語句が続いています。発言の意図と原本を確認してください。');at+=word.length*2;}}
+ // Full-width digits are normalized for validation; replacement changes only the weekday.
+ const num=x=>Number(x.normalize('NFKC'));
+ const rx=/(?:(令和|平成|昭和)(元|[0-9０-９]{1,2})年|([12１２][0-9０-９]{3})年)?([0-9０-９]{1,2})月([0-9０-９]{1,2})日(?:[（(]([月火水木金土日])(?:曜(?:日)?)?[）)])?/g;
+ for(const m of text.matchAll(rx)){
+  const year=m[1]?({令和:2018,平成:1988,昭和:1925}[m[1]]+(m[2]==='元'?1:num(m[2]))):m[3]?num(m[3]):null;
+  const month=num(m[4]),day=num(m[5]), y=year??2000,dt=new Date(Date.UTC(y,month-1,day));
+  if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==month-1||dt.getUTCDate()!==day){add('E08-001','存在しない日付',m.index,m[0],null,'暦上に存在しない日付です。正しい日付を資料で確認して入力してください。');continue;}
+  if(year&&m[6]&&weekdays[dt.getUTCDay()]!==m[6]){
+   const correct=weekdays[dt.getUTCDay()];
+   add('E08-002','日付と曜日の不一致',m.index,m[0],m[0].replace(/([（(])[月火水木金土日]((?:曜(?:日)?)?[）)])$/, '$1'+correct+'$2'),'記載された年月日を暦で計算すると'+correct+'曜日です。日付自体が正しいか確認してください。');
+  }
+ }
+ for(const m of text.matchAll(/(?<![0-9０-９])([0-9０-９]+(?:[,.，．][0-9０-９]+){2,})(?=円|人|件|％|%|平方メートル)/g)){
+  const a=m[0].normalize('NFKC');
+  if((a.match(/\./g)||[]).length>1||a.includes(',')&&!/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(a)){
+   // Grouping only; never guess a different numerical value.
+   const suggestion=/^\d+(?:,\d+)+$/.test(a)?a.replace(/,/g,'').replace(/\B(?=(\d{3})+(?!\d))/g,','):null;
+   add('E09-001','数値の桁区切り・小数点',m.index,m[0],suggestion,'数字と桁区切りが不自然です。金額・人数などの数値そのものは必ず資料で照合してください。');
+  }
+ }
+ const entity={'&amp;':'&','&lt;':'<','&gt;':'>','&nbsp;':' ','&quot;':'"'};
+ for(const m of text.matchAll(/&(?:amp|lt|gt|nbsp|quot);/gi))add('E10-001','HTML実体参照の残存',m.index,m[0],entity[m[0].toLowerCase()],'文字の変換記号が残っています。原文の文字を確認してください。');
+ for(const m of text.matchAll(/[\ufffd\u200b\u2060\ufeff]/g))add('E10-003','異常・不可視文字',m.index,m[0],m[0]==='\ufffd'?null:'','抽出時の異常文字候補です。元の資料を確認してください。');
+ // Stable document order; overlapping candidates are re-evaluated after each decision.
+ const out=[];
+ for(const q of found.sort((a,b)=>a.start-b.start||b.original.length-a.original.length||a.rule.localeCompare(b.rule))){if(!out.some(p=>p.start<q.end&&q.start<p.end))out.push(q);}
+ return out;
+}
+export function unresolvedErrors(item){
+ return detectErrors(item.text).filter(q=>!item.ack.some(a=>a.rule===q.rule&&a.start===q.start&&a.original===q.original));
+}
+export function applyCorrection(item,q,replacement){
+ if(item.text.slice(q.start,q.end)!==q.original)throw Error('対象の本文が変更されています。再検査してください。');
+ if(replacement===q.original)throw Error('訂正前と同じ内容です。');
+ const delta=replacement.length-q.original.length;
+ item.text=item.text.slice(0,q.start)+replacement+item.text.slice(q.end);
+ item.ack=item.ack.flatMap(a=>a.start>=q.end?[{...a,start:a.start+delta,end:a.end+delta}]:a.end<=q.start?[a]:[]);
+ item.changes.push({rule:q.rule,type:q.type,before:q.original,after:replacement,status:'訂正'});
+ item.confirmed=false;
+}
+export function keepOriginal(item,q,reason){
+ if(!reason.trim())throw Error('原文を維持する理由を入力してください。');
+ item.ack.push({rule:q.rule,start:q.start,end:q.end,original:q.original});
+ item.changes.push({rule:q.rule,type:q.type,before:q.original,after:q.original,status:'原文維持',reason:reason.trim()});
+ item.confirmed=false;
+}
+// Minimal standards-based Word document: regenerated paragraphs, no macros or external relationships.
+const enc=new TextEncoder();
+const xmlEscape=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+const xmlOk=s=>!/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/.test(s);
+const table=new Uint32Array(256);for(let i=0;i<256;i++){let x=i;for(let k=0;k<8;k++)x=x&1?0xedb88320^(x>>>1):x>>>1;table[i]=x>>>0;}
+function crc32(bytes){let c=0xffffffff;for(const b of bytes)c=table[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0;}
+function packZip(files){
+ const blocks=[],central=[];let off=0,cs=0;
+ const make=n=>new Uint8Array(n);
+ const put16=(a,o,v)=>new DataView(a.buffer).setUint16(o,v,true);
+ const put32=(a,o,v)=>new DataView(a.buffer).setUint32(o,v,true);
+ for(const [name,content] of files){
+  const n=enc.encode(name), data=enc.encode(content),crc=crc32(data),l=make(30+n.length),c=make(46+n.length);
+  put32(l,0,0x04034b50);put16(l,4,20);put16(l,6,0x800);put16(l,12,0x21);put32(l,14,crc);put32(l,18,data.length);put32(l,22,data.length);put16(l,26,n.length);l.set(n,30);
+  put32(c,0,0x02014b50);put16(c,4,20);put16(c,6,20);put16(c,8,0x800);put16(c,14,0x21);put32(c,16,crc);put32(c,20,data.length);put32(c,24,data.length);put16(c,28,n.length);put32(c,42,off);c.set(n,46);
+  blocks.push(l,data);central.push(c);off+=l.length+data.length;cs+=c.length;
+ }
+ const end=make(22);put32(end,0,0x06054b50);put16(end,8,files.length);put16(end,10,files.length);put32(end,12,cs);put32(end,16,off);
+ return new Blob([...blocks,...central,end],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+export function makeWord(text){
+ if(!xmlOk(text))throw Error('Word XMLに保存できない文字が含まれます。本文を確認してください。');
+ const p=text.split('\n').map(line=>'<w:p><w:r>'+line.split('\t').map((piece,i)=>(i?'<w:tab/>':'')+'<w:t xml:space="preserve">'+xmlEscape(piece)+'</w:t>').join('')+'</w:r></w:p>').join('');
+ const prefix='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+ const doc=prefix+'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+p+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>';
+ return packZip([
+ ['[Content_Types].xml',prefix+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
+ ['_rels/.rels',prefix+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+ ['word/document.xml',doc]
+ ]);
+}
