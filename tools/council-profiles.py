@@ -118,7 +118,7 @@ for code,d in D.items():
     for i,n in names.items():
         memrows.append([E(str(i) if d['numbered'] else '—'), E(n) if n=='欠員' else search(n),E(d['roles'].get(i,'—')),E(fact.get(i,'個人表記：'+indiv[i] if i in indiv else ('—' if n=='欠員' else ('制度調査結果参照' if d.get('faction_status') else '会派未確認')))),E(d['parties'].get(i,'—'))])
     content={}
-    content['members']=source(d['url'],d['date'],'公式議員名簿')+f'<p>名簿掲載議員 {len(ns)-ns.count("欠員")}人'+(f'・欠員 {ns.count("欠員")}席' if '欠員' in ns else '')+'。氏名をクリックすると、公開会議録の本文検索へ移動します。氏名の出現を検索するもので、本人発言だけに限定されません。</p>'+table(['議席','氏名（本文検索）','役職','会派（資料時点）','政党・党派'],memrows)
+    content['members']='<p><a href="../../assets/seat-history.html?council='+code+'">議席番号の履歴・原本照合</a></p>'+source(d['url'],d['date'],'公式議員名簿')+f'<p>名簿掲載議員 {len(ns)-ns.count("欠員")}人'+(f'・欠員 {ns.count("欠員")}席' if '欠員' in ns else '')+'。氏名をクリックすると、公開会議録の本文検索へ移動します。氏名の出現を検索するもので、本人発言だけに限定されません。</p>'+table(['議席','氏名（本文検索）','役職','会派（資料時点）','政党・党派'],memrows)
     f=d['factions']; p=d['parties']
     content['factions']=source(d['faction_url'],d.get('faction_date',d['date']),'公式資料')+'<p>'+E(d['faction_note'] or ('公式資料の会派欄に基づき掲載しています。' if f else '公式資料で会派の構成員を確認できていません。政党・党派と会派は異なるため、推定で登録しません。'))+'</p>'
     if d.get('faction_status'):content['factions']='<h2>'+E(d['faction_status'])+'</h2>'+content['factions']

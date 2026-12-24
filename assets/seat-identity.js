@@ -1,0 +1,30 @@
+/* Seat identity v1: original speaker labels are immutable; observations are not tenure guarantees. */
+(function(g){
+'use strict';
+const norm=s=>String(s??'').normalize('NFKC').replace(/\s+/gu,'');
+const number=s=>{const m=norm(s).match(/^(\d{1,3})番(?:議員|委員)?$/u);return m&&+m[1]>0?+m[1]:null;};
+const name=s=>{const x=norm(s).replace(/(?:議員|委員|君|さん|氏)+$/u,'');return /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}々〆ヶー]{2,16}$/u.test(x)&&!/(?:議長|委員長|委員|議員|欠席|欠員|匿名|不明|議会|発言者|事務局|全員)$/.test(x)?x:'';};
+const label=(n,r)=>n+(r?' '+r:'');
+const roleFor=(role,kind)=>/委員$/.test(norm(role))?'委員':/議員$/.test(norm(role))?'議員':kind==='committee'?'委員':'議員';
+function resolve(blocks,{date=null,kind='unknown',allowLocal=false,changeDay=false,assignments=[],council='',meetingId=''}={}){
+ const candidates=new Map(),names=new Map();
+ for(const b of blocks){if(b.type!=='speech')continue;let n=number(b.role),p=name(b.name);if(n&&p){if(!candidates.has(n))candidates.set(n,new Set());candidates.get(n).add(p);if(!names.has(p))names.set(p,new Set());names.get(p).add(n);}}
+ const matches=(n)=>assignments.filter(a=>a.council===council&&a.scope==='plenary'&&a.seat===n&&(a.status==='vacant'||a.status==='verified'&&a.personId&&a.name)&&a.source&&a.validFrom&&date&&a.validFrom<=date&&(a.validTo?date<a.validTo:!!a.confirmedThrough&&date<=a.confirmedThrough));
+ return blocks.map(b=>{
+  if(b.type!=='speech')return b;
+  const n=number(b.role);if(!n)return {...b,identityStatus:'original',displaySpeaker:b.name||b.speaker||b.role};
+  const explicit=name(b.name),obs=candidates.get(n)||new Set(),validRole=roleFor(b.role,kind);
+  const conflict=obs.size>1||(explicit&&names.get(explicit)?.size>1);
+  // Committee speech numbers may refer to an order of questioning, not an assembly seat.
+  const verified=kind==='plenary'&&date&&!changeDay?matches(n):[];
+  const contradict=verified.length>1||(verified.length===1&&[...obs].some(p=>p!==name(verified[0].name)));
+  if(explicit)return {...b,seatNumber:n,displaySpeaker:label(explicit,validRole),identityStatus:conflict||contradict?'conflict':'explicit',personName:explicit};
+  if(conflict||contradict||[...obs].some(p=>names.get(p)?.size>1))return {...b,seatNumber:n,displaySpeaker:n+'番（氏名照合保留）',identityStatus:'conflict'};
+  if(verified.length===1&&verified[0].status==='vacant')return {...b,seatNumber:n,displaySpeaker:n+'番（欠員記録・照合保留）',identityStatus:'conflict'};
+  if(verified.length===1)return {...b,seatNumber:n,displaySpeaker:label(verified[0].name,validRole),personName:verified[0].name,personId:verified[0].personId,identityStatus:'verified'};
+  if(allowLocal&&!changeDay&&date&&kind==='plenary'&&obs.size===1){const p=[...obs][0];return {...b,seatNumber:n,displaySpeaker:label(p,validRole),personName:p,identityStatus:'same-day-candidate'};}
+  return {...b,seatNumber:n,displaySpeaker:n+'番（氏名未確定）',identityStatus:'unresolved'};
+ });
+}
+g.HDISeatIdentity=Object.freeze({number,name,resolve,roleFor});
+})(globalThis);

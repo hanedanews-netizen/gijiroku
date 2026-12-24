@@ -1,29 +1,34 @@
 // Conservative source-span parser. Never changes, drops, or invents transcript text.
-const roleSuffix=/^(?:[^\s()（）:：、。○〇◯●]{0,24})(?:副議長|議長|副委員長|委員長|議員|委員|副市長|副町長|副村長|市長|町長|村長|教育長|部長|課長|局長|次長|室長|支所長|所長|係長|主幹|参事|参与|管理者|書記|監査委員|事務局|説明員|職員|理事|総監)$/u;
-const roleWords=/^(?:[0-9０-９]{1,3}番(?:議員)?)$/u;
+const roleSuffix=/^(?:[^\s()（）:：、。○〇◯●◆◎]{0,24})(?:副議長|議長|副委員長|委員長|議員|委員|副市長|副町長|副村長|市長|町長|村長|教育長|部長|課長|局長|次長|室長|支所長|所長|係長|主幹|参事|参与|管理者|書記|監査委員|事務局|説明員|職員|理事|総監)$/u;
+const roleWords=/^(?:[0-9０-９]{1,3}[\t 　]*番(?:議員|委員)?)$/u;
 const roles=/(?:副議長|議長|副委員長|委員長|議員|委員|副市長|副町長|副村長|市長|町長|村長|教育長|部長|課長|局長|次長|室長|支所長|所長|係長|主幹|参事|参与|管理者|書記|監査委員|事務局|説明員|職員|理事|総監)$/u;
 const isRole=s=>roleWords.test(s)||roleSuffix.test(s);
 const clean=s=>s.trim().replace(/[\t　 ]+/g,' ');
 function side(role){
- if(/^(?:[0-9０-９]{1,3}番(?:議員)?)$|(?:議長|議員|委員長|委員)$/.test(role)&&!/(?:監査委員)$/.test(role))return 'assembly';
+ if(/^(?:[0-9０-９]{1,3}[\t 　]*番(?:議員|委員)?)$|(?:議長|議員|委員長|委員)$/.test(role)&&!/(?:監査委員)$/.test(role))return 'assembly';
  if(/(?:市長|町長|村長|教育長|部長|課長|室長|所長|係長|主幹|参事|参与|管理者|理事|総監)$/.test(role)&&!/事務局|議会|議長/.test(role))return 'executive';
  return 'neutral';
 }
 function marker(line){
- const p=line.match(/^[\t 　]*[○〇◯●][\t 　]*/u);if(!p)return null;
+ const p=line.match(/^[\t 　]*[○〇◯●◆◎][\t 　]*/u);if(!p)return null;
  const rest=line.slice(p[0].length);
  if(/^(?:出席議員|欠席議員|出席者|出席説明員|説明員の職氏名|事務局職員|議事日程|会議に付した事件|議会の構成)(?:[\t 　:：]|$)/u.test(rest))return null;
  let m,role,name='',end=0;
+ // Explicit seat + name (parenthesized or followed by an honorific/role).
+ let seat=rest.match(/^([0-9０-９]{1,3}[\t 　]*番(?:議員|委員)?)[\t 　]*(?:[（(]([^()（）\r\n]{1,32})[）)]|[\t 　]+([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}々〆ヶー]{1,16}(?:[\t 　]+[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}々〆ヶー]{1,16})?)(議員|委員|君|さん|氏)(?=[\t 　:：。]|$))/u);
+ if(seat){role=seat[1];name=clean(seat[2]||seat[3]);if(seat[4]==='委員'&&!role.endsWith('委員'))role+='委員';return {role,name,speaker:name,side:'assembly',headerLength:p[0].length+seat[0].length};}
+ let bare=rest.match(/^([0-9０-９]{1,3}[\t 　]*番(?:議員|委員)?)(?=[\t 　:：]|$)/u);
+ if(bare)return {role:bare[1],name:'',speaker:bare[1],side:'assembly',headerLength:p[0].length+bare[0].length};
  // Role/name in parentheses, used by Iizuka and similar minutes.
  m=rest.match(/^([^\s()（）:：、。]{1,30})[\t 　]*[（(]([^()（）\r\n]{1,42})[）)]/u);
  if(m&&isRole(m[1])){role=m[1];name=clean(m[2]);end=m[0].length;}
  else{
   // Haebaru: position, space, personal name with an explicit honorific.
-  m=rest.match(/^([^\s()（）:：、。]{1,30})[\t 　]+([^\s()（）:：、。○〇◯●]{1,15}(?:[\t 　]+[^\s()（）:：、。○〇◯●]{1,15})?)[\t 　]*(さん|君|氏)(?=[\t 　:：。]|$)/u);
+  m=rest.match(/^([^\s()（）:：、。]{1,30})[\t 　]+([^\s()（）:：、。○〇◯●◆◎]{1,15}(?:[\t 　]+[^\s()（）:：、。○〇◯●◆◎]{1,15})?)[\t 　]*(さん|君|氏)(?=[\t 　:：。]|$)/u);
   if(m&&isRole(m[1])){role=m[1];name=clean(m[2]);end=m[0].length;}
   else{
    // Hamada: name and role run together on a heading, sometimes followed by speech.
-   m=rest.match(/^([^\s()（）:：、。○〇◯●]{1,30})(?=[\t 　:：]|$)/u);
+   m=rest.match(/^([^\s()（）:：、。○〇◯●◆◎]{1,30})(?=[\t 　:：]|$)/u);
    if(!m||!isRole(m[1]))return null;
    const token=m[1];role=token;end=token.length;
    // Combined name+role is kept as printed; don't guess where a name ends.
@@ -46,14 +51,14 @@ export function splitSpeeches(text,{pdf=false}={}){
   const found=marker(line);
   // A second real speaker marker on the same PDF line can be two-column extraction.
   // Do not attribute text to speakers if the column order is ambiguous.
-  if(pdf&&/[\t 　]{2,}[○〇◯●]/u.test(line)){
-   for(const inner of line.matchAll(/[\t 　]{2,}(?=[○〇◯●])/gu)){
+  if(pdf&&/[\t 　]{2,}[○〇◯●◆◎]/u.test(line)){
+   for(const inner of line.matchAll(/[\t 　]{2,}(?=[○〇◯●◆◎])/gu)){
     if(inner.index>0&&marker(line.slice(inner.index+inner[0].length))){multiColumn=true;break;}
    }
   }
   if(found)starts.push({start:offset,headerEnd:offset+found.headerLength,type:'speech',...found});
   else if(explicitProcedure(line))starts.push({start:offset,headerEnd:offset,type:'procedure'});
-  else if(/^[\t 　]*[○〇◯●]/u.test(line))starts.push({start:offset,headerEnd:offset,type:'unknown'});
+  else if(/^[\t 　]*[○〇◯●◆◎]/u.test(line))starts.push({start:offset,headerEnd:offset,type:'unknown'});
   offset+=hit[0].length;
  }
  if(multiColumn)return {blocks:text.length?[{start:0,end:text.length,headerEnd:0,type:'unknown'}]:[],speechCount:0,ambiguous:true};
@@ -76,5 +81,5 @@ export function splitSpeeches(text,{pdf=false}={}){
  return {blocks,speechCount,ambiguous:false};
 }
 export function speakerCounts(text,blocks){
- const map=new Map();for(const b of blocks){if(b.type!=='speech')continue;const key=b.name?b.role+'｜'+b.name:b.role;const v=map.get(key)||{speaker:b.name||b.role,role:b.role,count:0,characters:0};v.count++;v.characters+=text.slice(b.headerEnd,b.end).length;map.set(key,v);}return [...map.values()].sort((a,b)=>b.characters-a.characters||a.speaker.localeCompare(b.speaker,'ja'));
+ const map=new Map();for(const b of blocks){if(b.type!=='speech')continue;const key=b.personId||(b.personName?(b.identityStatus==='conflict'?b.role+'｜'+b.personName:b.personName):((b.identityStatus==='conflict'||b.identityStatus==='unresolved')?b.role+'｜保留':b.name||b.role));const v=map.get(key)||{speaker:b.displaySpeaker||b.name||b.role,role:b.role,count:0,characters:0};v.count++;v.characters+=text.slice(b.headerEnd,b.end).length;map.set(key,v);}return [...map.values()].sort((a,b)=>b.characters-a.characters||a.speaker.localeCompare(b.speaker,'ja'));
 }
