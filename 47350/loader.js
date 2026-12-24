@@ -34,5 +34,42 @@ window.COUNCIL_READY=(async()=>{
      x.document=doc;
    }
  };
+ // Search-only index and small verified document groups. Normal readers keep their existing data path.
+ if(route==='search'&&wanted.length){
+   const term=q.get('q')||'',mode=q.get('match')||'and';
+   const {loadIndex,southKey,normalizeSouth,gunzipBytes,verifyBytes}=await import(new URL(root+'../assets/fulltext-index.mjs?v=1',location.href).href);
+   const rawTerms=(mode==='phrase'?[term]:term.trim().split(/\s+/).filter(Boolean)).map(normalizeSouth);
+   const terms=rawTerms.filter(Boolean);
+   const rows=d.days.filter(r=>r.document);
+   const lookup=terms.length&&rawTerms.every(Boolean)?await loadIndex(new URL(root+'fulltext/',location.href),rows.map(r=>southKey(r,d.payloads[r.year])),terms,mode==='or'?'or':'and'):null;
+   if(lookup){
+     const candidates=new Set(lookup.positions.map(i=>rows[i].id));
+     const allGroups=lookup.manifest.groups;
+     const allIds=Array.isArray(allGroups)?allGroups.flatMap(g=>Array.isArray(g.ids)?g.ids:[]):[];
+     const valid=allIds.length===rows.length&&new Set(allIds).size===rows.length&&rows.every(r=>allIds.includes(r.id))&&allGroups.every(g=>/^docs-[a-f0-9]{16}\.json\.gz$/.test(g.file)&&/^[a-f0-9]{64}$/.test(g.sha)&&Array.isArray(g.ids)&&g.ids.every(id=>rows.some(r=>r.id===id&&r.year===g.year)));
+     if(valid){
+       const counts={before:0,after:0};
+       await Promise.all(wanted.map(async year=>{
+         const yr=rows.filter(r=>String(r.year)===year), wantedIds=yr.filter(r=>candidates.has(r.id));
+         counts.before+=yr.length;counts.after+=wantedIds.length;
+         if(!wantedIds.length)return;
+         if(wantedIds.length>=yr.length*0.6){await loadYear(year);return;}
+         const groups=allGroups.filter(g=>String(g.year)===year&&g.ids.some(id=>candidates.has(id)));
+         try{
+           const docs=(await Promise.all(groups.map(async g=>{
+             const raw=await gunzipBytes(new URL(root+'fulltext/'+g.file,location.href));await verifyBytes(raw,g.sha);
+             const arr=JSON.parse(new TextDecoder().decode(raw));if(!Array.isArray(arr)||arr.length!==g.ids.length||g.ids.some(id=>!arr.some(x=>x.id===id)))throw Error('group mismatch');
+             return arr;
+           }))).flat();
+           const map=new Map(docs.map(x=>[x.id,x.document]));
+           for(const r of wantedIds){const doc=map.get(r.id),meta=r.document;if(!doc||doc.sha256!==meta.sha256||doc.characters!==meta.characters||doc.speeches!==meta.speeches||doc.blocks.length!==meta.blockCount)throw Error('document mismatch');}
+           for(const r of wantedIds)r.document=map.get(r.id);
+         }catch{await loadYear(year);}
+       }));
+       window.COUNCIL_SEARCH_INFO={indexed:true,...counts,ids:candidates};
+       return;
+     }
+   }
+ }
  await Promise.all(wanted.map(loadYear));
 })();

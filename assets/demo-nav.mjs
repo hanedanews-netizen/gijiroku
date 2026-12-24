@@ -1,3 +1,4 @@
+import {createIndex,selectCandidates,normalizeDemo} from './fulltext-index.mjs?v=1';
 import {loadCommitteeHistory} from './committee-context.mjs?v=20261225-seat3';
 import {readDraft,meetingContext} from './seat-draft.mjs?v=20261225-seat3';
 import {loadSeatAssignments} from './seat-context.mjs?v=20261225-seat3';
@@ -39,7 +40,8 @@ function detail(m,state,body){
 function page2026(state){if(!main)return;stylesheet();main.replaceChildren();main.append(banner(state),nav(state));const body=el('section',null,'hdi-demo-section');body.id='hdi-demo-content';main.append(body);const id=new URLSearchParams(location.search).get('meeting'),m=state.meetings.find(m=>m.id===id);if(id&&m){detail(m,state,body);document.title=m.title+'｜'+COUNCILS[code]+'・試験登録';return;}
  body.append(el('h1','2026年（令和8年）の会議録'),el('p',COUNCILS[code]+'｜追加した会議録 '+state.meetings.length+'件・全文検索対応','hdi-demo-meta'));
  const form=el('div',null,'hdi-demo-search'),label=el('label','キーワードで全文検索');label.htmlFor='hdi-demo-q';const q=el('input');q.id='hdi-demo-q';q.type='search';q.placeholder='例：予算、議案、訂正した文字';const result=el('p');result.setAttribute('role','status');form.append(label,q,result);body.append(form);const list=el('div');body.append(list);
- function filter(){const term=q.value.normalize('NFKC').toLowerCase().trim();const rows=state.meetings.filter(m=>(m.title+' '+m.text).normalize('NFKC').toLowerCase().includes(term)).sort((a,b)=>b.date.localeCompare(a.date));result.textContent=rows.length+'件'+(term?'の検索結果':'');list.replaceChildren();for(const t of ['定例会','臨時会','委員会','会議録']){const group=rows.filter(m=>typeOf(m)===t);if(group.length)list.append(el('h2',t),...group.map(m=>record(m,state,term)));}if(!rows.length)list.append(el('p','該当する会議録がありません。'));}q.addEventListener('input',filter);filter();
+ const normalized=state.meetings.map(m=>normalizeDemo(m.title+' '+m.text)),index=createIndex(normalized);
+ function filter(){const term=normalizeDemo(q.value).trim();const positions=selectCandidates(normalized.length,index.shards,[term]);const rows=positions.filter(i=>normalized[i].includes(term)).map(i=>state.meetings[i]).sort((a,b)=>b.date.localeCompare(a.date));result.textContent=rows.length+'件'+(term?'の検索結果（タブ内の検索索引・本文照合）':'');list.replaceChildren();for(const t of ['定例会','臨時会','委員会','会議録']){const group=rows.filter(m=>typeOf(m)===t);if(group.length)list.append(el('h2',t),...group.map(m=>record(m,state,term)));}if(!rows.length)list.append(el('p','該当する会議録がありません。'));}q.addEventListener('input',filter);filter();
 }
 let current=loadState(),renderedSignature='';
 const is2026=year==='2026'&&!!COUNCILS[code];

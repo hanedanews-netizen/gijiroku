@@ -1,3 +1,4 @@
+import {loadIndex,archiveKey} from './fulltext-index.mjs?v=1';
 import {loadCommitteeHistory,committeeContext} from './committee-context.mjs?v=20261225-seat3';
 import {exactMeetingDate,meetingKind,loadSeatAssignments} from './seat-context.mjs?v=20261225-seat3';
 import {mountReader} from './demo-reader.mjs?v=20261225-bubble';
@@ -94,19 +95,26 @@ function searchView(){
  const status=e('p',null,'archive-status');status.setAttribute('role','status');const list=e('div',null,'archive-list');
  const cover=e('p',null,'muted');const allAvailable=rows.filter(r=>r.available).length;cover.textContent='掲載 '+rows.length+'件 ｜ 本文検索対象 '+allAvailable+'件 ｜ 原本案内のみ '+(rows.length-allAvailable)+'件';
  host.append(notice,form,cover,status,list);
- function paint(results,failed,unavailable,term){
+ function paint(results,failed,unavailable,term,indexNote=''){
   list.replaceChildren(...results.map(x=>row(x.r,x.hits)));
   if(!results.length)list.append(e('p','該当する会議録がありません。'));
-  status.textContent=results.length+'件'+(term?'の検索結果':'')+(failed?' ｜ '+failed+'件の本文取得失敗': '')+(term&&unavailable?' ｜ '+unavailable+'件は本文未収録（会議名のみ検索）':'');
+  status.textContent=results.length+'件'+(term?'の検索結果':'')+(failed?' ｜ '+failed+'件の本文取得失敗': '')+(term&&unavailable?' ｜ '+unavailable+'件は本文未収録（会議名のみ検索）':'')+indexNote;
  }
  async function run(){
   const runId=++active,q=input.value.trim(),terms=termsFrom(q);
   const candidates=rows.filter(r=>(!select.value||String(r.year)===select.value)&&(!kindSel.value||kind(r)===kindSel.value));
   const url=new URL(location.href);if(q)url.searchParams.set('q',q);else url.searchParams.delete('q');if(!yearFixed&&select.value)url.searchParams.set('year',select.value);else url.searchParams.delete('year');history.replaceState(null,'',url.href);
   if(!terms.length){paint(candidates.map(r=>({r,hits:null})),0,0,false);return;}
-  status.textContent='本文を検索しています（0/'+candidates.length+'件）…';list.replaceChildren();let done=0,failed=0,unavailable=0;const result=[];
-  for(let i=0;i<candidates.length;i+=8){
-   const sub=await Promise.all(candidates.slice(i,i+8).map(async r=>{
+  status.textContent='検索索引を確認しています…';list.replaceChildren();
+  const indexed=manifest.records.filter(r=>r.available);
+  const lookup=await loadIndex(new URL('fulltext/',base),indexed.map(archiveKey),terms);
+  if(runId!==active)return;
+  const selected=lookup?new Set(lookup.positions.map(i=>indexed[i].id)):null;
+  const filtered=candidates.filter(r=>!r.available||!selected||selected.has(r.id));
+  const indexNote=lookup?' ｜ 索引で '+candidates.length+'件から '+filtered.length+'件に絞り込み・取得本文を照合':' ｜ 全文走査（索引未使用）';
+  status.textContent='本文を照合しています（0/'+filtered.length+'件）…';let done=0,failed=0,unavailable=0;const result=[];
+  for(let i=0;i<filtered.length;i+=8){
+   const sub=await Promise.all(filtered.slice(i,i+8).map(async r=>{
     const title=norm(r.title+' '+r.year),titleMatch=terms.every(t=>title.includes(t));
     if(!r.available){unavailable++;return titleMatch?{r,hits:null}:null;}
     try{
@@ -116,9 +124,9 @@ function searchView(){
      return {r,hits};
     }catch{failed++;return titleMatch?{r,hits:null}:null;}
    }));
-   if(runId!==active)return;result.push(...sub.filter(Boolean));done+=sub.length;status.textContent='本文を検索しています（'+done+'/'+candidates.length+'件）…';
+   if(runId!==active)return;result.push(...sub.filter(Boolean));done+=sub.length;status.textContent='本文を検索しています（'+done+'/'+filtered.length+'件）…';
   }
-  if(runId===active)paint(result,failed,unavailable,true);
+  if(runId===active)paint(result,failed,unavailable,true,indexNote);
  }
  form.onsubmit=ev=>{ev.preventDefault();run();};select.onchange=run;kindSel.onchange=run;run();
 }
