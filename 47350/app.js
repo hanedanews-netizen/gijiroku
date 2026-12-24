@@ -31,7 +31,7 @@ function dt(s){return s.replace(/-/g,'/')}
 function localGet(k,def){try{return localStorage.getItem(k)||def}catch(e){return def}}
 function localSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function getRoute(){let raw=standalone?location.hash.replace(/^#\/?/,''):document.body.dataset.route;let p=raw.split('?');return {path:p[0].replace(/^\/+|\/+$/g,''),q:new URLSearchParams(standalone?p[1]||'':location.search)}}
-function nav(path){let items=[['','会議録一覧'],['search','全文・資料検索'],['members','議員名簿'],['factions','会派'],['committees','委員会'],['about','出典・案内']];document.getElementById('nav').innerHTML=items.map(([p,n])=>'<a href="'+esc(routeUrl(p))+'" class="'+((p&&path.startsWith(p))||(!p&&(!path||/^\d/.test(path)))?'active':'')+'">'+esc(n)+'</a>').join('');document.getElementById('brand').href=routeUrl();document.getElementById('footerAbout').href=routeUrl('about')}
+function nav(path){let items=[['','会議録一覧'],['search','全文・資料検索'],['members','議員名簿'],['factions','会派'],['committees','委員会'],['about','出典・案内']];document.getElementById('nav').innerHTML=items.map(([p,n])=>'<a href="'+esc(routeUrl(p))+'" class="'+((p&&path.startsWith(p))||(!p&&(!path||/^\d/.test(path)))?'active':'')+'">'+esc(n)+'</a>').join('');if(!standalone)document.getElementById('nav').insertAdjacentHTML('beforeend','<a href="'+esc(root+'../update-demo/?council=47350')+'">議事録の追加・更新</a>');document.getElementById('brand').href=routeUrl();document.getElementById('footerAbout').href=routeUrl('about')}
 function rangeYear(value){return years.some(y=>String(y.year)===String(value))?String(value):''}
 function catalogFilters(q){
  let from=rangeYear(q.get('from')),to=rangeYear(q.get('to'));
