@@ -52,13 +52,17 @@ export function detectErrors(text){
  return out;
 }
 export function unresolvedErrors(item){
- return detectErrors(item.text).filter(q=>!item.ack.some(a=>a.rule===q.rule&&a.start===q.start&&a.original===q.original));
+ const all=detectErrors(item.text);
+ if(item.realTraining)return all.filter(q=>item.trainingTargets.some(t=>t.start===q.start&&t.original===q.original&&t.suggestion===q.suggestion));
+ return all.filter(q=>!item.ack.some(a=>a.rule===q.rule&&a.start===q.start&&a.original===q.original));
 }
 export function applyCorrection(item,q,replacement){
  if(item.text.slice(q.start,q.end)!==q.original)throw Error('対象の本文が変更されています。再検査してください。');
  if(replacement===q.original)throw Error('訂正前と同じ内容です。');
+ if(item.realTraining&&replacement!==q.suggestion)throw Error('原文と一致する訂正候補を入力してください。');
  const delta=replacement.length-q.original.length;
  item.text=item.text.slice(0,q.start)+replacement+item.text.slice(q.end);
+ if(item.realTraining)item.trainingTargets=item.trainingTargets.filter(t=>!(t.start===q.start&&t.original===q.original)).map(t=>t.start>=q.end?{...t,start:t.start+delta,end:t.end+delta}:t);
  item.ack=item.ack.flatMap(a=>a.start>=q.end?[{...a,start:a.start+delta,end:a.end+delta}]:a.end<=q.start?[a]:[]);
  item.changes.push({rule:q.rule,type:q.type,before:q.original,after:replacement,status:'訂正'});
  item.confirmed=false;
@@ -99,4 +103,47 @@ export function makeWord(text){
  ['_rels/.rels',prefix+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
  ['word/document.xml',doc]
  ]);
+}
+
+// Generate an isolated training copy from extracted official text. Only reversible
+// spelling/spacing errors are introduced. No decisions, names or numbers are changed.
+const trainingPairs=[
+ ...literal.filter(x=>x[3]==='文字の重複'||x[0]==='E03-006').map(x=>[x[2],x[1]]),
+ ...words.map(w=>[w,w+w]),
+ ['議会','議議会'],['会議','会会議'],['説明','説説明'],['出席','出出席'],
+ ['質問','質質問'],['資料','資資料'],['議事','議議事'],['確認','確確認']
+];
+const trainingRepeat=[['議議会','議会'],['会会議','会議'],['説説明','説明'],['出出席','出席'],['質質問','質問'],['資資料','資料'],['議議事','議事'],['確確認','確認']];
+for(const [bad,good] of trainingRepeat)literal.push(['V4-練習用定型語',bad,good,'文字の重複']);
+export function seedOfficialTraining(original,limit=6){
+ if(typeof original!=='string'||original.length<30)throw Error('練習用原文が短すぎます。');
+ let text=original;const targets=[];
+ const seen=new Set();
+ // Search throughout the document, preserving the exact original segment. Pick each type once first.
+ const choices=[];
+ for(const [good,bad] of trainingPairs){
+  if(seen.has(good))continue;seen.add(good);
+  for(let at=original.indexOf(good);at!==-1;at=original.indexOf(good,at+good.length)){
+   if(choices.some(c=>Math.abs(c.at-at)<35))continue;
+   // Test the existing detector on a short surrounding window.
+   const lo=Math.max(0,at-20),hi=Math.min(original.length,at+good.length+20);
+   const sample=original.slice(lo,at)+bad+original.slice(at+good.length,hi);
+   const q=detectErrors(sample).find(q=>q.start===at-lo&&q.original===bad&&q.suggestion===good);
+   if(q){choices.push({at,good,bad});break;}
+  }
+  if(choices.length>=limit)break;
+ }
+ choices.sort((a,b)=>a.at-b.at);
+ let shift=0;
+ for(const c of choices){
+  let start=c.at+shift;
+  text=text.slice(0,start)+c.bad+text.slice(start+c.good.length);
+  targets.push({start,end:start+c.bad.length,original:c.bad,suggestion:c.good});shift+=c.bad.length-c.good.length;
+ }
+ const detected=detectErrors(text);
+ if(!targets.length||targets.some(t=>!detected.some(q=>q.start===t.start&&q.original===t.original&&q.suggestion===t.suggestion)))throw Error('原文から安全な練習用の誤記を生成できませんでした。');
+ return {text,targets};
+}
+export function exactTrainingMatch(item){
+ return !item.realTraining||(!item.trainingTargets.length&&item.text===item.sourceText&&(!item.sourceDate||item.date===item.sourceDate)&&(!item.sourceTitle||item.title===item.sourceTitle));
 }
