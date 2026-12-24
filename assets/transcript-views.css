@@ -1,11 +1,11 @@
-/* HDI shared transcript layouts v1.0.0. Scoped to avoid altering application chrome. */
+/* HDI shared transcript layouts v1.1.0. Scoped to avoid altering application chrome. */
 .hdi-common-view { --hdv-border:#d6e2e4; --hdv-ink:#17364a; --hdv-muted:#536a73; color:var(--hdv-ink); line-height:1.8; overflow-wrap:anywhere; }
 .hdi-common-view.large {font-size:1.22em}
 .hdi-common-view :is(.recordtext,.bubble,.compactview article,td){white-space:pre-wrap;overflow-wrap:anywhere}
 .hdi-common-view h3{font-size:1em;margin:0 0 5px;white-space:pre-wrap}
 .hdi-common-view .recordtag{display:inline-block;border-radius:5px;padding:1px 7px;background:#e8edf0;font-size:.75em;font-weight:650;margin:2px 5px;color:#314b59}
 .hdi-common-view :is(.hdv-standard,.caseminutes,.editorialview,.recordcards,.dialogview,.compactview){display:grid;gap:10px}
-.hdi-common-view :is(.hdv-standard,.caseminutes)>article {padding:10px 15px;border-bottom:1px solid var(--hdv-border);background:white}
+.hdi-common-view .caseminutes>article {padding:10px 15px;border-bottom:1px solid var(--hdv-border);background:white}
 .hdi-common-view .caseminutes{font-family:serif;line-height:2}
 .hdi-common-view .editorialview>section{border-bottom:1px solid var(--hdv-border);padding:15px 0}
 .hdi-common-view .editorialview h3{font-size:1.18em;border-left:4px solid #366e85;padding-left:10px}
@@ -36,3 +36,25 @@
 .hdi-common-view details summary{cursor:pointer;font-weight:bold}
 @media(max-width:600px){.hdi-common-view .dialogrecord{grid-template-columns:1fr;gap:3px}.hdi-common-view .chatitem{width:94%}.hdi-common-view .casechat{padding:8px}.hdi-common-view table{min-width:460px}}
 @media print{.hdi-common-view .casechat{background:white;padding:0}.hdi-common-view .chatitem{width:100%}.hdi-common-view article{break-inside:auto}}
+
+/* Standard: reading-width conversational layout; only spoken text receives a bubble. */
+.hdi-common-view .hdv-standard{gap:18px;padding:16px 0}
+.hdi-common-view .hdv-standard-record,.hdi-common-view .chatitem{min-width:0;max-width:100%}
+.hdi-common-view .hdv-standard-record{padding:0 0 14px;border-bottom:1px solid #e3e9eb}
+.hdi-common-view .hdv-standard-record:last-child{border-bottom:0}
+.hdi-common-view .hdv-speech-header{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:0 0 5px;padding:0 2px;color:#17364a;white-space:normal}
+.hdi-common-view .hdv-speaker{min-width:0;font-weight:750;white-space:pre-wrap;overflow-wrap:anywhere}
+.hdi-common-view .hdv-role{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:.86em;font-weight:600;color:#536a73}
+.hdi-common-view .hdv-role:empty{display:none}
+.hdi-common-view .hdv-role :is(.recordtag,.chip){margin:0;white-space:normal}
+.hdi-common-view .hdv-speech-body{box-sizing:border-box;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;text-align:start}
+.hdi-common-view .hdv-standard-record .hdv-speech-body{background:#f5f9fb;border-color:#d6e4ea;border-radius:13px 13px 13px 4px;padding:12px 16px}
+.hdi-common-view .hdv-standard-record.role-official .hdv-speech-body{background:#eff8f2;border-color:#d0e6d8}
+.hdi-common-view .hdv-nonspeech{padding:8px 12px;border-left:3px solid #c6d3d8;background:#f4f6f7;color:#536a73;border-radius:3px;white-space:pre-wrap;font-size:.94em}
+.hdi-common-view .hdv-standard-record>a,.hdi-common-view .chatitem>a{display:inline-block;margin:4px 2px 0;font-size:.8em}
+.hdi-common-view .chatitem.right .hdv-speech-header{justify-content:flex-end}
+.hdi-common-view .chatitem.center .hdv-speech-header{justify-content:center}
+@media(max-width:600px){.hdi-common-view .hdv-standard{gap:14px;padding:10px 0}.hdi-common-view .hdv-standard-record .hdv-speech-body{padding:10px 12px}.hdi-common-view .hdv-speech-header{gap:3px 7px}}
+@media print{.hdi-common-view .hdv-standard-record{break-inside:auto}.hdi-common-view .hdv-speech-header{break-after:avoid}.hdi-common-view .hdv-standard-record .hdv-speech-body{background:white}}
+
+.hdi-common-view .hdv-speaker-detail small{font-size:.78em;font-weight:500;color:#536a73;margin-left:.35em}

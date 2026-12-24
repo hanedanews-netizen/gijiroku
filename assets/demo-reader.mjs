@@ -1,11 +1,11 @@
 import './seat-identity.js?v=20261225-seat3';
-import './transcript-views.js?v=20261224-v1';
+import './transcript-views.js?v=20261225-bubble';
 import {splitSpeeches,speakerCounts} from './demo-speakers.mjs?v=20261225-seat1';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
 const {minutes:modes,normalize,render:renderViews}=globalThis.HDITranscriptViews;
 const format=n=>Number(n).toLocaleString('ja-JP');
 export function mountReader(m,body,controls){
- if(!document.querySelector('link[data-hdv]')){const css=el('link');css.rel='stylesheet';css.href=new URL('transcript-views.css?v=20261224-v1',import.meta.url).href;css.dataset.hdv='1';document.head.append(css);}
+ if(!document.querySelector('link[data-hdv]')){const css=el('link');css.rel='stylesheet';css.href=new URL('transcript-views.css?v=20261225-bubble',import.meta.url).href;css.dataset.hdv='1';document.head.append(css);}
  const text=m.text,parsed=splitSpeeches(text,{pdf:m.ext==='pdf'||/\.pdf$/i.test(m.file||'')});
  parsed.blocks=globalThis.HDISeatIdentity.resolve(parsed.blocks,m.seatContext||{});
  const validDiffs=(m.trainingDiffs||[]).map((d,i)=>({...d,index:i})).filter(d=>Number.isInteger(d.start)&&Number.isInteger(d.end)&&d.start>=0&&d.end>=d.start&&d.end<=text.length&&text.slice(d.start,d.end)===d.actual).sort((a,b)=>a.start-b.start);
@@ -51,14 +51,14 @@ export function mountReader(m,body,controls){
   // Shared layouts can rearrange metadata but preserve source order and exact text.
   const slots=[];
   const slot=node=>'<span data-hdv-slot="'+(slots.push(node)-1)+'"></span>';
-  const rows=parsed.blocks.map(b=>({...b,role:b.type==='procedure'?'procedure':b.type==='speech'?(b.side==='executive'?'official':b.side==='assembly'?'member':'unknown'):'unknown'}));
-  const head=x=>{if(x.type!=='speech')return '';if(!x.seatNumber&&!x.roleResolved)return slot(range(x.start,x.headerEnd));const box=el('span');box.append(el('strong',x.displaySpeaker));const source=el('small','（原文：','hdi-demo-meta');source.append(range(x.start,x.headerEnd),document.createTextNode('）'));box.append(source);if(x.identityStatus==='role-verified')box.append(el('small',' 当日の公式委員会資料で照合','hdi-demo-meta'));if(x.identityStatus==='demo-reviewed')box.append(el('small',' 試験割当による氏名表示（公式未確認）','hdi-demo-meta'));if(x.identityStatus==='same-day-candidate')box.append(el('small',' 同日原本の氏名併記から照合した候補','hdi-demo-meta'));if(x.identityStatus==='conflict')box.append(el('small',' 番号・氏名の不一致あり','hdi-demo-meta'));return slot(box);};
+  const rows=parsed.blocks.map(b=>({...b,roleOriginal:b.role,role:b.type==='procedure'?'procedure':b.type==='speech'?(b.side==='executive'?'official':b.side==='assembly'?'member':'unknown'):'unknown'}));
+  const head=x=>{if(x.type!=='speech')return '';const structured=mode==='standard'||mode==='line';const knownName=x.personName||x.name; if(!x.seatNumber&&!x.roleResolved&&!(structured&&knownName))return slot(range(x.start,x.headerEnd));const box=el('span',null,structured?'hdv-speaker-detail':'');box.append(el('strong',structured&&knownName?knownName:x.displaySpeaker));const source=el('small','（原文：','hdi-demo-meta');source.append(range(x.start,x.headerEnd),document.createTextNode('）'));box.append(source);if(x.identityStatus==='role-verified')box.append(el('small',' 当日の公式委員会資料で照合','hdi-demo-meta'));if(x.identityStatus==='demo-reviewed')box.append(el('small',' 試験割当による氏名表示（公式未確認）','hdi-demo-meta'));if(x.identityStatus==='same-day-candidate')box.append(el('small',' 同日原本の氏名併記から照合した候補','hdi-demo-meta'));if(x.identityStatus==='conflict')box.append(el('small',' 番号・氏名の不一致あり','hdi-demo-meta'));return slot(box);};
   const content=x=>{
    const node=range(x.type==='speech'?x.headerEnd:x.start,x.end);
    if(x.type==='procedure'&&hide){const d=el('details',null,'hdi-reader-procedure');d.append(el('summary','進行記録（開く）'),node);return slot(d);}
    return slot(node);
   };
-  const tag=x=>x.type==='speech'?'<span class="recordtag">'+(x.side==='executive'?'執行部側':x.side==='assembly'?'議会側':'役職・発言者候補')+'</span>':'';
+  const tag=x=>x.type==='speech'?((mode==='standard'||mode==='line')&&x.roleOriginal&&(x.name||x.personName||x.seatNumber||x.roleResolved)?slot(el('span',x.roleOriginal,'recordtag')):'')+'<span class="recordtag">'+(x.side==='executive'?'執行部側':x.side==='assembly'?'議会側':'役職・発言者候補')+'</span>':'';
   transcript.innerHTML=renderViews(mode,rows,{meta:()=>'',src:()=>'',tag,h:x=>x.type==='speech'?'<h3>'+head(x)+'</h3>':'',p:x=>'<div class="recordtext">'+content(x)+'</div>',jumpAttr:x=>' data-block-type="'+x.type+'"',content,label:head,date:()=> '—'});
   for(const placeholder of transcript.querySelectorAll('[data-hdv-slot]'))placeholder.replaceWith(slots[Number(placeholder.dataset.hdvSlot)]);
 

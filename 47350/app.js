@@ -1,8 +1,8 @@
 window.COUNCIL_READY.then(async()=>{
 'use strict';
 const D=window.COUNCIL_DATA, main=document.getElementById('main'), standalone=document.body.dataset.standalone==='1', root=document.body.dataset.root;
-await import(new URL(root+'../assets/transcript-views.js?v=20261224-v1',location.href).href);
-const views=globalThis.HDITranscriptViews;const css=document.createElement('link');css.rel='stylesheet';css.href=new URL(root+'../assets/transcript-views.css?v=20261224-v1',location.href).href;document.head.append(css);
+await import(new URL(root+'../assets/transcript-views.js?v=20261225-bubble',location.href).href);
+const views=globalThis.HDITranscriptViews;const css=document.createElement('link');css.rel='stylesheet';css.href=new URL(root+'../assets/transcript-views.css?v=20261225-bubble',location.href).href;document.head.append(css);
 const esc=s=>String(s??'').replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[v]));
 const norm=s=>String(s??'').normalize('NFKC').replace(/\s+/g,'').toLowerCase();
 const format=n=>Number(n).toLocaleString('ja-JP');
