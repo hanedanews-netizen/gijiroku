@@ -1,6 +1,7 @@
-import {readDraft,meetingContext} from './seat-draft.mjs?v=20261225-seat2';
-import {loadSeatAssignments} from './seat-context.mjs?v=20261225-seat2';
-import {mountReader} from './demo-reader.mjs?v=20261225-seat2';
+import {loadCommitteeHistory} from './committee-context.mjs?v=20261225-seat3';
+import {readDraft,meetingContext} from './seat-draft.mjs?v=20261225-seat3';
+import {loadSeatAssignments} from './seat-context.mjs?v=20261225-seat3';
+import {mountReader} from './demo-reader.mjs?v=20261225-seat3';
 import {COUNCILS,loadState,clearState,baseURL,councilURL,meetingURL} from './demo-state.mjs?v=20261225-seat2';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
 const a=(text,href,cls)=>{const e=el('a',text,cls);e.href=href;return e;};
@@ -33,7 +34,7 @@ function detail(m,state,body){
  const heading=el('div',null,'hdi-demo-hero');heading.append(a('← 2026年 会議録一覧',councilURL(state.council,'2026/')),el('h1',(m.registeredMismatch?'【誤記入り試験】':m.practice?'【架空練習】':'')+m.title),el('p',m.date+' ｜ '+typeOf(m)+' ｜ '+format(m.text.length)+'文字','hdi-demo-meta'),el('p','試験ページ生成：'+new Date(m.registeredAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+'（日本時間）｜現在のタブ専用','hdi-demo-meta'),el('span',status(m),'hdi-demo-label'+(m.registeredMismatch?' hdi-demo-bad':'')));const orig=source(m,state);if(orig){const p=el('p');p.append(orig);heading.append(p);}body.append(heading);
  const controls=el('div',null,'hdi-demo-actions');if(!m.registeredMismatch){const dl=el('button','訂正済みWordをダウンロード');dl.type='button';dl.onclick=async()=>{if(!loadState())return;const {makeWord}=await import('../update-demo/err-tools.mjs?v=20261224-nav');if(!loadState())return;const u=URL.createObjectURL(makeWord(m.text));const l=a('',u);l.download=m.title.replace(/[\\/:*?"<>|]/g,'_').slice(0,100)+'_訂正済み本文.docx';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);};controls.append(dl);}
  const edit=a('議席番号・議員名の試験割当を編集',new URL('update-demo/?council='+state.council+'#seat-editor',baseURL));controls.append(edit);
- loadSeatAssignments(state.council).then(official=>{const now=loadState();if(!now||now.deadline!==state.deadline||now.council!==state.council||!body.isConnected)return;mountReader({...m,seatContext:meetingContext(m,state.council,official,readDraft(now))},body,controls);});
+ Promise.all([loadSeatAssignments(state.council),loadCommitteeHistory(state.council)]).then(([official,committeeHistory])=>{const now=loadState();if(!now||now.deadline!==state.deadline||now.council!==state.council||!body.isConnected)return;mountReader({...m,seatContext:meetingContext(m,state.council,official,readDraft(now),committeeHistory)},body,controls);});
 }
 function page2026(state){if(!main)return;stylesheet();main.replaceChildren();main.append(banner(state),nav(state));const body=el('section',null,'hdi-demo-section');body.id='hdi-demo-content';main.append(body);const id=new URLSearchParams(location.search).get('meeting'),m=state.meetings.find(m=>m.id===id);if(id&&m){detail(m,state,body);document.title=m.title+'｜'+COUNCILS[code]+'・試験登録';return;}
  body.append(el('h1','2026年（令和8年）の会議録'),el('p',COUNCILS[code]+'｜追加した会議録 '+state.meetings.length+'件・全文検索対応','hdi-demo-meta'));

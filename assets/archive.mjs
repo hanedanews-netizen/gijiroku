@@ -1,5 +1,6 @@
-import {exactMeetingDate,meetingKind,loadSeatAssignments} from './seat-context.mjs?v=20261225-seat1';
-import {mountReader} from './demo-reader.mjs?v=20261225-seat1';
+import {loadCommitteeHistory,committeeContext} from './committee-context.mjs?v=20261225-seat3';
+import {exactMeetingDate,meetingKind,loadSeatAssignments} from './seat-context.mjs?v=20261225-seat3';
+import {mountReader} from './demo-reader.mjs?v=20261225-seat3';
 import {normalizePdfPages} from './pdf-page-normalizer.mjs?v=20261224-cross1';
 import {pageEvidence} from './page-evidence.mjs?v=20261224-cross1';
 const host=document.querySelector('#archive'), fallback=document.querySelector('#archive-fallback');
@@ -129,7 +130,7 @@ async function detail(){
  if(!r.available){host.append(e('p','本文の掲載準備中です。公式原本からご覧ください。'));return;}
  const status=e('p','本文を読み込んでいます…');status.setAttribute('role','status');host.append(status);
  try{
-  const d=await loadDocument(r);const date=exactMeetingDate(r),seatContext={council:code,meetingId:r.id,date,kind:meetingKind(r),allowLocal:!!date&&r.status==='text',changeDay:/議席(?:の)?(?:指定|変更)|仮議席/.test(d.pages.map(p=>p.text).join('')),assignments:await loadSeatAssignments(code)};status.textContent=r.characters.toLocaleString('ja-JP')+'字'+(continuousReader(r)?'':' ｜ '+d.pages.length+(r.sourceType==='html'?'掲載区分':'ページ'));
+  const d=await loadDocument(r);const date=exactMeetingDate(r),seatContext={council:code,meetingId:r.id,date,kind:meetingKind(r),allowLocal:!!date&&r.status==='text',changeDay:/議席(?:の)?(?:指定|変更)|仮議席/.test(d.pages.map(p=>p.text).join('')),assignments:await loadSeatAssignments(code),...committeeContext(r.title,d.pages.map(p=>p.text).join(''),await loadCommitteeHistory(code),{date,allow:r.status==='text'&&!r.ocrPages&&!r.missingPages})};status.textContent=r.characters.toLocaleString('ja-JP')+'字'+(continuousReader(r)?'':' ｜ '+d.pages.length+(r.sourceType==='html'?'掲載区分':'ページ'));
   if(r.ocrPages||r.missingPages)status.textContent+=' ｜ OCR '+r.ocrPages+'ページ・読取不可 '+r.missingPages+'ページ';
   if(continuousReader(r)){
    const u=new URL(location.href);u.searchParams.delete('page');history.replaceState(null,'',u.href);

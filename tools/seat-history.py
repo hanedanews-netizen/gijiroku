@@ -61,6 +61,11 @@ CREATE TRIGGER IF NOT EXISTS no_assignment_update BEFORE UPDATE ON assignment BE
 CREATE TABLE IF NOT EXISTS observation(council TEXT NOT NULL,meeting_id TEXT NOT NULL,year INTEGER NOT NULL,meeting_date TEXT,scope TEXT NOT NULL,seat INTEGER NOT NULL,printed_name TEXT NOT NULL,source TEXT NOT NULL,source_sha TEXT NOT NULL,page INTEGER,block_id TEXT,title TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS seat_event(council TEXT NOT NULL,meeting_id TEXT NOT NULL,event_date TEXT NOT NULL,detail TEXT NOT NULL,source TEXT NOT NULL,source_sha TEXT NOT NULL,page INTEGER,boundary TEXT NOT NULL,PRIMARY KEY(council,meeting_id,page));
 CREATE INDEX IF NOT EXISTS observation_lookup ON observation(council,scope,seat,meeting_date);
+CREATE TABLE IF NOT EXISTS committee_snapshot(snapshot_id TEXT PRIMARY KEY,council TEXT NOT NULL,committee TEXT NOT NULL,observed_date TEXT,date_label TEXT NOT NULL,source TEXT NOT NULL,basis TEXT NOT NULL,auto_resolve INTEGER NOT NULL CHECK(auto_resolve IN(0,1)));
+CREATE TABLE IF NOT EXISTS committee_snapshot_member(snapshot_id TEXT NOT NULL REFERENCES committee_snapshot(snapshot_id),name TEXT NOT NULL,role TEXT NOT NULL CHECK(role IN ('委員長','副委員長','委員')),PRIMARY KEY(snapshot_id,name,role));
+CREATE TABLE IF NOT EXISTS committee_role_candidate(council TEXT NOT NULL,meeting_id TEXT NOT NULL,committee TEXT NOT NULL,meeting_date TEXT NOT NULL,printed_name TEXT NOT NULL,role TEXT NOT NULL,source TEXT NOT NULL,source_sha TEXT NOT NULL,page INTEGER,PRIMARY KEY(council,meeting_id,printed_name,role));
+CREATE INDEX IF NOT EXISTS committee_history_lookup ON committee_snapshot(council,committee,observed_date);
+
 '''
 def load_registry(code,db):
  p=ROOT/code/'assignments.json'
@@ -78,11 +83,24 @@ def load_registry(code,db):
    db.execute('INSERT OR IGNORE INTO person VALUES(?,?,?,?)',(a['personId'],code,a['name'],a['source']))
    assert db.execute('SELECT council,canonical_name FROM person WHERE person_id=?',(a['personId'],)).fetchone()==(code,a['name'])
   db.execute('INSERT INTO assignment VALUES(?,?,?,?,?,?,?,?,?)',(a.get('id',code+'-'+str(i)),code,a['scope'],a['seat'],a.get('personId'),a['status'],a['validFrom'],a.get('validTo'),a['source']))
+def load_committee_history(code,db):
+ p=ROOT/code/'committee-history.json'
+ if not p.exists():return
+ d=json.loads(p.read_text());assert d['version']==1 and d['council']==code
+ for s in d['snapshots']:
+  assert s['source'].startswith('https://') and (not s['autoResolve'] or s['date'])
+  if s['date']:assert datetime.date.fromisoformat(s['date']).isoformat()==s['date']
+  key=hashlib.sha256(json.dumps([code,s['committee'],s['date'],s['source'],s['basis']],ensure_ascii=False).encode()).hexdigest()
+  db.execute('INSERT INTO committee_snapshot VALUES(?,?,?,?,?,?,?,?)',(key,code,s['committee'],s['date'],s['dateLabel'],s['source'],s['basis'],int(s['autoResolve'])))
+  db.executemany('INSERT INTO committee_snapshot_member VALUES(?,?,?)',[(key,m['name'],m['role']) for m in s['members']])
+ for s in d['candidates']:
+  assert s['basis']=='auto-candidate' and not s['autoResolve'] and s['source'].startswith('https://')
+  db.executemany('INSERT INTO committee_role_candidate VALUES(?,?,?,?,?,?,?,?,?)',[(code,s['meetingId'],s['committee'],s['date'],m['name'],m['role'],s['source'],s['sourceSha'],s['page']) for m in s['members']])
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--db',required=True);a=ap.parse_args();db=sqlite3.connect(a.db);db.executescript(SCHEMA)
  assert not db.execute('SELECT count(*) FROM observation').fetchone()[0], 'Use a new database path (no overwrite)'
  codes=sorted(x.name for x in ROOT.iterdir() if re.fullmatch(r'\d{5}',x.name))
- for code in codes:load_registry(code,db)
+ for code in codes:load_registry(code,db);load_committee_history(code,db)
  by=collections.defaultdict(list); candidates=collections.defaultdict(dict); stats=collections.Counter()
  for code,r,pages in records():
   scope=kind(r['title']);exact=r.get('exact') or title_date(r);dt=exact;stats[(code,'records')]+=1

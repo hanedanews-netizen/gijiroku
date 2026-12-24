@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import '../assets/seat-identity.js?v=20261225-seat3';
+import {committeeContext,committeeForTitle} from '../assets/committee-context.mjs';
+import {meetingContext} from '../assets/seat-draft.mjs';
+const snap={committee:'総務委員会',date:'2026-09-09',source:'https://example.org/official',autoResolve:true,members:[{name:'甲野太郎',role:'委員長'},{name:'乙野花子',role:'副委員長'}]};
+const hist={snapshots:[snap],candidates:[]};
+const b=(role,name='')=>({type:'speech',role,name,speaker:role});
+const blocks=[b('委員長'),b('副委員長'),b('委員'),b('1番')];
+const ctx={date:'2026-09-09',kind:'committee',...committeeContext('2026年9月9日 総務委員会','',hist,{date:'2026-09-09'})};
+const R=(bs,c)=>globalThis.HDISeatIdentity.resolve(bs,c);
+test('役職だけの発言は当日・同一委員会でのみ氏名補完。委員と番号は不明のまま',()=>{const z=R(blocks,ctx);assert.equal(z[0].displaySpeaker,'甲野太郎 委員長');assert.equal(z[1].displaySpeaker,'乙野花子 副委員長');assert.equal(z[2].displaySpeaker,'委員');assert.equal(z[3].identityStatus,'unresolved');});
+test('他委員会・他日・本会議・合同委員会は参照しない',()=>{for(const c of [{...ctx,date:'2026-09-10'},{...ctx,committee:'経済委員会'},{...ctx,kind:'plenary'}])assert.equal(R(blocks,c)[0].identityStatus,'original');assert.equal(committeeForTitle('定例会 総務委員会報告',[snap]),null);assert.equal(committeeForTitle('合同 総務委員会',[snap]),null);});
+test('役職交代がある会議、名前が矛盾する場合、複数役職者は補完を止める',()=>{assert.equal(R(blocks,{...ctx,roleChange:true})[0].identityStatus,'original');assert.equal(R([b('委員長','別人太郎'),...blocks],ctx)[1].identityStatus,'role-conflict');assert.equal(R([b('別人委員長'),...blocks],ctx)[1].identityStatus,'role-conflict');assert.equal(R(blocks,{...ctx,committeeSnapshots:[snap,{...snap,members:[{name:'別人太郎',role:'委員長'}]}]})[0].identityStatus,'original');});
+test('自動抽出候補・更新日だけの資料・架空／誤記入りデモは補完しない',()=>{for(const history of [{snapshots:[],candidates:[snap]},{snapshots:[{...snap,autoResolve:false}],candidates:[]}]){const c=committeeContext('総務委員会','',history,{date:snap.date});assert.equal(c.committeeSnapshots.length,0);}for(const attr of [{practice:true},{registeredMismatch:true}]){const c=meetingContext({title:'総務委員会',text:'○委員長',date:snap.date,...attr},'47350',[],[],hist);assert.equal(c.committeeSnapshots.length,0);}});

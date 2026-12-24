@@ -1,5 +1,6 @@
+import {committeeContext} from './committee-context.mjs?v=20261225-seat3';
 // Browser-only proposals: never written into the official registry.
-import './seat-identity.js?v=20261225-seat2';
+import './seat-identity.js?v=20261225-seat3';
 import {loadState,KEY} from './demo-state.mjs?v=20261225-seat2';
 export const DRAFT_KEY=KEY+'-seats';
 const n=s=>String(s??'').normalize('NFKC').replace(/\s+/gu,'');
@@ -31,9 +32,9 @@ export function writeDraft(rows,state=loadState()){
  sessionStorage.setItem(DRAFT_KEY,JSON.stringify({version:1,council:state.council,deadline:state.deadline,rows}));
 }
 export function draftAssignments(rows){return rows.map(x=>({...x,status:x.status==='vacant'?'vacant':'verified',demoReviewed:true}));}
-export function meetingContext(m,council,official=[],draft=[]){
+export function meetingContext(m,council,official=[],draft=[],committeeHistory=null){
  const kind=/委員会|協議会|審査会/.test(m.title)?'committee':/定例会|臨時会|本会議/.test(m.title)?'plenary':'unknown';
  // Never infer around seat designations, or from deliberately erroneous / fictional records.
  const changeDay=/議席(?:の)?(?:指定|変更)|仮議席/.test(String(m.text).normalize('NFKC'));
- return {council,date:m.date,kind,changeDay,allowLocal:false,assignments:m.practice||m.registeredMismatch?[]:[...official,...draftAssignments(draft)]};
+ return {council,date:m.date,kind,changeDay,allowLocal:false,assignments:m.practice||m.registeredMismatch?[]:[...official,...draftAssignments(draft)],...committeeContext(m.title,m.text,committeeHistory,{date:m.date,allow:!m.practice&&!m.registeredMismatch})};
 }

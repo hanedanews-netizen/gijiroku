@@ -1,4 +1,4 @@
-import {mountSeatEditor,showSeatReview} from '../assets/seat-editor.mjs?v=20261225-seat2';
+import {mountSeatEditor,showSeatReview} from '../assets/seat-editor.mjs?v=20261225-seat3';
 import {normalizePdfPages,pdfItemsToPage} from '../assets/pdf-page-normalizer.mjs?v=20261224-cross1';
 import {detectErrors,unresolvedErrors,applyCorrection,keepOriginal,makeWord,seedOfficialTraining,exactTrainingMatch,alternativeTrainingAnswer} from './err-tools.mjs?v=20261224-choice';
 import {loadState,saveState,clearState,compactMeeting,councilURL,meetingURL} from '../assets/demo-state.mjs?v=20261225-seat2';

@@ -129,7 +129,7 @@ for code,d in D.items():
         pg=defaultdict(list)
         for i,k in p.items():pg[k].append(i)
         content['factions']+='<h2>政党・党派（会派とは別）</h2>'+table(['政党・党派','人数','議員'],[[E(k),str(len(ids)),'、'.join(search(names[i]) for i in ids)] for k,ids in pg.items()])
-    content['committees']=source(d['committee_url'],d['committee_date'],'公式委員会資料')+('<p>'+E(d['committee_note'])+'</p>' if d['committee_note'] else '<p>委員会の役職・所属は資料の基準日時点です。</p>')
+    content['committees']='<p><a href="../../assets/committee-history.html?council='+code+'">委員会・役職の履歴と原本照合</a></p>'+source(d['committee_url'],d['committee_date'],'公式委員会資料')+('<p>'+E(d['committee_note'])+'</p>' if d['committee_note'] else '<p>委員会の役職・所属は資料の基準日時点です。</p>')
     for group,vals in d['committees'].items():
         evidence=d.get('committee_sources',{}).get(group)
         detail=source(*evidence,'個別委員会の公式資料') if evidence else ''

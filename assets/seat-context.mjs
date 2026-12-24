@@ -1,4 +1,4 @@
-import './seat-identity.js?v=20261225-seat2';
+import './seat-identity.js?v=20261225-seat3';
 export function exactMeetingDate(r){
  // A day written in the meeting title, not a publication/upload date.
  const t=String(r.title||'').normalize('NFKC');const hits=[...t.matchAll(/(\d{1,2})月\s*(\d{1,2})日/g)];

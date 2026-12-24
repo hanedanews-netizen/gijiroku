@@ -1,6 +1,7 @@
-import {readDraft,writeDraft,validateDraft,meetingContext} from './seat-draft.mjs?v=20261225-seat2';
+import {loadCommitteeHistory} from './committee-context.mjs?v=20261225-seat3';
+import {readDraft,writeDraft,validateDraft,meetingContext} from './seat-draft.mjs?v=20261225-seat3';
 import {loadState} from './demo-state.mjs?v=20261225-seat2';
-import {loadSeatAssignments} from './seat-context.mjs?v=20261225-seat2';
+import {loadSeatAssignments} from './seat-context.mjs?v=20261225-seat3';
 import {splitSpeeches} from './demo-speakers.mjs?v=20261225-seat1';
 const el=(t,txt)=>{const n=document.createElement(t);if(txt!=null)n.textContent=txt;return n;};
 const button=(txt,fn)=>{const b=el('button',txt);b.type='button';b.onclick=fn;return b;};
@@ -32,10 +33,10 @@ export function mountSeatEditor(host){
 }
 export async function showSeatReview(host,item,council){
  const state=loadState();if(!state)return;
- const official=await loadSeatAssignments(council);if(!host.isConnected||loadState()?.deadline!==state.deadline)return;
- const p=splitSpeeches(item.text,{pdf:item.ext==='pdf'}),resolved=globalThis.HDISeatIdentity.resolve(p.blocks,meetingContext(item,council,official,readDraft(state))).filter(b=>b.seatNumber);
+ const [official,committeeHistory]=await Promise.all([loadSeatAssignments(council),loadCommitteeHistory(council)]);if(!host.isConnected||loadState()?.deadline!==state.deadline)return;
+ const p=splitSpeeches(item.text,{pdf:item.ext==='pdf'}),resolved=globalThis.HDISeatIdentity.resolve(p.blocks,meetingContext(item,council,official,readDraft(state),committeeHistory)).filter(b=>b.seatNumber||b.roleResolved);
  const total=resolved.length,unresolved=resolved.filter(b=>['unresolved','conflict'].includes(b.identityStatus));
- host.replaceChildren(el('h4','議席番号・発言者の照合'),el('p',total+'件の番号見出し／照合保留 '+unresolved.length+'件。本文原文は変更しません。'));
+ host.replaceChildren(el('h4','議席番号・発言者の照合'),el('p',total+'件の番号・照合済み役職見出し／照合保留 '+unresolved.length+'件。本文原文は変更しません。'));
  const groups=new Map();for(const b of unresolved){const k=b.displaySpeaker;groups.set(k,(groups.get(k)||0)+1);}for(const [k,v] of groups)host.append(el('p',k+'：'+v+'発言'));
  const a=el('a','議席番号の試験割当を編集');a.href='#seat-editor';host.append(a);
 }
