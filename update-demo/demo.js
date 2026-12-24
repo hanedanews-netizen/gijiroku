@@ -1,3 +1,4 @@
+import {normalizePdfPages,pdfItemsToPage} from '../assets/pdf-page-normalizer.mjs?v=20261224-auto';
 import {detectErrors,unresolvedErrors,applyCorrection,keepOriginal,makeWord,seedOfficialTraining,exactTrainingMatch,alternativeTrainingAnswer} from './err-tools.mjs?v=20261224-choice';
 import {loadState,saveState,clearState,compactMeeting,councilURL,meetingURL} from '../assets/demo-state.mjs?v=20261224-nine';
 const $=id=>document.getElementById(id), MAX=25*1024*1024, TTL=60*60*1000, NS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -43,8 +44,26 @@ for(const pict of root.getElementsByTagNameNS(NS,'pict')){
  const rs=pict.getElementsByTagNameNS('urn:schemas-microsoft-com:vml','rect');
  ensure(rs.length===1&&rs[0].getAttributeNS('urn:schemas-microsoft-com:office:office','hr')==='t'&&!pict.getElementsByTagNameNS(NS,'t').length&&Array.from(pict.getElementsByTagName('*')).every(e=>['rect','textbox'].includes(e.localName)),'未対応の図版や図形があります。PDF原本をご利用ください。');
 }
-const rows=Array.from(root.getElementsByTagNameNS(NS,'p'),p=>Array.from(p.getElementsByTagNameNS(NS,'*')).map(n=>n.localName==='t'?n.textContent:n.localName==='tab'?'\t':['br','cr'].includes(n.localName)?'\n':'').join(''));return rows.join('\n');}
-async function pdf(bytes,e){ensure(bytes[0]===37&&bytes[1]===80&&bytes[2]===68&&bytes[3]===70,'PDF形式が確認できません。');const lib=await import('./vendor/pdf.min.mjs');alive(e);lib.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.mjs',import.meta.url).href;const job=lib.getDocument({data:bytes,isEvalSupported:false,useWasm:false,disableFontFace:true,stopAtErrors:true});pdfTask=job;try{const doc=await job.promise;ensure(doc.numPages<=500,'500ページを超えるPDFは対象外です。');const parts=[];let n=0;for(let i=1;i<=doc.numPages;i++){alive(e);const page=await doc.getPage(i),text=await page.getTextContent();const str=text.items.map(x=>typeof x.str==='string'?x.str+(x.hasEOL?'\n':' '):'').join('').trim();ensure(str.length>0,'文字情報がないページがあります。OCR済み原本を用意してください。');n+=str.length;ensure(n<=3000000,'抽出文字数が上限を超えています。');parts.push(str);page.cleanup();}return parts.join('\n\n');}finally{if(pdfTask===job)pdfTask=null;await job.destroy().catch(()=>{});}}
+// Word headers/footers are outside document.xml body. Do not guess a physical
+// page for ordinary paragraphs: normalize only when explicit/rendered page breaks exist.
+const paragraphs=Array.from(root.getElementsByTagNameNS(NS,'p'));
+const pages=[{number:1,status:'text',text:''}];let explicitBreaks=0;
+const current=()=>pages[pages.length-1];
+function newPage(forceBreakBefore){if(!current().text.trim()){current().forceBreakBefore=!!forceBreakBefore;return;}explicitBreaks++;pages.push({number:pages.length+1,status:'text',text:'',forceBreakBefore:!!forceBreakBefore});}
+for(let j=0;j<paragraphs.length;j++){
+ const p=paragraphs[j],nodes=Array.from(p.getElementsByTagNameNS(NS,'*'));
+ const chunks=nodes.map(n=>n.localName==='t'?{text:n.textContent}:n.localName==='tab'?{text:'\t'}:(n.localName==='lastRenderedPageBreak'||(n.localName==='br'&&n.getAttributeNS(NS,'type')==='page'))?{page:true}:['br','cr'].includes(n.localName)?{text:'\n'}:{text:''});
+ if(nodes.some(n=>n.localName==='pageBreakBefore'&&!['0','false','off'].includes(n.getAttributeNS(NS,'val'))))newPage(true);
+ let hasText=false;
+ for(let k=0;k<chunks.length;k++){
+  const c=chunks[k];
+  if(c.page){const later=chunks.slice(k+1).some(x=>x.text?.trim());newPage(!hasText||!later);continue;}
+  current().text+=c.text;if(c.text?.trim())hasText=true;
+ }
+ if(j<paragraphs.length-1)current().text+='\n';
+}
+return explicitBreaks?{...normalizePdfPages(pages),wordPageBreaks:explicitBreaks}:{text:pages[0].text,removed:[],joined:0,uncertain:[],wordPageBreaks:0};}
+async function pdf(bytes,e){ensure(bytes[0]===37&&bytes[1]===80&&bytes[2]===68&&bytes[3]===70,'PDF形式が確認できません。');const lib=await import('./vendor/pdf.min.mjs');alive(e);lib.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.mjs',import.meta.url).href;const job=lib.getDocument({data:bytes,isEvalSupported:false,useWasm:false,disableFontFace:true,stopAtErrors:true});pdfTask=job;try{const doc=await job.promise;ensure(doc.numPages<=500,'500ページを超えるPDFは対象外です。');const parts=[];let n=0;for(let i=1;i<=doc.numPages;i++){alive(e);const page=await doc.getPage(i),text=await page.getTextContent();const part=pdfItemsToPage(i,text.items,page.getViewport({scale:1}));ensure(part.text.trim().length>0,'文字情報がないページがあります。OCR済み原本を用意してください。');n+=part.text.length;ensure(n<=3000000,'抽出文字数が上限を超えています。');parts.push(part);page.cleanup();}return normalizePdfPages(parts);}finally{if(pdfTask===job)pdfTask=null;await job.destroy().catch(()=>{});}}
 function infer(text,file,sha){const source=window.realSamples[$('council').value]?.files.find(f=>f.sha===sha);if(source)return {...source,match:true};const practice=window.practiceSamples?.[sha];if(practice)return {...practice,match:false};const official=$('council').value==='47350'&&window.officialSamples[sha];if(official)return {...official,match:true};const t=(file+'\n'+text.slice(0,3500)).normalize('NFKC');const m=t.match(/(?:令和\s*8\s*年|2026\s*年)[度\s]*(?:第\s*(\d+)\s*回)?[^\n]{0,30}?(定例会|臨時会|本会議)/);const y=t.match(/(?:令和\s*8\s*年|2026\s*年)\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/)||t.match(/2026[-/.](\d{1,2})[-/.](\d{1,2})/);const date=y?'2026-'+y[1].padStart(2,'0')+'-'+y[2].padStart(2,'0'):'';return {title:m?'令和8年'+(m[1]?'第'+m[1]+'回':'')+m[2]:'',date,match:false,practice:text.trimStart().startsWith('【操作練習用・架空の会議録】'),reimported:true};}
 async function importFiles(getFiles,training=false,expected=null){
  if(!active()||busy)return;
@@ -60,12 +79,13 @@ async function importFiles(getFiles,training=false,expected=null){
     const bytes=new Uint8Array(await file.arrayBuffer());alive(e);const sha=await digest(bytes);alive(e);
     if(expected)ensure(expected.sha===sha,'公式原本の版が変更された可能性があります。公式サイトから直接取得して読み込み、内容を確認してください。');
     ensure(![...pending,...meetings].some(x=>x.sha===sha),'同じファイルはすでに読み込まれています。');
-    const text=ext==='docx'?await docx(bytes):await pdf(bytes,e);alive(e);
+    const extracted=ext==='docx'?await docx(bytes):await pdf(bytes,e);const text=extracted.text;alive(e);
     ensure(text.trim().length>=30&&text.length<=3000000,'抽出本文が少なすぎるか多すぎます。');
     const meta=infer(text,file.name,sha);const warnings=[];
     if(training&&meta.practice)throw Error('架空の練習文書はこのモードでは利用できません。2026年の公式原本をご用意ください。');
     if(!meta.match&&!meta.practice)warnings.push('公式原本の照合情報がないため会議名・開催日を確認してください。');
-    if(ext==='pdf')warnings.push('PDFの段組み・文字順を必ず確認してください。');
+    if(ext==='pdf'){warnings.push('ページ番号・反復見出し '+extracted.removed.length+'箇所を除去、ページをまたぐ文 '+extracted.joined+'箇所を連結しました。'+(extracted.uncertain.length?'判定保留の数字 '+extracted.uncertain.length+'箇所は原文のままです。':'')+' PDFの段組み・文字順を必ず確認してください。');}
+    if(ext==='docx'&&extracted.wordPageBreaks)warnings.push('Wordの明示的な改ページ情報に基づき、ページ番号・反復見出し '+extracted.removed.length+'箇所を除去、文 '+extracted.joined+'箇所を連結しました。'+(extracted.uncertain.length?'判定保留の数字 '+extracted.uncertain.length+'箇所は原文のままです。':''));
     if(/[\uFFFD\u0000]/.test(text))warnings.push('置換文字または不正文字候補があります。');
     if(/(.)\1{15,}/u.test(text))warnings.push('同一文字の長い連続があります（罫線等を含む）。');
     if(training){

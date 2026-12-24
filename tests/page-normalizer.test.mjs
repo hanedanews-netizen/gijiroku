@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {normalizePdfPages,pdfItemsToPage} from '../assets/pdf-page-normalizer.mjs';
+const norm=s=>s.replace(/\s/gu,'');
+const make=texts=>texts.map((text,i)=>({number:i+1,text,status:'text'}));
+let n=normalizePdfPages(make(['○議長（山田）\n前の発言の続きの荒廃農\n－１－','ー２－\n地を再生する。\n○２番（田中）\n金額 12,500円・議案第２号\n－ 2 －','─ 3 ─\n  新しい段落。\n（1）\n100万円']));
+assert(n.text.includes('荒廃農地を再生する。'));assert(n.text.includes('\n○２番'));assert(n.text.includes('12,500円・議案第２号'));assert(n.text.includes('（1）'));assert(n.text.includes('100万円'));assert(n.text.includes('\n  新しい段落。'));
+n=normalizePdfPages(make(['100\n○議長（山田） 発言が途','101\n中で次ページへ移った。','102\n次の内容。']));assert.equal(n.removed.length,3);assert(n.text.includes('途中で次ページへ移った。'));
+n=normalizePdfPages(make(['500\n発言','○議長（山田）\n501\n発言','702\n発言']));assert.equal(n.removed.length,0);assert(n.text.includes('500'));
+n=normalizePdfPages(make(['（1）\n議案','（2）\n議案','（3）\n議案']));assert.equal(n.removed.length,3);
+n=normalizePdfPages(make(['令和7年12月1日_浜田市議会_総務委員会\n1 / 3\n○議長（山田） 発言の続','令和7年12月1日_浜田市議会_総務委員会\n2 / 3\nきとして述べる。','令和7年12月1日_浜田市議会_総務委員会\n3 / 3\n本文は1 / 3の割合。']));assert.equal(n.removed.length,5);assert(n.text.includes('発言の続きとして述べる。'));assert(n.text.includes('本文は1 / 3の割合。'));
+n=normalizePdfPages(make(['○議長（山田）\n－１－\n数字は重要。','2\n■■■■\n（7）']));assert(n.text.includes('－１－'));assert(n.text.includes('■■■■'));assert(n.text.includes('（7）'));assert(n.text.includes('2'));
+n=normalizePdfPages([{number:1,status:'text',text:'○議長（山田） 続く'},{number:2,status:'missing',text:''},{number:3,status:'text',text:'文章。'}]);assert(n.text.includes('［文字情報を確認できない箇所：公式原本をご確認ください］'));assert.equal(n.joined,0);
+const pm=pdfItemsToPage(1,[{str:'1ページ',hasEOL:true,transform:[0,0,0,0,10,5]},{str:'発言',hasEOL:true,transform:[0,0,0,0,10,200]}],{height:800,convertToViewportPoint:(x,y)=>[x,y]});assert.deepEqual(pm.marginLines,[0]);assert.equal(normalizePdfPages([pm]).removed.length,1);
+console.log('PASS synthetic safety tests');
