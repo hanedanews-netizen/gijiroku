@@ -1,5 +1,5 @@
 import {detectErrors,unresolvedErrors,applyCorrection,keepOriginal,makeWord,seedOfficialTraining,exactTrainingMatch,alternativeTrainingAnswer} from './err-tools.mjs?v=20261224-choice';
-import {loadState,saveState,clearState,compactMeeting,councilURL,meetingURL} from '../assets/demo-state.mjs?v=20261224-nav';
+import {loadState,saveState,clearState,compactMeeting,councilURL,meetingURL} from '../assets/demo-state.mjs?v=20261224-nine';
 const $=id=>document.getElementById(id), MAX=25*1024*1024, TTL=60*60*1000, NS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 let deadline=0, epoch=0, pending=[], meetings=[], selected=null, busy=false, pdfTask=null;
 const downloadUrls=new Set();
@@ -238,5 +238,6 @@ function render(){
   const card=node('div',null,'meeting');card.append(node('p',m.date+'　'+m.title),node('p',m.registeredMismatch?'誤記入り試験データ':'試験登録済み'),link('全文を閲覧',meetingURL(council,m.id)),button('試験登録を削除',()=>{try{const next=meetings.filter(x=>x.id!==m.id);saveState(council,deadline,next,pending);meetings=next;render();}catch(e){$('status').textContent=e.message;}},'secondary'));out.append(card);
  }
 }
+const requestedCouncil=new URLSearchParams(location.search).get('council');if(requestedCouncil&&Object.hasOwn(window.realSamples,requestedCouncil))$('council').value=requestedCouncil;
 const saved=loadState();if(saved){deadline=saved.deadline;$('council').value=saved.council;meetings=saved.meetings;pending=saved.pending;epoch++;resumeControls();}
 sourceLinks();render();renderReview();

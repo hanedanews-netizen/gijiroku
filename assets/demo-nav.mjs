@@ -1,5 +1,5 @@
 import {mountReader} from './demo-reader.mjs?v=20261224-reader';
-import {COUNCILS,loadState,clearState,baseURL,councilURL,meetingURL} from './demo-state.mjs?v=20261224-nav';
+import {COUNCILS,loadState,clearState,baseURL,councilURL,meetingURL} from './demo-state.mjs?v=20261224-nine';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
 const a=(text,href,cls)=>{const e=el('a',text,cls);e.href=href;return e;};
 const relative=location.pathname.startsWith(baseURL.pathname)?location.pathname.slice(baseURL.pathname.length):'';
@@ -25,7 +25,7 @@ function augment(state){if(!main||!state?.meetings.length||code&&code!==state.co
   if(code==='47350'){const guide=hero?.querySelector('p');if(guide){guide.dataset.demoOriginalText=guide.textContent;guide.textContent='収録期間：2023年〜2026年（公開3年分＋試験追加1年）。必要な期間や会議種別で絞り込めます。';}const count=Array.from(main.querySelectorAll('.kpi')).find(k=>k.querySelector('span')?.textContent==='収録年')?.querySelector('strong');if(count){count.dataset.demoOriginalText=count.textContent;count.textContent='4';}}
  }}
 }
-const officialHosts={'47350':'www.town.haebaru.lg.jp','47328':'www.vill.nakagusuku.okinawa.jp','40205':'www.city.iizuka.lg.jp','32202':'www.city.hamada.shimane.jp'};
+const officialHosts={'47350':'www.town.haebaru.lg.jp','47328':'www.vill.nakagusuku.okinawa.jp','40205':'www.city.iizuka.lg.jp','32202':'www.city.hamada.shimane.jp','10523':'www.town.chiyoda.gunma.jp','12426':'www.town.nagara.chiba.jp','46468':'www.town.kagoshima-osaki.lg.jp','01432':'www.town.shintotsukawa.lg.jp','01586':'www.town.mukawa.lg.jp'};
 function source(m,state){try{const u=new URL(m.url);if(u.protocol==='https:'&&u.hostname===officialHosts[state.council]){const l=a('公式原本を確認 ↗',u.href);l.target='_blank';l.rel='noopener noreferrer';return l;}}catch{}return null;}
 function detail(m,state,body){
  const heading=el('div',null,'hdi-demo-hero');heading.append(a('← 2026年 会議録一覧',councilURL(state.council,'2026/')),el('h1',(m.registeredMismatch?'【誤記入り試験】':m.practice?'【架空練習】':'')+m.title),el('p',m.date+' ｜ '+typeOf(m)+' ｜ '+format(m.text.length)+'文字','hdi-demo-meta'),el('p','試験ページ生成：'+new Date(m.registeredAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+'（日本時間）｜現在のタブ専用','hdi-demo-meta'),el('span',status(m),'hdi-demo-label'+(m.registeredMismatch?' hdi-demo-bad':'')));const orig=source(m,state);if(orig){const p=el('p');p.append(orig);heading.append(p);}body.append(heading);
