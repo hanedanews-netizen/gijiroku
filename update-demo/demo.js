@@ -1,6 +1,7 @@
+import {mountSeatEditor,showSeatReview} from '../assets/seat-editor.mjs?v=20261225-seat2';
 import {normalizePdfPages,pdfItemsToPage} from '../assets/pdf-page-normalizer.mjs?v=20261224-cross1';
 import {detectErrors,unresolvedErrors,applyCorrection,keepOriginal,makeWord,seedOfficialTraining,exactTrainingMatch,alternativeTrainingAnswer} from './err-tools.mjs?v=20261224-choice';
-import {loadState,saveState,clearState,compactMeeting,councilURL,meetingURL} from '../assets/demo-state.mjs?v=20261224-nine';
+import {loadState,saveState,clearState,compactMeeting,councilURL,meetingURL} from '../assets/demo-state.mjs?v=20261225-seat2';
 const $=id=>document.getElementById(id), MAX=25*1024*1024, TTL=60*60*1000, NS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 let deadline=0, epoch=0, pending=[], meetings=[], selected=null, busy=false, pdfTask=null;
 const downloadUrls=new Set();
@@ -243,12 +244,12 @@ function renderReview(){
   const mismatch=trainingMismatch(item),final=node('section',null,'final-review'+(mismatch?' mismatch-final':''));final.append(node('h4','訂正後の本文を確認'));
   const body=trainingBody(item),detail=node('details');detail.open=true;detail.append(node('summary','訂正後の全文（'+item.text.length.toLocaleString()+'字）'),body.pre);
   if(mismatch)final.append(mismatchBox(item,body.marks));
-  const orig=node('details');orig.append(node('summary',item.realTraining?'練習用加工本文（訂正前）':'訂正前の原文'),node('pre',item.originalText));final.append(detail,orig);
+  const orig=node('details');orig.append(node('summary',item.realTraining?'練習用加工本文（訂正前）':'訂正前の原文'),node('pre',item.originalText));final.append(detail,orig);const seats=node('section');final.append(seats);const updateSeats=()=>showSeatReview(seats,{...item,registeredMismatch:trainingMismatch(item)},$('council').value);queueMicrotask(updateSeats);
   const error=node('p',null,'warn');error.setAttribute('role','status');
   if(mismatch)final.append(node('p','誤記を含むため、訂正済みWordとしてはダウンロードできません。試験登録は可能です。','warn'));
   else final.append(node('p','訂正後の本文を新しいWord文書に出力します。元のWordの書式・表の配置・図表は保持しません。ダウンロードした文書は端末に残ります。','small-note'),button('訂正済みWordをダウンロード',()=>downloadWord(item,error)));
   const check=node('input');check.type='checkbox';check.checked=item.confirmed;check.onchange=()=>{item.confirmed=check.checked;};
-  title.oninput=()=>{item.title=title.value;item.confirmed=false;check.checked=false;};date.oninput=()=>{item.date=date.value;item.confirmed=false;check.checked=false;};
+  title.oninput=()=>{item.title=title.value;item.confirmed=false;check.checked=false;updateSeats();};date.oninput=()=>{item.date=date.value;item.confirmed=false;check.checked=false;updateSeats();};
   const cl=node('label');cl.append(check,document.createTextNode(' 会議名・開催日・訂正後の全文を確認しました'));
   final.append(cl);
   let mismatchCheck=null;
@@ -273,6 +274,7 @@ function renderReview(){
  }
 }
 function render(){
+ mountSeatEditor($('seat-editor'));
  const council=$('council').value,years=$('years'),out=$('generated');years.replaceChildren();out.replaceChildren();
  for(let y=2023;y<=2025;y++)years.append(link(y+'年（公開版）',councilURL(council,y+'/')));
  if(!meetings.length)return;
@@ -285,3 +287,4 @@ function render(){
 const requestedCouncil=new URLSearchParams(location.search).get('council');if(requestedCouncil&&Object.hasOwn(window.realSamples,requestedCouncil))$('council').value=requestedCouncil;
 const saved=loadState();if(saved){deadline=saved.deadline;$('council').value=saved.council;meetings=saved.meetings;pending=saved.pending;epoch++;resumeControls();}
 sourceLinks();render();renderReview();
+$('seat-editor').addEventListener('seat-draft-changed',renderReview);

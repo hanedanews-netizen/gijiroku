@@ -2,7 +2,7 @@
 export const COUNCILS=Object.freeze({'47350':'南風原町議会','47328':'中城村議会','40205':'飯塚市議会','32202':'浜田市議会','10523':'千代田町議会','12426':'長柄町議会','46468':'大崎町議会','01432':'新十津川町議会','01586':'むかわ町議会'});
 export const KEY='hdi-gijiroku-private-demo-v2';
 export const TTL=3600000;
-export function clearState(){try{sessionStorage.removeItem(KEY)}catch{}}
+export function clearState(){try{sessionStorage.removeItem(KEY);sessionStorage.removeItem(KEY+'-seats')}catch{}}
 export function loadState(now=Date.now()){
  try{
   const raw=sessionStorage.getItem(KEY);if(!raw)return null;

@@ -1,4 +1,4 @@
-import './seat-identity.js?v=20261225-seat1';
+import './seat-identity.js?v=20261225-seat2';
 import './transcript-views.js?v=20261224-v1';
 import {splitSpeeches,speakerCounts} from './demo-speakers.mjs?v=20261225-seat1';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -52,7 +52,7 @@ export function mountReader(m,body,controls){
   const slots=[];
   const slot=node=>'<span data-hdv-slot="'+(slots.push(node)-1)+'"></span>';
   const rows=parsed.blocks.map(b=>({...b,role:b.type==='procedure'?'procedure':b.type==='speech'?(b.side==='executive'?'official':b.side==='assembly'?'member':'unknown'):'unknown'}));
-  const head=x=>{if(x.type!=='speech')return '';if(!x.seatNumber)return slot(range(x.start,x.headerEnd));const box=el('span');box.append(el('strong',x.displaySpeaker));const source=el('small','（原文：','hdi-demo-meta');source.append(range(x.start,x.headerEnd),document.createTextNode('）'));box.append(source);if(x.identityStatus==='same-day-candidate')box.append(el('small',' 同日原本の氏名併記から照合した候補','hdi-demo-meta'));if(x.identityStatus==='conflict')box.append(el('small',' 番号・氏名の不一致あり','hdi-demo-meta'));return slot(box);};
+  const head=x=>{if(x.type!=='speech')return '';if(!x.seatNumber)return slot(range(x.start,x.headerEnd));const box=el('span');box.append(el('strong',x.displaySpeaker));const source=el('small','（原文：','hdi-demo-meta');source.append(range(x.start,x.headerEnd),document.createTextNode('）'));box.append(source);if(x.identityStatus==='demo-reviewed')box.append(el('small',' 試験割当による氏名表示（公式未確認）','hdi-demo-meta'));if(x.identityStatus==='same-day-candidate')box.append(el('small',' 同日原本の氏名併記から照合した候補','hdi-demo-meta'));if(x.identityStatus==='conflict')box.append(el('small',' 番号・氏名の不一致あり','hdi-demo-meta'));return slot(box);};
   const content=x=>{
    const node=range(x.type==='speech'?x.headerEnd:x.start,x.end);
    if(x.type==='procedure'&&hide){const d=el('details',null,'hdi-reader-procedure');d.append(el('summary','進行記録（開く）'),node);return slot(d);}

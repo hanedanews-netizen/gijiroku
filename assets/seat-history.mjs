@@ -6,7 +6,7 @@ const dateText=d=>d.date||d.year+'年（日付未特定）';
 function evidence(d){const span=e('span',dateText(d)+' ');span.append(link(d.url,d.title+(d.page?'｜抽出頁 '+d.page:'')));return span;}
 if(!Object.hasOwn(names,code)){$('stats').textContent='議会を指定してください。';}
 else{
- $('heading').textContent=names[code]+'議会｜議席番号の履歴';$('back').href='../'+code+'/members/';$('back').textContent='議員名簿へ戻る';
+ $('heading').textContent=names[code]+'議会｜議席番号の履歴';$('back').href='../'+code+'/members/';$('back').textContent='議員名簿へ戻る';$('edit-demo').href='../update-demo/?council='+code+'#seat-editor';
  try{
  const [h,a]=await Promise.all(['seat-history.json','assignments.json'].map(f=>fetch('../'+code+'/'+f,{credentials:'omit'}).then(r=>{if(!r.ok)throw Error(f);return r.json();})));
  if(h.council!==code||a.council!==code||h.version!==1||a.version!==1)throw Error('形式不一致');

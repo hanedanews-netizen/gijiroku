@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validateDraft,meetingContext,readDraft,writeDraft,DRAFT_KEY} from '../assets/seat-draft.mjs';
+import {clearState,saveState,loadState} from '../assets/demo-state.mjs';
+const row=(seat,personId,name,validFrom,validTo)=>({id:seat+validFrom,council:'47350',scope:'plenary',seat,personId,name,validFrom,validTo,status:'assigned',source:'https://example.org/evidence'});
+const r1=row(1,'first','甲野太郎','2026-01-01','2026-04-01'),r2=row(1,'second','乙野花子','2026-04-01','2027-01-01');
+const resolve=(m,rows)=>globalThis.HDISeatIdentity.resolve([{type:'speech',role:'1番',name:''}],meetingContext(m,'47350',[],rows))[0];
+const m={title:'第1回定例会',date:'2026-03-09',text:'○１番 質問'};
+test('non-overlap and changeover',()=>{validateDraft([r1,r2],'47350');assert.equal(resolve(m,[r1,r2]).displaySpeaker,'甲野太郎 議員');assert.equal(resolve({...m,date:'2026-04-01'},[r1,r2]).displaySpeaker,'乙野花子 議員');assert.equal(resolve(m,[r1,r2]).identityStatus,'demo-reviewed');});
+test('same seat, same person, invalid date, cross council, untrusted URL rejected',()=>{for(const r of [{...r2,validFrom:'2026-03-31'},{...r1,id:'different',seat:2},{...r1,id:'another',seat:4,validFrom:'2026-02-30'},{...r1,council:'32202'},{...r1,source:'javascript:alert(1)'}])assert.throws(()=>validateDraft([r1,r],'47350'));});
+test('uncertain meeting, committee and altered/fictional material do not receive draft identity',()=>{for(const a of [{text:'議席の変更について'},{title:'総務委員会'},{title:'不明'},{registeredMismatch:true},{practice:true}])assert.equal(resolve({...m,...a},[r1]).identityStatus,'unresolved');});
+test('state reset and different session never return old mappings',()=>{const store=new Map();globalThis.sessionStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};const end=Date.now()+60000;saveState('47350',end,[]);writeDraft([r1]);assert.equal(readDraft().length,1);assert.equal(readDraft({...loadState(),deadline:end+1}).length,0);clearState();assert.equal(store.has(DRAFT_KEY),false);assert.equal(readDraft().length,0);});

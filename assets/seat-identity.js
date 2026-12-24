@@ -18,10 +18,10 @@ function resolve(blocks,{date=null,kind='unknown',allowLocal=false,changeDay=fal
   // Committee speech numbers may refer to an order of questioning, not an assembly seat.
   const verified=kind==='plenary'&&date&&!changeDay?matches(n):[];
   const contradict=verified.length>1||(verified.length===1&&[...obs].some(p=>p!==name(verified[0].name)));
-  if(explicit)return {...b,seatNumber:n,displaySpeaker:label(explicit,validRole),identityStatus:conflict||contradict?'conflict':'explicit',personName:explicit};
+  if(explicit)return {...b,seatNumber:n,displaySpeaker:label(explicit,validRole),identityStatus:conflict||contradict?'conflict':'explicit',personName:explicit,...(!conflict&&!contradict&&verified.length===1&&verified[0].status==='verified'&&name(verified[0].name)===explicit?{personId:verified[0].personId}:{})};
   if(conflict||contradict||[...obs].some(p=>names.get(p)?.size>1))return {...b,seatNumber:n,displaySpeaker:n+'番（氏名照合保留）',identityStatus:'conflict'};
   if(verified.length===1&&verified[0].status==='vacant')return {...b,seatNumber:n,displaySpeaker:n+'番（欠員記録・照合保留）',identityStatus:'conflict'};
-  if(verified.length===1)return {...b,seatNumber:n,displaySpeaker:label(verified[0].name,validRole),personName:verified[0].name,personId:verified[0].personId,identityStatus:'verified'};
+  if(verified.length===1)return {...b,seatNumber:n,displaySpeaker:label(verified[0].name,validRole),personName:verified[0].name,personId:verified[0].personId,identityStatus:verified[0].demoReviewed?'demo-reviewed':'verified'};
   if(allowLocal&&!changeDay&&date&&kind==='plenary'&&obs.size===1){const p=[...obs][0];return {...b,seatNumber:n,displaySpeaker:label(p,validRole),personName:p,identityStatus:'same-day-candidate'};}
   return {...b,seatNumber:n,displaySpeaker:n+'番（氏名未確定）',identityStatus:'unresolved'};
  });
