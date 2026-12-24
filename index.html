@@ -34,7 +34,7 @@
 .oss p{margin:0;color:var(--project-text);font-size:15px;line-height:1.8}
 .oss p+p{margin-top:7px;font-size:13px;color:var(--project-muted)}
 .demo-section{border-top:1px solid #cbd8dc;padding-top:26px;scroll-margin-top:16px}
-.demo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.demo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .demo-card{display:flex;flex-direction:column;min-height:194px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:20px;color:var(--project-text);text-decoration:none;transition:border-color .15s,box-shadow .15s}
 .demo-card:hover{border-color:#08736e;box-shadow:0 5px 15px #17414c16}
 .demo-card .prefecture{color:var(--project-accent);font-size:13px;font-weight:700}
@@ -42,6 +42,7 @@
 .demo-card .coverage{color:var(--project-muted);font-size:14px;margin-bottom:14px}
 .demo-card .demo-action{font-size:14px;font-weight:800;color:var(--project-accent);display:flex;justify-content:space-between;align-items:center;margin-top:auto;border-top:1px solid #e2e9e9;padding-top:11px}
 .demo-note{font-size:13px;color:var(--project-muted);margin:14px 0 0;line-height:1.8}
+@media(max-width:960px){.demo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.benefits,.demo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.oss{grid-template-columns:1fr;gap:12px}.project-hero h1{letter-spacing:-.025em}}
 @media(max-width:520px){.project-hero{margin-top:16px!important;border-radius:12px;padding:25px 22px}.project-home section{margin-bottom:25px}.project-hero h1{font-size:clamp(20px,6.5vw,28px);line-height:1.38;letter-spacing:-.035em}.project-hero .lead{font-size:15px}.benefits,.demo-grid,.flow-steps{grid-template-columns:1fr;gap:9px}.benefit,.demo-card{padding:17px}.demo-card{min-height:156px}.flow-steps .arrow{transform:rotate(90deg)}.oss,.update-flow{padding:17px}.project-home h2{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.demo-card{transition:none}}
@@ -81,11 +82,12 @@
 </section>
 <section class="demo-section" id="test-councils" aria-labelledby="demo-title">
 <h2 id="demo-title">試験公開中の議会</h2>
-<p class="section-intro">実際の会議録を用いた試験公開です。議会ごとの現在の収録内容や画面操作をご確認ください。</p>
+<p class="section-intro">実際の会議録を用いた試験公開です。掲載対象は2023～2025年とし、収録済みの年・対応機能は議会ごとに表示しています。</p>
 <div class="demo-grid">
-<a class="demo-card" href="40205/"><span class="prefecture">福岡県</span><strong>飯塚市議会</strong><span class="coverage">2024・2025年<br>会議録の掲載情報・公式原本案内</span><span class="demo-action">会議録を見る <span aria-hidden="true">→</span></span></a>
-<a class="demo-card" href="32202/"><span class="prefecture">島根県</span><strong>浜田市議会</strong><span class="coverage">2024・2025年<br>会議録の掲載情報・公式原本案内</span><span class="demo-action">会議録を見る <span aria-hidden="true">→</span></span></a>
-<a class="demo-card" href="47328/"><span class="prefecture">沖縄県</span><strong>中城村議会</strong><span class="coverage">2024・2025年<br>本会議の全文閲覧・検索</span><span class="demo-action">会議録を見る <span aria-hidden="true">→</span></span></a>
+<a class="demo-card" href="40205/"><span class="prefecture">福岡県</span><strong>飯塚市議会</strong><span class="coverage">2023～2025年<br>会議録の掲載情報・公式原本案内</span><span class="demo-action">会議録を見る <span aria-hidden="true">→</span></span></a>
+<a class="demo-card" href="32202/"><span class="prefecture">島根県</span><strong>浜田市議会</strong><span class="coverage">2023～2025年<br>会議録の掲載情報・公式原本案内</span><span class="demo-action">会議録を見る <span aria-hidden="true">→</span></span></a>
+<a class="demo-card" href="47350/"><span class="prefecture">沖縄県</span><strong>南風原町議会</strong><span class="coverage">2023～2025年（3年分）<br>84会議日の全文閲覧・横断検索</span><span class="demo-action">会議録を見る <span aria-hidden="true">→</span></span></a>
+<a class="demo-card" href="47328/"><span class="prefecture">沖縄県</span><strong>中城村議会</strong><span class="coverage">2023～2025年<br>2024・2025年全文／2023年原本案内</span><span class="demo-action">会議録を見る <span aria-hidden="true">→</span></span></a>
 </div>
 <p class="demo-note">試験公開の収録範囲・対応機能は議会ごとに異なります。これらは各議会の公式システムではありません。議事録の正確な内容や訂正は公式原本をご確認ください。</p>
 </section>
