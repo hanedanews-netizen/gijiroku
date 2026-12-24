@@ -1,0 +1,38 @@
+/* HDI shared transcript layouts v1.0.0. Scoped to avoid altering application chrome. */
+.hdi-common-view { --hdv-border:#d6e2e4; --hdv-ink:#17364a; --hdv-muted:#536a73; color:var(--hdv-ink); line-height:1.8; overflow-wrap:anywhere; }
+.hdi-common-view.large {font-size:1.22em}
+.hdi-common-view :is(.recordtext,.bubble,.compactview article,td){white-space:pre-wrap;overflow-wrap:anywhere}
+.hdi-common-view h3{font-size:1em;margin:0 0 5px;white-space:pre-wrap}
+.hdi-common-view .recordtag{display:inline-block;border-radius:5px;padding:1px 7px;background:#e8edf0;font-size:.75em;font-weight:650;margin:2px 5px;color:#314b59}
+.hdi-common-view :is(.hdv-standard,.caseminutes,.editorialview,.recordcards,.dialogview,.compactview){display:grid;gap:10px}
+.hdi-common-view :is(.hdv-standard,.caseminutes)>article {padding:10px 15px;border-bottom:1px solid var(--hdv-border);background:white}
+.hdi-common-view .caseminutes{font-family:serif;line-height:2}
+.hdi-common-view .editorialview>section{border-bottom:1px solid var(--hdv-border);padding:15px 0}
+.hdi-common-view .editorialview h3{font-size:1.18em;border-left:4px solid #366e85;padding-left:10px}
+.hdi-common-view .recordcard{padding:13px 16px;border:1px solid var(--hdv-border);border-left:5px solid #557f9a;border-radius:9px;background:#fff}
+.hdi-common-view .recordcard.role-official{border-left-color:#39866e}
+.hdi-common-view .recordcard.role-procedure,.hdi-common-view .recordcard.role-unknown{border-left-color:#a7b0b6}
+.hdi-common-view .dialogrecord{display:grid;grid-template-columns:minmax(110px,22%) minmax(0,1fr);gap:14px;padding:10px;border-bottom:1px solid var(--hdv-border)}
+.hdi-common-view .compactview{gap:0;line-height:1.55}
+.hdi-common-view .compactview article{border-bottom:1px dashed var(--hdv-border);padding:6px 8px}
+.hdi-common-view .casechat{display:grid;gap:12px;background:#edf3f5;border-radius:12px;padding:15px}
+.hdi-common-view .chatitem{width:min(88%,760px);justify-self:start;min-width:0}
+.hdi-common-view .chatitem.right{justify-self:end}
+.hdi-common-view .chatitem.center,.hdi-common-view .chatitem.role-unknown{justify-self:center;width:96%}
+.hdi-common-view .chatlabel{font-weight:700;white-space:pre-wrap}
+.hdi-common-view .bubble{background:#fff;border:1px solid var(--hdv-border);border-radius:12px 12px 12px 3px;padding:10px 14px}
+.hdi-common-view .right .bubble{background:#dceee4;border-radius:12px 12px 3px 12px}
+.hdi-common-view .center .bubble,.hdi-common-view .role-unknown .bubble{background:#f5f6f7;border-radius:8px}
+.hdi-common-view .casetime{padding-left:24px;margin:0;list-style:none;border-left:2px solid #6b929c}
+.hdi-common-view .casetime li{position:relative;padding:12px 14px;border-bottom:1px solid var(--hdv-border)}
+.hdi-common-view .casetime li:before{content:"";position:absolute;left:-30px;top:20px;background:#39778a;width:10px;height:10px;border-radius:50%}
+.hdi-common-view .tablewrap{overflow:auto}
+.hdi-common-view table{width:100%;border-collapse:collapse;table-layout:fixed}
+.hdi-common-view th,.hdi-common-view td{padding:8px;vertical-align:top;border:1px solid var(--hdv-border)}
+.hdi-common-view th{background:#eaf0f2;text-align:left}
+.hdi-common-view th:first-child{width:15%}.hdi-common-view th:nth-child(2){width:24%}
+.hdi-common-view [data-selected="true"]{outline:3px solid #da9a37;scroll-margin-top:20px}
+.hdi-common-view [data-block-type]:not([data-block-type="speech"]){color:var(--hdv-muted)}
+.hdi-common-view details summary{cursor:pointer;font-weight:bold}
+@media(max-width:600px){.hdi-common-view .dialogrecord{grid-template-columns:1fr;gap:3px}.hdi-common-view .chatitem{width:94%}.hdi-common-view .casechat{padding:8px}.hdi-common-view table{min-width:460px}}
+@media print{.hdi-common-view .casechat{background:white;padding:0}.hdi-common-view .chatitem{width:100%}.hdi-common-view article{break-inside:auto}}

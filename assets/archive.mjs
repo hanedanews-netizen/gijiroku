@@ -1,4 +1,4 @@
-import {mountReader} from './demo-reader.mjs?v=20261224-reader';
+import {mountReader} from './demo-reader.mjs?v=20261224-views';
 import {normalizePdfPages} from './pdf-page-normalizer.mjs?v=20261224-cross1';
 import {pageEvidence} from './page-evidence.mjs?v=20261224-cross1';
 const host=document.querySelector('#archive'), fallback=document.querySelector('#archive-fallback');

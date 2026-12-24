@@ -1,6 +1,8 @@
-window.COUNCIL_READY.then(()=>{
+window.COUNCIL_READY.then(async()=>{
 'use strict';
 const D=window.COUNCIL_DATA, main=document.getElementById('main'), standalone=document.body.dataset.standalone==='1', root=document.body.dataset.root;
+await import(new URL(root+'../assets/transcript-views.js?v=20261224-v1',location.href).href);
+const views=globalThis.HDITranscriptViews;const css=document.createElement('link');css.rel='stylesheet';css.href=new URL(root+'../assets/transcript-views.css?v=20261224-v1',location.href).href;document.head.append(css);
 const esc=s=>String(s??'').replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[v]));
 const norm=s=>String(s??'').normalize('NFKC').replace(/\s+/g,'').toLowerCase();
 const format=n=>Number(n).toLocaleString('ja-JP');
@@ -69,12 +71,17 @@ function speechLink(d,b,mode){return A(dayPath(d),'発言リンク',{mode,speech
 function renderDoc(d,q){const y=years.find(y=>y.year===d.year),s=y.sessions.find(s=>s.id===d.session);let h=crumb([[d.year+'/'+s.id,y.era+' '+s.name],[null,dt(d.date)]])+title(d.title,dt(d.date)+' ｜ '+(d.document?'実原本から抽出した試験データ':'公式資料の案内'));
 h+='<div class="toolbar">'+official(d.source,'町公式会議録ページ ↗')+(d.word?' '+official(d.word,'公式Word ↗'):'')+'</div>';
 if(!d.document)return h+empty('本文はまだ収録していません。公式資料ページのPDF・Wordで閲覧できます。');
-let available=['standard','line','card','raw'];let mode=q.get('mode')||localGet('hdi-mode','standard');if(!available.includes(mode))mode='standard';let hide=q.get('hide')==='1',size=q.get('large')==='1',showCounts=q.get('counts')==='1';
-h+='<div class="toolbar no-print"><div class="seg" aria-label="表示形式">'+available.map((m,i)=>'<button type="button" data-mode="'+m+'" aria-pressed="'+(m===mode)+'">'+['標準','LINE風','カード','原文抽出'][i]+'</button>').join('')+'</div><label><input id="hideProcedure" type="checkbox" '+(hide?'checked':'')+'> 進行記録を折りたたむ</label><label><input id="docLarge" type="checkbox" '+(size?'checked':'')+'> 文字拡大</label><label><input id="counts" type="checkbox" '+(showCounts?'checked':'')+'> 発言文字数</label><button id="printBtn" class="btn">印刷</button><button id="copyBtn" class="btn">表示URLをコピー</button><span id="copyStatus" role="status"></span></div>';
+let available=views.minutes;let mode=views.normalize(q.get('mode')||localGet('hdi-mode','standard'));let hide=q.get('hide')==='1',size=q.get('large')==='1',showCounts=q.get('counts')==='1';
+h+='<div class="toolbar no-print"><div class="seg" aria-label="表示形式">'+available.map(([m,label])=>'<button type="button" data-mode="'+m+'" aria-pressed="'+(m===mode)+'">'+label+'</button>').join('')+'</div><label><input id="hideProcedure" type="checkbox" '+(hide?'checked':'')+'> 進行記録を折りたたむ</label><label><input id="docLarge" type="checkbox" '+(size?'checked':'')+'> 文字拡大</label><label><input id="counts" type="checkbox" '+(showCounts?'checked':'')+'> 発言文字数</label><button id="printBtn" class="btn">印刷</button><button id="copyBtn" class="btn">表示URLをコピー</button><span id="copyStatus" role="status"></span></div>';
 h+='<p class="muted">'+format(d.document.characters)+'文字、'+d.document.speeches+'発言。原文は自動抽出・発言者候補未照合。公式原本の伏字を維持しています。</p>';
 if(showCounts){let counts={};for(const b of d.document.blocks)if(b.type==='speech'){let k=b.speaker||b.role;counts[k]=(counts[k]||0)+b.body.length}h+='<details class="card" open><summary>発言文字数（進行発言を含む・自動抽出）</summary><div class="table-wrap"><table><thead><tr><th>発言者・役職</th><th>文字数</th></tr></thead><tbody>'+Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([n,c])=>'<tr><td>'+esc(n)+'</td><td>'+format(c)+'</td></tr>').join('')+'</tbody></table></div></details>'}
 if(mode==='raw')h+='<pre class="raw '+(size?'large':'')+'">'+esc(d.document.blocks.map(b=>b.raw).join(''))+'</pre>';
-else{h+='<div class="utterances '+(size?'large':'')+'">';for(const b of d.document.blocks){if(b.type!=='speech'){if(!b.body.trim())continue;if(hide&&b.type==='procedure'){h+='<details class="utterance procedure'+(q.get('speech')===b.id?' selected':'')+'" id="'+esc(b.id)+'"'+(q.get('speech')===b.id?' open':'')+'><summary>進行記録</summary>'+esc(b.body)+'</details>';continue}h+='<div class="utterance procedure'+(q.get('speech')===b.id?' selected':'')+'" id="'+esc(b.id)+'">'+esc(b.body)+'</div>';continue}let cls=mode==='card'?'cardmode':mode;let reply=/町長|副町長|部長|課長|教育長|局長/.test(b.role);h+='<article id="'+esc(b.id)+'" class="utterance '+cls+(mode==='line'&&reply?' reply':'')+(q.get('speech')===b.id?' selected':'')+'"><div class="speechhead"><span class="speaker">'+esc(b.speaker||b.role||'話者未確定')+'</span>'+chip(b.role||'役職未確定')+speechLink(d,b,mode)+'</div><p>'+esc(b.body)+'</p></article>'}h+='</div>'}
+else{
+ const rows=d.document.blocks.filter(b=>b.type==='speech'||b.body.trim()).map(b=>({...b,originalRole:b.role,role:b.type==='speech'?(/町長|市長|村長|部長|課長|教育長|局長/.test(b.role)?'official':/議員|議長|委員/.test(b.role)?'member':'unknown'):b.type==='procedure'?'procedure':'unknown'}));
+ const label=b=>b.type==='speech'?esc(b.speaker||b.originalRole||'話者未確定'):'';
+ const content=b=>b.type==='procedure'&&hide?'<details'+(q.get('speech')===b.id?' open':'')+'><summary>進行記録</summary>'+esc(b.body)+'</details>':esc(b.body);
+ h+='<div class="hdi-common-view '+(size?'large':'')+'">'+views.render(mode,rows,{meta:()=>'',src:b=>b.type==='speech'?speechLink(d,b,mode):'',tag:b=>b.type==='speech'?chip(b.originalRole||'役職未確定'):'',h:b=>b.type==='speech'?'<h3>'+label(b)+'</h3>':'',p:b=>'<div class="recordtext">'+content(b)+'</div>',jumpAttr:b=>' id="'+esc(b.id)+'" data-block-type="'+esc(b.type)+'"'+(q.get('speech')===b.id?' data-selected="true"':''),content,label,date:()=>esc(dt(d.date))})+'</div>';
+}
 h+='<p class="source">原本出典：'+official(d.word||d.source)+'　原本SHA-256：<code>'+esc(d.document.sha256)+'</code></p>';
 return h}
 function searchPage(q){let term=q.get('q')||'',speaker=q.get('speaker')||'',faction=q.get('faction')||'',role=q.get('role')||'',year=rangeYear(q.get('year')),fromYear=rangeYear(q.get('from')||year),toYear=rangeYear(q.get('to')||year),type=q.get('type')||'',mode=q.get('match')||'and',exclude=q.get('exclude')||'',start=q.get('start')||'',end=q.get('end')||'',scope=q.get('scope')||'all';let opts=(a,v)=>a.map(x=>'<option value="'+esc(x[0])+'" '+(String(x[0])===String(v)?'selected':'')+'>'+esc(x[1])+'</option>').join('');
@@ -115,6 +122,6 @@ if(!q.get('speech'))window.scrollTo(0,0);
 const sizeBtn=document.getElementById('sizeBtn');const toggleSize=large=>{document.documentElement.style.fontSize=large?'19px':'16px';document.body.style.zoom=large?'1.12':'1';sizeBtn.setAttribute('aria-pressed',String(large))};toggleSize(localGet('hdi-site-large','0')==='1');sizeBtn.addEventListener('click',()=>{let large=sizeBtn.getAttribute('aria-pressed')!=='true';toggleSize(large);localSet('hdi-site-large',large?'1':'0')});
 document.querySelector('.skip')?.addEventListener('click',e=>{e.preventDefault();main.focus();});
 if(standalone)window.addEventListener('hashchange',init);init();
-if(!standalone)import(new URL(root+'../assets/demo-nav.mjs?v=20261224-nav',location.href).href).catch(console.error);
+if(!standalone)import(new URL(root+'../assets/demo-nav.mjs?v=20261224-views',location.href).href).catch(console.error);
 
 }).catch(error=>{ console.error('Minutes data could not be loaded',error);const m=document.getElementById('main');m.replaceChildren();const p=document.createElement('p');p.className='notice';p.setAttribute('role','alert');p.textContent='会議録データを読み込めませんでした。ページを再読み込みするか、公式原本をご確認ください。';m.append(p); });

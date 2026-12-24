@@ -1,4 +1,4 @@
-import {mountReader} from './demo-reader.mjs?v=20261224-reader';
+import {mountReader} from './demo-reader.mjs?v=20261224-views';
 import {COUNCILS,loadState,clearState,baseURL,councilURL,meetingURL} from './demo-state.mjs?v=20261224-nine';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
 const a=(text,href,cls)=>{const e=el('a',text,cls);e.href=href;return e;};
