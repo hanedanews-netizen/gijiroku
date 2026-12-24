@@ -1,0 +1,27 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>議員名横断検索・技術試験</title><style>
+*{box-sizing:border-box}body{font:16px/1.65 system-ui,sans-serif;background:#f4f6f8;color:#12253b;margin:0}main{max-width:960px;margin:auto;padding:30px 18px}header{background:#173a50;color:white;padding:16px 24px}header a{color:white}h1{font-size:clamp(24px,4vw,34px);line-height:1.3}section{background:white;border:1px solid #d5dfe6;border-radius:10px;padding:18px;margin:16px 0}label{display:block;font-weight:600}select,input,button{font:inherit;padding:10px;border:1px solid #9aabb8;border-radius:6px;background:white;color:inherit;width:100%}button{background:#146b69;color:white;border:0;cursor:pointer;font-weight:600}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.notice{background:#fff7d8;border-left:4px solid #c08d22;padding:10px 14px}.choice{display:flex;gap:8px;align-items:center;font-weight:normal}.choice input{width:auto}.item{border-bottom:1px solid #dbe4eb;padding:12px 0}.item:last-child{border-bottom:0}.bubble{background:#e9f5ee;border-radius:10px;padding:12px;margin-top:6px}small{color:#536b7a}.state{font-weight:bold}a{color:#146b69}input:focus,select:focus,button:focus{outline:3px solid #efa73a;outline-offset:2px}</style></head><body>
+<header><a href="../">議事録検索システム</a> ／ 検索技術試験</header><main><h1>議員名で本会議・委員会を横断検索</h1><p class="notice">技術試験用の架空データです。大田区の実際の議事録ではありません。実データは掲載していません。</p>
+<section><form id="query"><div class="grid"><div><label for="person">議員名</label><select id="person"></select></div><div><label for="q">発言キーワード</label><input id="q" value="学校給食費"></div><div><label for="scope">会議種別</label><select id="scope"><option value="">すべて</option><option value="plenary">本会議</option><option value="committee">委員会</option></select></div><div><label for="method">索引方式</label><select id="method"><option value="auto">自動選択</option><option value="scan">全文走査</option><option value="bigram">2文字索引</option><option value="trigram">3文字索引</option></select></div></div><p><label class="choice"><input type="checkbox" id="uncertain">氏名照合が未確定の候補も別枠で表示する</label></p><button>検索</button></form></section>
+<section><h2>検索結果</h2><p id="status" role="status"></p><div id="results"></div></section>
+<section><h2>検索方法</h2><p>議員名は人物IDで選択し、委員会・在任期間・原文の表記と根拠資料を照合します。同姓・根拠不足の候補は確定結果に含めません。検索索引は候補だけを選び、原文で一致を確認します。</p></section>
+</main><script type="module">
+import {build,search} from './speaker-search.mjs';
+const source='https://example.invalid/roster';
+const full=(label)=>({label,kind:'full',verified:true,source,from:'2023-01-01',to:'2026-01-01'});
+const short=(committee,from='2023-01-01')=>({label:'試験',kind:'surname',verified:true,source,scope:'committee',committee,from,to:'2026-01-01',completeRoster:true,rosterSource:source});
+const people=[{id:'A',name:'試験太郎（架空）',aliases:[full('試験太郎'),short('総務')]},{id:'B',name:'試験花子（架空）',aliases:[full('試験花子'),short('福祉'),short('総務','2025-01-01')]}];
+const rows=[
+{id:'1',speaker:'試験太郎',role:'議員',scope:'plenary',committee:'',date:'2024-04-01',body:'学校給食費の支援について質問します。'},
+{id:'2',speaker:'試験',role:'委員長',scope:'committee',committee:'総務',date:'2024-05-01',body:'学校給食費について確認します。'},
+{id:'3',speaker:'試験',role:'委員',scope:'committee',committee:'福祉',date:'2024-05-01',body:'学校給食費について質問します。'},
+{id:'4',speaker:'試験',role:'委員',scope:'committee',committee:'総務',date:'2025-05-01',body:'学校給食費について発言します。'}];
+const idx=build(rows,people), el=id=>document.getElementById(id);
+for(const p of [{id:'',name:'指定なし'},...people]){const o=document.createElement('option');o.value=p.id;o.textContent=p.name;el('person').append(o)}el('person').value='A';
+const names=new Map(people.map(p=>[p.id,p.name]));
+function node(tag,text,cls){let n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
+function run(e){e?.preventDefault();const t=performance.now(),q={personId:el('person').value,term:el('q').value,scope:el('scope').value,method:el('method').value,includeUnresolved:el('uncertain').checked},r=search(idx,q),ms=performance.now()-t;
+el('status').textContent='確定 '+r.verified+' 件・照合保留 '+(r.hits.length-r.verified)+' 件 ／ '+r.method+' ／ 候補 '+r.candidates+' 件 ／ '+ms.toFixed(2)+' ms（架空データ）';el('results').replaceChildren();
+for(const x of r.hits){let item=node('article','','item');item.append(node('small',x.date+' ｜ '+(x.scope==='plenary'?'本会議':x.committee+'委員会')),node('div',names.get(x.identity.personId)||'人物未確定','state'),node('small','原文表記：'+x.speaker+' ／ '+x.role),node('div',x.body,'bubble'));el('results').append(item);}
+if(!r.hits.length)el('results').append(node('p','該当する発言はありません。'));}
+el('query').addEventListener('submit',run);run();
+</script></body></html>
