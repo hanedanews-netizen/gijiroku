@@ -28,6 +28,45 @@ n='村上 敏晃|工藤 健|深瀬 美奈子|三師 優美|大畠 光敬|欠員|
 put('01432','新十津川町議会','2026年3月5日現在','https://www.town.shintotsukawa.lg.jp/hotnews/detail/00000604.html',n,{10:'副議長',11:'議長'},party(n,{9:'日本共産党'}),committees=groups(('議会運営委員会',c(8,7,5,1)),('総務民生常任委員会',c(5,4,2,7,10)),('経済文教常任委員会',c(1,3,8,9,10)),('広報広聴常任委員会',c(3,2,1,4,5,7,8,9,10))),committee_url='https://www.town.shintotsukawa.lg.jp/hotnews/detail/00000603.html')
 n='栗原 健一|伊藤 恵美|古内 みゆき|奥野 恵美子|東 千吉|大松 紀美子|三上 純一|野田 省一|津川 篤|北村 修|小坂 利政'
 put('01586','むかわ町議会','2026年4月24日現在','https://www.town.mukawa.lg.jp/3043.htm',n,{10:'副議長',11:'議長'},party(n,{5:'公明党',6:'日本共産党',10:'日本共産党'}),committees=groups(('総務厚生常任委員会',c(6,3,1,4,9)),('経済文教常任委員会',c(2,5,7,8,10)),('議会運営委員会',c(3,6,2,4,5,7)),('議会広報委員会',c(4,7,2,3,6,8,10))))
+# Supplemental official-source reconciliation (2026-12-24).
+I=D['40205']
+I.update(factions=groups(('飯塚みらい会',[24,13,23]),('いつか会',[21,22,2,15]),('公明党',[4,3,14]),('而今会',[17,1,16]),('同志会',[20,19,18]),('有和会',[12,25]),('立憲民主党',[28,10,9])),
+    individual_labels={'日本維新の会':[7],'日本共産党':[11],'無所属':[8,26,27]},
+    faction_date='2026年9月定例会（議会だより2026年12月1日号）',
+    faction_url='https://www.city.iizuka.lg.jp/uploaded/attachment/19002.pdf#page=12',
+    faction_note='議会だより第86号の議案賛否表の会派名欄を全26人について照合。複数人の会派と個人の所属表記を区別しています。9月定例会時点の資料であり、その後の異動は未確認です。')
+H=D['32202']
+H.update(date='公式議員名簿（2026年10月1日付議会概要と照合）',url='https://www.city.hamada.shimane.jp/www/gikai/contents/1760574607095/index.html',
+    factions=groups(('浜風の郷',[1,2,3,5,7,10,11,16]),('創政クラブ',[9,12,14,17,20,21,22]),('市民クラブ',[6,15,18]),('公明クラブ',[13,19]),('参政',[4]),('キャッチボール',[8])),
+    roles={20:'議長',16:'副議長',22:'監査委員（2025年12月名簿）'},
+    faction_url='https://www.city.hamada.shimane.jp/www/gikai/contents/1760574607095/index.html',
+    faction_date='公式議員名簿・2026年10月1日現在の議会概要',
+    faction_note='公式議員名簿の所属会派を全22人について照合。10月1日付議会概要の会派別人数（8・7・3・2・1・1）と一致。',
+    faction_evidence=[('https://www.city.hamada.shimane.jp/www/gikai/contents/1071000000015/simple/R0810_shigikaigaiyou.pdf#page=7','2026年10月1日付議会概要')],
+    committee_url='https://www.city.hamada.shimane.jp/www/gikai/contents/1071000000222/simple/R071217_giinmeibo_iinkai.pdf#page=1',
+    committee_date='2025年12月17日名簿・2026年各委員会資料で照合',
+    committee_note='委員長・副委員長・構成員を委員会別名簿と2026年の委員会資料で照合。10月1日付議会概要の人数とも一致しています。個別氏名の基準日は委員会別に記載し、その後の変更は未確認です。',
+    committees=groups(('総務委員会',c(10,13,6,17,19,21,22)),('文教厚生委員会',c(11,4,3,5,8,14,18)),('産業建設委員会',c(7,1,2,9,12,15,16)),('予算決算委員会',c(14,12,*[i for i in range(1,23) if i not in (14,12,20)])),('議会広報広聴委員会',c(9,3,1,2,4,5,6,10,16,17)),('議会運営委員会',c(17,15,2,7,9,10,11,13,21)),('議員定数等議会活性化特別委員会',c(22,19,2,4,11,16,18,21))),
+    committee_sources={
+        '総務委員会':('https://www.city.hamada.shimane.jp/www/gikai/contents/1763451310392/simple/R080909_soumukaigiroku.pdf#page=1','2026年9月9日'),
+        '文教厚生委員会':('https://www.city.hamada.shimane.jp/www/gikai/contents/1763451310392/simple/R080910_bunnkyoukousei_gaigiroku.pdf#page=1','2026年9月10日'),
+        '産業建設委員会':('https://www.city.hamada.shimane.jp/www/gikai/contents/1763451310392/simple/R080911_sangyou_kaigiroku.pdf#page=1','2026年9月11日'),
+        '予算決算委員会':('https://www.city.hamada.shimane.jp/www/gikai/contents/1763451310392/simple/R080917_yosan_siryou.pdf#page=1','2026年9月17日'),
+        '議会広報広聴委員会':('https://www.city.hamada.shimane.jp/www/gikai/contents/1762932593954/simple/R080408_kouhoukoucho_kaigiroku.pdf.pdf#page=1','2026年4月8日'),
+        '議会運営委員会':('https://www.city.hamada.shimane.jp/www/gikai/contents/1762933147367/simple/R080611_gikaiunnei_siryou.pdf#page=1','2026年6月11日'),
+        '議員定数等議会活性化特別委員会':('https://www.city.hamada.shimane.jp/www/gikai/contents/1763447917538/simple/R080518_gikaikasseika_shiryou.pdf#page=1','2026年5月18日')})
+for code,extra,note in [
+    ('47328',[('https://www.vill.nakagusuku.okinawa.jp/gikai/','議会公式ページ'),('https://www.vill.nakagusuku.okinawa.jp/gikaidayori/1787720156/','議会だより（2026年8月25日）')],'公式議員名簿（改選後）では16人全員の党派が無所属ですが、会派欄はありません。改選前の議会だよりから現任期の会派を推定しません。'),
+    ('12426',[('https://www.town.nagara.chiba.jp/uploaded/attachment/7240.pdf','議会だより（2026年11月）'),('https://www.town.nagara.chiba.jp/soshiki/10/9674.html','議会の仕組み')],'公式議員名簿・議会の仕組み・議会だよりを照合しましたが、現任期の会派構成は確認できませんでした。'),
+    ('46468',[('https://www.town.kagoshima-osaki.lg.jp/gj_shomu/machiannai/chogikai/gikaidayori/2026/documents/181_all.pdf','議会だより第181号（2026年11月13日）')],'公式議員名簿の党派欄と議会だよりを確認しましたが、現任期の会派構成は確認できませんでした。'),
+    ('01432',[('https://www.town.shintotsukawa.lg.jp/hotnews/detail/00000603.html','委員会構成'),('https://www.town.shintotsukawa.lg.jp/hotnews/detail/00005681.html','議会だより第111号掲載案内（2026年11月）')],'公式議員名簿・委員会構成・議会だより掲載案内を調べましたが、現任期の会派構成は確認できませんでした。'),
+    ('01586',[('https://www.town.mukawa.lg.jp/2865.htm','議会の概要'),('https://www.town.mukawa.lg.jp/item/4544.htm','議会だより第77号掲載案内（2026年10月）')],'公式議員名簿・議会概要・議会だより掲載案内を調べましたが、現任期の会派構成は確認できませんでした。')]:
+    D[code].update(faction_note=note+' 会派制度の有無も未確認です。政党・党派を会派に読み替えません。',faction_evidence=extra)
+D['10523'].update(faction_note='公式議員名簿の所属会派欄で全11人が無所属と記載されています。無所属を1つの会派として集計しません。',individual_labels={'無所属':list(range(1,12))},factions={})
+D['46468']['committees']['議会改革等調査特別委員会']={'人数':'議会だより第181号では町議会議員6名の参加を確認。氏名・役職・現在の設置状況は未確認。'}
+D['46468']['committee_sources']={'議会改革等調査特別委員会':('https://www.town.kagoshima-osaki.lg.jp/gj_shomu/machiannai/chogikai/gikaidayori/2026/documents/181_all.pdf#page=14','2026年11月13日号')}
+D['12426']['committee_note']='議会基本条例策定特別委員会の委員長は公式名簿に記載がないため、推定で登録していません。'
+
 NAV=[('','会議録一覧'),('search','全文・資料検索'),('members','議員名簿'),('factions','会派'),('committees','委員会'),('about','出典・案内'),('demo','議事録の追加・更新')]
 def nav(code,route,base):
     return '<nav class="council-menu" aria-label="主要ナビゲーション">'+''.join(f'<a href="{base+("../update-demo/?council="+code if k=="demo" else (k+"/" if k else ""))}"'+(' aria-current="page"' if route==k else '')+'>'+v+'</a>' for k,v in NAV)+'</nav>'
@@ -45,22 +84,31 @@ for code,d in D.items():
     original=(path/'index.html').read_text()
     official=re.search(r'href="(https://[^"]+)"[^>]*>公式',original).group(1)
     fact={i:k for k,v in d['factions'].items() for i in v}
+    individual=d.get('individual_labels',{})
+    indiv={i:k for k,v in individual.items() for i in v}
+    assert not set(fact)&set(indiv)
+    if code in ('40205','32202','10523'):assert set(fact)|set(indiv)=={i for i,n in names.items() if n!='欠員'}
     memrows=[]
     for i,n in names.items():
-        memrows.append([E(str(i) if d['numbered'] else '—'), E(n) if n=='欠員' else search(n),E(d['roles'].get(i,'—')),E(fact.get(i,'—')),E(d['parties'].get(i,'—'))])
+        memrows.append([E(str(i) if d['numbered'] else '—'), E(n) if n=='欠員' else search(n),E(d['roles'].get(i,'—')),E(fact.get(i,'個人表記：'+indiv[i] if i in indiv else ('—' if n=='欠員' else '会派未確認'))),E(d['parties'].get(i,'—'))])
     content={}
     content['members']=source(d['url'],d['date'],'公式議員名簿')+f'<p>名簿掲載議員 {len(ns)-ns.count("欠員")}人'+(f'・欠員 {ns.count("欠員")}席' if '欠員' in ns else '')+'。氏名をクリックすると、公開会議録の本文検索へ移動します。氏名の出現を検索するもので、本人発言だけに限定されません。</p>'+table(['議席','氏名（本文検索）','役職','会派（資料時点）','政党・党派'],memrows)
     f=d['factions']; p=d['parties']
-    content['factions']=source(d['faction_url'],d['date'] if code!='32202' else '2026年6月・10月の資料','公式資料')+'<p>'+E(d['faction_note'] or ('公式資料の会派欄に基づき掲載しています。' if f else '公式資料で会派の構成員を確認できていません。政党・党派と会派は異なるため、推定で登録しません。'))+'</p>'
+    content['factions']=source(d['faction_url'],d.get('faction_date',d['date']),'公式資料')+'<p>'+E(d['faction_note'] or ('公式資料の会派欄に基づき掲載しています。' if f else '公式資料で会派の構成員を確認できていません。政党・党派と会派は異なるため、推定で登録しません。'))+'</p>'
     if f:content['factions']+=table(['会派（資料時点）','人数','構成員'],[[E(k),str(len(ids)),'、'.join(search(names[i]) for i in ids)] for k,ids in f.items()])
+    if individual:content['factions']+='<h2>個人の所属表記（会派として集計しない）</h2>'+table(['所属表記','人数','議員'],[[E(k),str(len(ids)),'、'.join(search(names[i]) for i in ids)] for k,ids in individual.items()])
+    if d.get('faction_evidence'):content['factions']+='<h2>追加照合資料</h2><ul>'+''.join('<li>'+link(u,l)+'</li>' for u,l in d['faction_evidence'])+'</ul>'
     if p:
         pg=defaultdict(list)
         for i,k in p.items():pg[k].append(i)
         content['factions']+='<h2>政党・党派（会派とは別）</h2>'+table(['政党・党派','人数','議員'],[[E(k),str(len(ids)),'、'.join(search(names[i]) for i in ids)] for k,ids in pg.items()])
-    content['committees']=source(d['committee_url'],d['committee_date'],'公式委員会資料')+('<p>'+E(d['committee_note'])+' '+link(d['faction_url'],'議会概要')+'</p>' if d['committee_note'] else '<p>委員会の役職・所属は資料の基準日時点です。</p>')
+    content['committees']=source(d['committee_url'],d['committee_date'],'公式委員会資料')+('<p>'+E(d['committee_note'])+'</p>' if d['committee_note'] else '<p>委員会の役職・所属は資料の基準日時点です。</p>')
     for group,vals in d['committees'].items():
-        content['committees']+='<section class="profile-panel"><h2>'+E(group)+'</h2>'+(' <p>'+E(vals['人数'])+'｜構成員は公式資料で確認</p>' if '人数' in vals else table(['役職','構成員'],[[E(role),'、'.join(search(names[i]) for i in ids)] for role,ids in vals.items() if ids]))+'</section>'
-    content['about']='<h2>公開内容</h2><p>2023～2025年の公式会議録を対象とした非公式の試験公開です。抽出・整形された本文は公式原本と照合してください。2026年の更新体験は現在のタブ内だけの試験データで、公式記録や公開済みの本文を変更しません。</p><h2>公式出典</h2><ul>'+''.join('<li>'+link(u,l)+'</li>' for u,l in [(official,'会議録掲載ページ'),(d['url'],'議員名簿'),(d['committee_url'],'委員会資料'),(d['faction_url'],'会派関連資料')])+'</ul><h2>無償提供について</h2><p>議事録検索システムの導入費用を抑えるための試験公開です。プログラム本体の Apache License 2.0 による公開を準備中です。</p><p><a href="../../">試験公開議会一覧・プロジェクト説明</a></p>'
+        evidence=d.get('committee_sources',{}).get(group)
+        detail=source(*evidence,'個別委員会の公式資料') if evidence else ''
+        if '人数' not in vals:detail+='<p>構成員 '+str(sum(len(v) for v in vals.values()))+'人</p>'
+        content['committees']+='<section class="profile-panel"><h2>'+E(group)+'</h2>'+detail+(' <p>'+E(vals['人数'])+'</p>' if '人数' in vals else table(['役職','構成員'],[[E(role),'、'.join(search(names[i]) for i in ids)] for role,ids in vals.items() if ids]))+'</section>'
+    content['about']='<h2>公開内容</h2><p>2023～2025年の公式会議録を対象とした非公式の試験公開です。抽出・整形された本文は公式原本と照合してください。2026年の更新体験は現在のタブ内だけの試験データで、公式記録や公開済みの本文を変更しません。</p><h2>公式出典</h2><ul>'+''.join('<li>'+link(u,l)+'</li>' for u,l in [(official,'会議録掲載ページ'),(d['url'],'議員名簿'),(d['committee_url'],'委員会資料'),(d['faction_url'],'会派関連資料')]+d.get('faction_evidence',[])+[(u,k+'（'+date+'）') for k,(u,date) in d.get('committee_sources',{}).items()])+'</ul><h2>無償提供について</h2><p>議事録検索システムの導入費用を抑えるための試験公開です。プログラム本体の Apache License 2.0 による公開を準備中です。</p><p><a href="../../">試験公開議会一覧・プロジェクト説明</a></p>'
     for route,body in content.items():
         title=dict(NAV)[route]; dest=path/route/'index.html';dest.parent.mkdir(exist_ok=True)
         dest.write_text(f'<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{name}｜{title}</title><link rel="stylesheet" href="../../assets/style.css"><link rel="stylesheet" href="../../assets/council-profile.css?v=20261224-profile"><link rel="stylesheet" href="../../assets/demo-session.css?v=20261224-reader"></head><body><a class="skip" href="#main">本文へ</a><header class="mast"><div class="wrap top"><a class="brand" href="../../"><span class="logo">議</span><div>議会議事録<span>羽田ゆきまさ報道局</span></div></a>{nav(code,route,"../")}</div></header><main class="wrap profile-page" id="main"><section class="hero"><div class="eyebrow">{name}</div><h1>{title}</h1></section>{body}</main><footer class="foot"><div class="wrap">羽田ゆきまさ報道局｜議事録検索システム無償提供プロジェクト・非公式試験公開</div></footer><script type="module" src="../../assets/demo-nav.mjs?v=20261224-views"></script></body></html>',encoding='utf-8')
