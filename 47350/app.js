@@ -115,5 +115,6 @@ if(!q.get('speech'))window.scrollTo(0,0);
 const sizeBtn=document.getElementById('sizeBtn');const toggleSize=large=>{document.documentElement.style.fontSize=large?'19px':'16px';document.body.style.zoom=large?'1.12':'1';sizeBtn.setAttribute('aria-pressed',String(large))};toggleSize(localGet('hdi-site-large','0')==='1');sizeBtn.addEventListener('click',()=>{let large=sizeBtn.getAttribute('aria-pressed')!=='true';toggleSize(large);localSet('hdi-site-large',large?'1':'0')});
 document.querySelector('.skip')?.addEventListener('click',e=>{e.preventDefault();main.focus();});
 if(standalone)window.addEventListener('hashchange',init);init();
+if(!standalone)import(new URL(root+'../assets/demo-nav.mjs?v=20261224-nav',location.href).href).catch(console.error);
 
 }).catch(error=>{ console.error('Minutes data could not be loaded',error);const m=document.getElementById('main');m.replaceChildren();const p=document.createElement('p');p.className='notice';p.setAttribute('role','alert');p.textContent='会議録データを読み込めませんでした。ページを再読み込みするか、公式原本をご確認ください。';m.append(p); });
