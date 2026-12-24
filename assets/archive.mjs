@@ -5,6 +5,15 @@ const a=(text,href,cls)=>{const x=e('a',text,cls);x.href=href;return x;};
 const ext=(text,href)=>{const x=a(text,href,'source');x.target='_blank';x.rel='noopener noreferrer';return x;};
 const button=(text,fn,cls='outline')=>{const b=e('button',text,cls);b.type='button';b.onclick=fn;return b;};
 const code=host?.dataset.council;
+const continuousNagara=code==='12426';
+// Remove only standalone printed page numbers at a physical PDF page boundary.
+// Keep table of contents and numbers inside an actual statement unchanged.
+function stripNagaraPageNumber(text){
+ const lines=text.split(/\r?\n/);const indices=lines.map((l,i)=>l.trim()?i:-1).filter(i=>i>=0);
+ const isFooter=l=>/^\s*[-－―ー‐−–—ｰ一]\s*[0-9０-９](?:[0-9０-９\s]{0,5})\s*[-－―ー‐−–—ｰ一]\s*$/u.test(l);
+ for(const i of new Set([indices[0],indices.at(-1)]))if(i!==undefined&&isFooter(lines[i]))lines[i]='';
+ return lines.join('\n');
+}
 const base=new URL('../'+code+'/',import.meta.url);
 const norm=x=>String(x??'').normalize('NFKC').toLowerCase().replace(/\s+/gu,'');
 const termsFrom=q=>q.normalize('NFKC').trim().split(/\s+/u).map(norm).filter(Boolean).slice(0,12);
@@ -38,6 +47,7 @@ async function loadDocument(r){
     const bundle=await bundleCache.get(r.bundle);d=bundle.documents?.find(x=>x.id===r.id);
    }else d=await readCompressed('archive/'+r.id+'.json.gz');
    if(!d||d.id!==r.id||d.sourceSha!==r.sha256||!Array.isArray(d.pages)||d.pages.length!==r.pages||d.pages.some(p=>typeof p.text!=='string'||!Number.isInteger(p.number)))throw Error('原本照合情報が一致しません。');
+   if(continuousNagara)d={...d,pages:d.pages.map(p=>({...p,text:stripNagaraPageNumber(p.text)}))};
    return d;
   })().catch(err=>{dataCache.delete(r.id);throw err;}));
  }
@@ -51,13 +61,13 @@ const unit=r=>r.sourceType==='html'?'掲載開始頁':r.sourceType==='word'?'変
 const sourceLabel=r=>r.sourceType==='html'?'公式Web本文':r.sourceType==='word'?'公式Word':'公式PDF';
 const originalURL=r=>r.url;
 function readerURL(r,page){
- const u=new URL('reader/',base);u.searchParams.set('id',r.id);if(page)u.searchParams.set('page',page);return u.href;
+ const u=new URL('reader/',base);u.searchParams.set('id',r.id);if(page&&!continuousNagara)u.searchParams.set('page',page);return u.href;
 }
 function row(r,hits=null){
  const article=e('article',null,'record archive-record'),left=e('div');
  left.append(e('span',r.year+'年','date'),e('span',kind(r),'tag'));
  const h=e('h3');h.append(r.available?a(r.title,readerURL(r)):ext(r.title,r.url));left.append(h,e('small',label(r)+(r.available?' ｜ '+r.pages.toLocaleString('ja-JP')+(r.sourceType==='html'?'掲載区分':'ページ')+' ｜ '+r.characters.toLocaleString('ja-JP')+'字':'')+(hits!==null?(hits.length?' ｜ 本文に一致':' ｜ 会議名に一致'):'')));
- if(hits?.length){
+ if(hits?.length&&!continuousNagara){
   const p=e('p',null,'archive-hits');p.append(document.createTextNode('該当ページ：'));
   for(const n of hits.slice(0,12))p.append(a(n+unit(r),readerURL(r,n),'archive-page-link'));
   if(hits.length>12)p.append(e('span',' ほか'+(hits.length-12)+'ページ'));
@@ -120,12 +130,19 @@ async function detail(){
  const id=params.get('id'),r=manifest.records.find(x=>x.id===id);
  if(!r){host.replaceChildren(e('h1','会議録を選択してください'),a('会議録検索に戻る',new URL('search/',base).href));return;}
  document.title=r.title+'｜'+manifest.name;
- host.replaceChildren(a('← '+r.year+'年の会議録一覧',new URL(r.year+'/',base).href),e('h1',r.title),e('p',manifest.name+' ｜ '+label(r)+' ｜ '+(r.pages||0)+(r.sourceType==='html'?'掲載区分':'ページ'),'hdi-demo-meta'),e('aside',coverage(r),'notice'),ext(sourceLabel(r)+'を見る ↗',originalURL(r)));
+ host.replaceChildren(a('← '+r.year+'年の会議録一覧',new URL(r.year+'/',base).href),e('h1',r.title),e('p',manifest.name+' ｜ '+label(r)+(continuousNagara?'':' ｜ '+(r.pages||0)+(r.sourceType==='html'?'掲載区分':'ページ')),'hdi-demo-meta'),e('aside',coverage(r),'notice'),ext(sourceLabel(r)+'を見る ↗',originalURL(r)));
  if(!r.available){host.append(e('p','本文の掲載準備中です。公式原本からご覧ください。'));return;}
  const status=e('p','本文を読み込んでいます…');status.setAttribute('role','status');host.append(status);
  try{
-  const d=await loadDocument(r);status.textContent=r.characters.toLocaleString('ja-JP')+'字 ｜ '+d.pages.length+(r.sourceType==='html'?'掲載区分':'ページ');
+  const d=await loadDocument(r);status.textContent=r.characters.toLocaleString('ja-JP')+'字'+(continuousNagara?'':' ｜ '+d.pages.length+(r.sourceType==='html'?'掲載区分':'ページ'));
   if(r.ocrPages||r.missingPages)status.textContent+=' ｜ OCR '+r.ocrPages+'ページ・読取不可 '+r.missingPages+'ページ';
+  if(continuousNagara){
+   const u=new URL(location.href);u.searchParams.delete('page');history.replaceState(null,'',u.href);
+   const out=e('div');host.append(out);
+   const text=d.pages.map(p=>p.text.trim()||(p.status==='missing'?'［文字情報を確認できない箇所：公式原本をご確認ください］':'')).filter(Boolean).join('\n');
+   if(r.ocrPages||r.missingPages){out.append(e('pre',text,'hdi-demo-body hdi-reader-raw-body'));return;}
+   mountReader({text,ext:'pdf',file:r.title+'.pdf',title:r.title},out,e('div'));return;
+  }
   const pagebar=e('section',null,'archive-pagebar'),pl=e('label',r.sourceType==='html'?'掲載開始頁を選ぶ ':r.sourceType==='word'?'変換ページを選ぶ ':'原本のページを選ぶ '),sel=e('select');const all=e('option','全ページ');all.value='';sel.append(all);
   for(const p of d.pages){const o=e('option',p.number+unit(r)+(p.status==='ocr'?'（OCR）':p.status==='missing'?'（本文未収録）':p.status==='blank'?'（空白）':''));o.value=String(p.number);sel.append(o);}pl.append(sel);pagebar.append(pl);
   const out=e('div');host.append(pagebar,out);
