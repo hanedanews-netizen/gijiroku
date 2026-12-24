@@ -1,1 +1,95 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="議会議事録の会議録案内。公式掲載ページへのリンクを整理しています。"><title>議会議事録 | 議会議事録</title><link rel="stylesheet" href="./assets/style.css"><script defer src="./assets/app.js"></script></head><body><a class="skip" href="#main">本文へ</a><header class="mast"><div class="wrap top"><a class="brand" href="./"><span class="logo">議</span><div>議会議事録<span>羽田ゆきまさ報道局</span></div></a><nav><a href="./">議会一覧</a></nav></div></header><main id="main" class="wrap"><section class="hero"><div class="eyebrow">地域の議会を読む</div><h1>議会議事録</h1><p>開催日・会議種別から、公式の会議録を探せます。</p></section><section><h2>議会を選ぶ</h2><div class="grid"><a class="tile council" href="40205/"><span class="label">福岡県</span><strong>飯塚市議会</strong><span>2024・2025年　→</span></a><a class="tile council" href="32202/"><span class="label">島根県</span><strong>浜田市議会</strong><span>2024・2025年　→</span></a><a class="tile council" href="47328/"><span class="label">沖縄県</span><strong>中城村議会</strong><span>2024・2025年　→</span></a></div></section><aside class="notice">一般公開の見本は2024年・2025年の2年分です。全文収録状況は議会ごとに異なります。</aside></main><footer><div class="wrap">羽田ゆきまさ報道局　｜　非公式の会議録案内・初期版<br>各議会の公式サイトではありません。会議録の内容・訂正は公式原本をご確認ください。</div></footer></body></html>
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="議事録検索システムを無償提供することで、導入していない地方議会の費用負担を抑え、議会情報の公開を支援する取り組みです。試験公開中の議会もご覧いただけます。">
+<title>議事録検索システム無償提供プロジェクト | 羽田ゆきまさ報道局</title>
+<link rel="stylesheet" href="./assets/style.css">
+<style>
+.project-home{--project-title:#143e4a;--project-accent:#08736e;--project-text:#263e4e;--project-muted:#4a6170}
+.project-home section{margin:0 0 30px}
+.project-home h2{font-size:clamp(22px,3vw,28px);letter-spacing:-.025em;line-height:1.4;margin:0 0 10px;color:var(--project-title)}
+.project-home p{overflow-wrap:anywhere}
+.project-hero{background:linear-gradient(125deg,#163b49 0%,#155f61 100%);border-radius:18px;color:#fff;padding:clamp(26px,4.5vw,52px);margin-top:26px!important;box-shadow:0 7px 25px #133d4910}
+.project-hero .project-name{font-size:14px;font-weight:700;color:#c9eee7;margin:0 0 12px}
+.project-hero h1{font-size:clamp(32px,4.5vw,47px);font-weight:800;line-height:1.27;letter-spacing:-.045em;margin:0 0 20px;max-width:850px}
+.project-hero .lead{font-size:clamp(16px,2vw,18px);line-height:1.9;color:#e4f3f2;margin:0;max-width:850px}
+.project-hero .hero-link{display:inline-flex;align-items:center;gap:12px;background:#fff;color:#125753;border-radius:7px;padding:12px 19px;margin-top:22px;font-weight:800;text-decoration:none;font-size:15px}
+.project-hero .hero-link:hover{background:#dcefea}
+.project-home .section-intro{margin:0 0 17px;color:var(--project-muted);font-size:15px}
+.benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.benefit{border:1px solid var(--line);border-top:3px solid #18847b;background:#fff;padding:19px 21px;border-radius:9px}
+.benefit h3{color:var(--project-title);font-size:18px;margin:0 0 7px;line-height:1.45}
+.benefit p{font-size:15px;color:var(--project-text);margin:0;line-height:1.8}
+.cost-note{font-size:13px;color:var(--project-muted);margin:10px 0 0}
+.update-flow{background:#e7f1ef;border-radius:10px;padding:19px 22px;margin-top:14px}
+.update-flow h3{font-size:16px;margin:0 0 10px;color:var(--project-title)}
+.flow-steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.flow-steps li{background:#fff;border:1px solid #ccdfdc;border-radius:7px;padding:10px 12px;color:#1d4c4c;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.flow-steps .arrow{color:#56817e;flex-shrink:0}
+.oss{border:1px solid #ccdeda;border-radius:12px;background:#fff;padding:22px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr);gap:18px;align-items:start}
+.oss h2{margin:0 0 9px;font-size:21px}
+.oss-status{display:inline-block;background:#fff2d5;color:#6e4c13;font-size:13px;font-weight:800;border-radius:5px;padding:4px 9px}
+.oss p{margin:0;color:var(--project-text);font-size:15px;line-height:1.8}
+.oss p+p{margin-top:7px;font-size:13px;color:var(--project-muted)}
+.demo-section{border-top:1px solid #cbd8dc;padding-top:26px;scroll-margin-top:16px}
+.demo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.demo-card{display:flex;flex-direction:column;min-height:194px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:20px;color:var(--project-text);text-decoration:none;transition:border-color .15s,box-shadow .15s}
+.demo-card:hover{border-color:#08736e;box-shadow:0 5px 15px #17414c16}
+.demo-card .prefecture{color:var(--project-accent);font-size:13px;font-weight:700}
+.demo-card strong{font-size:23px;line-height:1.45;margin:5px 0 7px;color:var(--project-title)}
+.demo-card .coverage{color:var(--project-muted);font-size:14px;margin-bottom:14px}
+.demo-card .demo-action{font-size:14px;font-weight:800;color:var(--project-accent);display:flex;justify-content:space-between;align-items:center;margin-top:auto;border-top:1px solid #e2e9e9;padding-top:11px}
+.demo-note{font-size:13px;color:var(--project-muted);margin:14px 0 0;line-height:1.8}
+@media(max-width:760px){.benefits,.demo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.oss{grid-template-columns:1fr;gap:12px}.project-hero h1{letter-spacing:-.025em}}
+@media(max-width:520px){.project-hero{margin-top:16px!important;border-radius:12px;padding:25px 22px}.project-home section{margin-bottom:25px}.project-hero h1{font-size:clamp(20px,6.5vw,28px);line-height:1.38;letter-spacing:-.035em}.project-hero .lead{font-size:15px}.benefits,.demo-grid,.flow-steps{grid-template-columns:1fr;gap:9px}.benefit,.demo-card{padding:17px}.demo-card{min-height:156px}.flow-steps .arrow{transform:rotate(90deg)}.oss,.update-flow{padding:17px}.project-home h2{font-size:23px}}
+@media(prefers-reduced-motion:reduce){.demo-card{transition:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">本文へ</a>
+<header class="mast"><div class="wrap top">
+<a class="brand" href="./"><span class="logo" aria-hidden="true">議</span><div>議会議事録<span>羽田ゆきまさ報道局</span></div></a>
+<nav aria-label="ページ内メニュー"><a href="#purpose">無償提供の取り組み</a><a href="#software">プログラム公開</a><a href="#test-councils">試験公開議会</a></nav>
+</div></header>
+<main id="main" class="wrap project-home">
+<section class="project-hero" id="purpose" aria-labelledby="purpose-title">
+<p class="project-name">議事録検索システム無償提供プロジェクト</p>
+<h1 id="purpose-title">議事録検索システムを、<br>無償で、全国の議会へ。</h1>
+<p class="lead">議事録検索システムをまだ導入していない地方議会が、費用負担を抑えてシステム化できるように。羽田ゆきまさ報道局は、自治体向けの議事録検索・公開プログラムを開発し、無償提供を目指しています。住民が議会の議論を手軽に調べられる環境づくりをお手伝いします。</p>
+<a class="hero-link" href="#test-councils">試験公開中の議会を見る <span aria-hidden="true">↓</span></a>
+</section>
+<section aria-labelledby="benefits-title">
+<h2 id="benefits-title">議会事務局の負担を軽く、住民には使いやすく</h2>
+<p class="section-intro">現在の議事録作成・掲載業務を生かしながら、検索できる会議録への移行を支援します。</p>
+<div class="benefits">
+<article class="benefit"><h3>導入費用の負担を抑える</h3><p>プログラムは無償提供を予定。新たなシステムの導入にかかる負担を軽減し、小規模な議会でも活用できる仕組みを目指します。</p></article>
+<article class="benefit"><h3>今あるWord・PDFを活用</h3><p>既存の会議録ファイルを読み込み、議会事務局の職員が専門的なIT知識を必要とせず更新できるよう開発を進めています。</p></article>
+<article class="benefit"><h3>住民が会議録を探しやすく</h3><p>開催日や会議種別に加え、複数年を横断する全文検索などにより、必要な発言や議論を見つけやすい環境を目指します。</p></article>
+</div>
+<div class="update-flow">
+<h3>新しい会議録の更新イメージ（開発中）</h3>
+<ol class="flow-steps"><li>Word・PDFを読み込む <span class="arrow" aria-hidden="true">→</span></li><li>誤記候補を自動検査・職員が確認 <span class="arrow" aria-hidden="true">→</span></li><li>確認後に会議録を公開</li></ol>
+</div>
+<p class="cost-note">※プログラム自体の無償提供を予定しています。利用環境の整備、導入作業・運用保守などに費用が発生する場合があります。</p>
+</section>
+<section class="oss" id="software" aria-labelledby="software-title">
+<div><h2 id="software-title">公開プログラムについて</h2><span class="oss-status">公開準備中</span></div>
+<div><p>開発プログラムは、<strong>Apache License 2.0</strong> に基づくオープンソースとして、ソースコードを無償公開する予定です。現在、外部ライブラリのライセンス確認や動作検証、導入手順の整備を進めており、プログラムの公開はまだ開始していません。</p>
+<p>公開するのはプログラム本体と関連文書です。各議会の議事録データはプログラムの配布物に含めません。</p></div>
+</section>
+<section class="demo-section" id="test-councils" aria-labelledby="demo-title">
+<h2 id="demo-title">試験公開中の議会</h2>
+<p class="section-intro">実際の会議録を用いた試験公開です。議会ごとの現在の収録内容や画面操作をご確認ください。</p>
+<div class="demo-grid">
+<a class="demo-card" href="40205/"><span class="prefecture">福岡県</span><strong>飯塚市議会</strong><span class="coverage">2024・2025年<br>会議録の掲載情報・公式原本案内</span><span class="demo-action">会議録を見る <span aria-hidden="true">→</span></span></a>
+<a class="demo-card" href="32202/"><span class="prefecture">島根県</span><strong>浜田市議会</strong><span class="coverage">2024・2025年<br>会議録の掲載情報・公式原本案内</span><span class="demo-action">会議録を見る <span aria-hidden="true">→</span></span></a>
+<a class="demo-card" href="47328/"><span class="prefecture">沖縄県</span><strong>中城村議会</strong><span class="coverage">2024・2025年<br>本会議の全文閲覧・検索</span><span class="demo-action">会議録を見る <span aria-hidden="true">→</span></span></a>
+</div>
+<p class="demo-note">試験公開の収録範囲・対応機能は議会ごとに異なります。これらは各議会の公式システムではありません。議事録の正確な内容や訂正は公式原本をご確認ください。</p>
+</section>
+</main>
+<footer><div class="wrap">羽田ゆきまさ報道局　｜　議事録検索システム無償提供プロジェクト<br>各議会の公式サイトではありません。</div></footer>
+</body>
+</html>
