@@ -1,10 +1,11 @@
+import {rustMarkers} from './rust-text.mjs?v=1';
 import {inspectUnknown} from './pagination-rule-engine.mjs?v=20261224-cross1';
 import {PAGINATION_RULES} from './pagination-rule-registry.mjs?v=20261224-cross1';
 // Common PDF pagination normalization. Source bytes and source page text are never overwritten.
 // Only remove isolated page markers with strong layout/sequence evidence.
 const DIG='[0-9０-９]', DASH='[-－―ー‐−–—ｰ一─━]';
 const numberOf=s=>Number(s.normalize('NFKC').replace(/\s/gu,''));
-function classify(raw){
+export function classify(raw){
  const s=raw.trim();let m;
  if((m=s.match(new RegExp('^'+DASH+'+\\s*('+DIG+'(?:\\s*'+DIG+'){0,4})\\s*'+DASH+'+$','u'))))return {style:'dash',n:numberOf(m[1])};
  if((m=s.match(/^([0-9０-９]{1,5})\s*[／/]\s*([0-9０-９]{1,5})$/u))){const n=numberOf(m[1]),total=numberOf(m[2]);return n>=1&&n<=total?{style:'counter',n,total}:null;}
@@ -42,6 +43,11 @@ export function normalizePdfPages(input,{decisions=[],word=false,rules=PAGINATIO
  const lineSets=pages.map(p=>p.text.split(/\r?\n/));
  const headerFrequency=new Map();
  for(const lines of lineSets){const first=lines.find(l=>l.trim())?.trim();if(first&&titleHeader(first))headerFrequency.set(first,(headerFrequency.get(first)||0)+1);}
+ const markerKeys=[],markerLines=[];
+ for(let i=0;i<pages.length;i++){const p=pages[i],ls=lineSets[i],ne=ls.flatMap((l,j)=>l.trim()?[j]:[]);if(!ne.length||p.status==='missing')continue;
+  for(const j of new Set([ne[0],ne.at(-1),ne[1],...(Array.isArray(p.marginLines)?p.marginLines.filter(j=>Number.isInteger(j)&&j>=0&&j<ls.length):[])])){if(j!==undefined){markerKeys.push(i+':'+j);markerLines.push(ls[j]);}}}
+ const accelerated=rustMarkers(markerLines), markerMap=accelerated===null?null:new Map(markerKeys.map((k,i)=>[k,accelerated[i]]));
+ const classifyAt=(i,j)=>markerMap?.has(i+':'+j)?markerMap.get(i+':'+j):classify(lineSets[i][j]);
  const groups=new Map(),candidates=[];
  for(let i=0;i<pages.length;i++){
   const p=pages[i],lines=lineSets[i],nonempty=lines.flatMap((l,j)=>l.trim()?[j]:[]);
@@ -49,9 +55,9 @@ export function normalizePdfPages(input,{decisions=[],word=false,rules=PAGINATIO
   const first=nonempty[0],last=nonempty.at(-1),header=lines[first].trim();
   const indexSet=new Set([first,last,...(Array.isArray(p.marginLines)?p.marginLines.filter(j=>Number.isInteger(j)&&j>=0&&j<lines.length):[])]);
   const second=nonempty[1];
-  if(second!==undefined&&headerFrequency.get(header)>=2&&classify(lines[second])?.style==='counter')indexSet.add(second);
+  if(second!==undefined&&headerFrequency.get(header)>=2&&classifyAt(i,second)?.style==='counter')indexSet.add(second);
   for(const j of indexSet){
-   const c=classify(lines[j]);if(!c)continue;
+   const c=classifyAt(i,j);if(!c)continue;
    const side=j===first?'first':j===last?'last':j===second?'second':'margin';
    const margin=Array.isArray(p.marginLines)&&p.marginLines.includes(j);
    const key=[c.style,c.n-p.number,c.total??'',c.style==='counter'?'counter':side==='second'?'second':'edge'].join('|');
@@ -145,3 +151,4 @@ export function pdfItemsToPage(number,items,viewport){
  }
  return {number,status:'text',text,marginLines:[...meta].filter(([,v])=>v).map(([n])=>n),centeredMarginLines:[...centers].filter(([,v])=>v).map(([n])=>n),lineLayout:Object.fromEntries([...geometry].filter(([,b])=>b))};
 }
+

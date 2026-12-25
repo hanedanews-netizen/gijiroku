@@ -1,3 +1,4 @@
+import {rustLiterals,rustCrc,textRustStatus} from '../assets/rust-text.mjs?v=1';
 // Browser-local subset of MIN-ERR mechanical screening concepts. Candidates require human review.
 // E02 repeat, E03 conversion, E08 dates, E09 number notation, E10 symbols; selected V4 literal rules.
 const literal=[
@@ -18,11 +19,26 @@ const literal=[
 ];
 const words=['考えております','申し上げまして','お願い申し上げ','いただきまして','ご報告いたし','ご説明申し上げ','させていただき','しなければなら','する必要があり','ということでござい'];
 const weekdays='日月火水木金土';
-export function detectErrors(text){
+// Per-size policy: benchmark once only when the verified engine is ready.
+const engineChoice=new Map();
+const markLiteral=value=>{if(typeof document!=='undefined')document.documentElement.dataset.hdiErrLiteral=value;};
+function jsLiteralHits(text,rules){const out=[];for(let id=0;id<rules.length;id++){const r=rules[id];let at=0;while((at=text.indexOf(r.bad,at))!==-1){out.push([id,at]);at+=r.bad.length;}}return out;}
+function literalHits(text,rules,mode){
+ const js=()=>jsLiteralHits(text,rules),rust=()=>rustLiterals(text,rules.map(r=>r.bad));
+ const finish=(v,name)=>{markLiteral(name);return v;};
+ if(mode==='javascript'||(mode==='auto'&&(text.length<256||textRustStatus()!=='rust-wasm')))return finish(js(),'javascript');
+ if(mode==='rust'){const r=rust();return r===null?finish(js(),'javascript'):finish(r,'rust-wasm');}
+ const bucket=Math.floor(Math.log2(Math.max(text.length,1))/2);
+ if(engineChoice.has(bucket)){if(engineChoice.get(bucket)==='rust'){const r=rust();if(r!==null)return finish(r,'rust-wasm');}return finish(js(),'javascript');}
+ const t=performance.now(),j=js(),jsMs=performance.now()-t,t2=performance.now(),r=rust(),rustMs=performance.now()-t2;
+ const order=(a,b)=>a[0]-b[0]||a[1]-b[1];
+ const same=r!==null&&r.length===j.length&&r.slice().sort(order).every((x,i)=>x[0]===j[i][0]&&x[1]===j[i][1]);
+ const use=same&&rustMs<jsMs*.8;engineChoice.set(bucket,use?'rust':'javascript');return finish(use?r:j,use?'rust-wasm':'javascript');
+}
+export function detectErrors(text,{engine='auto'}={}){
  const found=[];
  const add=(rule,type,start,original,suggestion,reason)=>{if(original.length&&original!==suggestion)found.push({rule,type,start,end:start+original.length,original,suggestion,reason});};
- for(const [rule,bad,good,type] of literal){let at=0;while((at=text.indexOf(bad,at))!==-1){add(rule,type,at,bad,good,'定型語の表記や文脈を原本・資料と照合してください。');at+=bad.length;}}
- for(const word of words){let at=0;if(word==='')continue;while((at=text.indexOf(word+word,at))!==-1){add('E02-001','語句の連続重複',at,word+word,word,'同じ語句が続いています。発言の意図と原本を確認してください。');at+=word.length*2;}}
+ for(const [id,at] of literalHits(text,literalRules,engine)){const r=literalRules[id];add(r.rule,r.type,at,r.bad,r.good,r.reason);}
  // Full-width digits are normalized for validation; replacement changes only the weekday.
  const num=x=>Number(x.normalize('NFKC'));
  const rx=/(?:(令和|平成|昭和)(元|[0-9０-９]{1,2})年|([12１２][0-9０-９]{3})年)?([0-9０-９]{1,2})月([0-9０-９]{1,2})日(?:[（(]([月火水木金土日])(?:曜(?:日)?)?[）)])?/g;
@@ -85,7 +101,7 @@ const enc=new TextEncoder();
 const xmlEscape=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const xmlOk=s=>!/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/.test(s);
 const table=new Uint32Array(256);for(let i=0;i<256;i++){let x=i;for(let k=0;k<8;k++)x=x&1?0xedb88320^(x>>>1):x>>>1;table[i]=x>>>0;}
-function crc32(bytes){let c=0xffffffff;for(const b of bytes)c=table[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0;}
+function crc32(bytes){const accelerated=rustCrc(bytes);if(accelerated!==null)return accelerated;let c=0xffffffff;for(const b of bytes)c=table[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0;}
 function packZip(files){
  const blocks=[],central=[];let off=0,cs=0;
  const make=n=>new Uint8Array(n);
@@ -122,6 +138,7 @@ const trainingPairs=[
 ];
 const trainingRepeat=[['議議会','議会'],['会会議','会議'],['説説明','説明'],['出出席','出席'],['質質問','質問'],['資資料','資料'],['議議事','議事'],['確確認','確認']];
 for(const [bad,good] of trainingRepeat)literal.push(['V4-練習用定型語',bad,good,'文字の重複']);
+const literalRules=literal.map(([rule,bad,good,type])=>({rule,bad,good,type,reason:'定型語の表記や文脈を原本・資料と照合してください。'})).concat(words.filter(Boolean).map(word=>({rule:'E02-001',bad:word+word,good:word,type:'語句の連続重複',reason:'同じ語句が続いています。発言の意図と原本を確認してください。'})));
 export function seedOfficialTraining(original,limit=6){
  if(typeof original!=='string'||original.length<30)throw Error('練習用原文が短すぎます。');
  let text=original;const targets=[];
@@ -163,3 +180,4 @@ export function alternativeTrainingAnswer(q){
  for(const c of [chars[0]+good,good+chars.at(-1),good+chars.at(-1)+chars.at(-1)])if(c!==q.original&&c!==good)return c;
  return good+'（練習）';
 }
+
