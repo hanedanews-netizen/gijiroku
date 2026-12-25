@@ -17,3 +17,4 @@
 @media(max-width:400px){.catalog-fields{grid-template-columns:1fr 1fr}.catalog-keyword{grid-column:1/-1}.catalog-year-heading h3{font-size:18px}.catalog-year-heading h3 span{font-size:12px}.catalog-fields select{font-size:13px}}
 
 .headtools a{white-space:normal}
+.source code{white-space:normal;overflow-wrap:anywhere;word-break:break-all}

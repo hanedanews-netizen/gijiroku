@@ -40,3 +40,4 @@
 .hdi-reader-raw-body{font-size:inherit;margin-top:0}
 @media(max-width:600px){.hdi-reader-toolbar{padding:10px;gap:9px}.hdi-reader-toolbar button{padding:6px 9px}.hdi-reader-line{padding:8px}.hdi-reader-line .hdi-reader-utterance{width:94%;padding:10px 12px}}
 @media print{.hdi-reader-toolbar{display:none}.hdi-reader-line .hdi-reader-utterance{width:100%;margin:5px 0;background:white}.hdi-reader-utterance{break-inside:avoid}.hdi-reader-line{padding:0;background:white;border:0}}
+article[data-sha] small,.hdi-reader .mt-extract{overflow-wrap:anywhere;word-break:break-word}
