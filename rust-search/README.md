@@ -21,3 +21,4 @@ node rust-search/test.mjs
 WASM 19,752 bytes、SHA-256 30c4557ad669249cfc76956a7c4235f55fe222bf56b68b7318356da91c028018。
 RustソースとWASM接続部・テストのライセンス識別子は Apache-2.0。既存プログラム全体のライセンス監査とは別。
 ライセンス本文: [LICENSE](LICENSE)。対象は新規Rustエンジン、WASM接続部・テストのみ。既存議事録本文や外部資料には適用しない。
+ブラウザ技術検証: 候補抽出に実際に使ったエンジンを html の data-hdi-index-search、索引生成を data-hdi-index-build に記録する（rust-wasm / javascript）。個人情報・検索語は記録しない。

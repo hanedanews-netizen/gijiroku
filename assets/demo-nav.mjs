@@ -1,5 +1,5 @@
 import {initRust} from './rust-search.mjs?v=1';
-import {createIndex,selectCandidates,normalizeDemo} from './fulltext-index.mjs?v=rust1';
+import {createIndex,selectCandidates,normalizeDemo} from './fulltext-index.mjs?v=rust2';
 import {loadCommitteeHistory} from './committee-context.mjs?v=20261225-seat3';
 import {readDraft,meetingContext} from './seat-draft.mjs?v=20261225-seat3';
 import {loadSeatAssignments} from './seat-context.mjs?v=20261225-seat3';

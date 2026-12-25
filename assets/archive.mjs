@@ -1,4 +1,4 @@
-import {loadIndex,archiveKey} from './fulltext-index.mjs?v=rust1';
+import {loadIndex,archiveKey} from './fulltext-index.mjs?v=rust2';
 import {loadCommitteeHistory,committeeContext} from './committee-context.mjs?v=20261225-seat3';
 import {exactMeetingDate,meetingKind,loadSeatAssignments} from './seat-context.mjs?v=20261225-seat3';
 import {mountReader} from './demo-reader.mjs?v=20261225-bubble';

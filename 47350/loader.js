@@ -37,7 +37,7 @@ window.COUNCIL_READY=(async()=>{
  // Search-only index and small verified document groups. Normal readers keep their existing data path.
  if(route==='search'&&wanted.length){
    const term=q.get('q')||'',mode=q.get('match')||'and';
-   const {loadIndex,southKey,normalizeSouth,gunzipBytes,verifyBytes}=await import(new URL(root+'../assets/fulltext-index.mjs?v=rust1',location.href).href);
+   const {loadIndex,southKey,normalizeSouth,gunzipBytes,verifyBytes}=await import(new URL(root+'../assets/fulltext-index.mjs?v=rust2',location.href).href);
    const rawTerms=(mode==='phrase'?[term]:term.trim().split(/\s+/).filter(Boolean)).map(normalizeSouth);
    const terms=rawTerms.filter(Boolean);
    const rows=d.days.filter(r=>r.document);

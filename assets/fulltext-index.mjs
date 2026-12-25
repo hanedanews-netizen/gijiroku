@@ -16,8 +16,9 @@ function queryGrams(term){
  const set=new Set();for(let i=0;i<term.length-1;i++)set.add(hash(term.charCodeAt(i),term.charCodeAt(i+1)));
  const gs=[...set];return gs.length<=96?gs:gs.filter((_,i)=>i%Math.ceil(gs.length/96)===0);
 }
+function reportEngine(kind,name){if(typeof document!=='undefined')document.documentElement.dataset[kind]=name;}
 export function createIndex(texts){
- const accelerated=tryBuild(texts);if(accelerated)return accelerated;
+ const accelerated=tryBuild(texts);if(accelerated){reportEngine('hdiIndexBuild','rust-wasm');return accelerated;}reportEngine('hdiIndexBuild','javascript');
  const stride=Math.ceil(texts.length/8), frequency=new Uint32Array(65536), shards=Array.from({length:SHARDS},()=>new Uint8Array(BUCKETS*stride));
  for(let i=0;i<texts.length;i++)for(const g of grams(texts[i])){shards[g>>>13][(g&8191)*stride+(i>>>3)]|=1<<(i&7);frequency[g]++;}
  return {count:texts.length,stride,shards,frequency};
@@ -31,7 +32,7 @@ export function planQuery(terms,frequency){
 }
 export function selectCandidates(count,shards,terms,mode='and',plan=null){
  const stride=Math.ceil(count/8), sets=plan||terms.filter(Boolean).map(queryGrams);if(!sets.length)return Array.from({length:count},(_,i)=>i);
- const accelerated=trySelect(count,shards,sets,mode);if(accelerated!==null)return accelerated;
+ const accelerated=trySelect(count,shards,sets,mode);if(accelerated!==null){reportEngine('hdiIndexSearch','rust-wasm');return accelerated;}reportEngine('hdiIndexSearch','javascript');
  const out=[];for(let i=0;i<count;i++){
    const hit=gs=>gs.every(g=>{const arr=shards[g>>>13];if(!arr||arr.length!==BUCKETS*stride)throw Error('invalid search shard');return !!(arr[(g&8191)*stride+(i>>>3)]&(1<<(i&7)));});
    if(mode==='or'?sets.some(hit):sets.every(hit))out.push(i);
