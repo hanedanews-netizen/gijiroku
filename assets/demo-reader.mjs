@@ -7,15 +7,33 @@ const {minutes:modes,normalize,render:renderViews}=globalThis.HDITranscriptViews
 const format=n=>Number(n).toLocaleString('ja-JP');
 export function mountReader(m,body,controls){
  if(!document.querySelector('link[data-hdv]')){const css=el('link');css.rel='stylesheet';css.href=new URL('transcript-views.css?v=20261225-bubble',import.meta.url).href;css.dataset.hdv='1';document.head.append(css);}
- const text=m.text,parsed=splitSpeeches(text,{pdf:m.ext==='pdf'||/\.pdf$/i.test(m.file||'')});
+ const text=m.text,parsed=m.unverified?{speechCount:0,blocks:[]}:splitSpeeches(text,{pdf:m.ext==='pdf'||/\.pdf$/i.test(m.file||'')});
+ // Keep uncertain records in source order. Paragraphs are not attributed to speakers.
+ if(!parsed.speechCount){
+  let start=0;
+  parsed.blocks=[];
+  function push(end){
+   if(end>start)parsed.blocks.push({start,headerEnd:start,end,type:'unknown'});
+   start=end;
+  }
+  for(const hit of text.matchAll(/^[^\n]*\n/gm)){
+   const end=hit.index+hit[0].length;
+   if(/^[ \t　]*[○〇◯●◎◆]/u.test(hit[0])&&text.slice(start,hit.index).trim())push(hit.index);
+   if((/^[ \t　]*\r?\n$/.test(hit[0])&&text.slice(start,end).trim())||
+      (end-start>=240&&/[。！？][」』）)]*\s*$/u.test(hit[0])))push(end);
+  }
+  push(text.length);
+ }
  parsed.blocks=globalThis.HDISeatIdentity.resolve(parsed.blocks,m.seatContext||{});
  const validDiffs=(m.trainingDiffs||[]).map((d,i)=>({...d,index:i})).filter(d=>Number.isInteger(d.start)&&Number.isInteger(d.end)&&d.start>=0&&d.end>=d.start&&d.end<=text.length&&text.slice(d.start,d.end)===d.actual).sort((a,b)=>a.start-b.start);
- let marks=new Map(),params=new URLSearchParams(location.search),mode=normalize(params.get('mode')),hide=params.get('hide')==='1',large=params.get('large')==='1',counts=params.get('counts')==='1';
+ let preferred='standard';
+ try{preferred=localStorage.getItem('hdi-mode')||preferred}catch{}
+ let marks=new Map(),params=new URLSearchParams(location.search),mode=normalize(params.get('mode')||preferred),hide=params.get('hide')==='1',large=params.get('large')==='1',counts=params.get('counts')==='1';
  const root=el('div',null,'hdi-reader'), toolbar=el('div',null,'hdi-reader-toolbar'), group=el('div',null,'hdi-reader-modes');group.setAttribute('role','group');group.setAttribute('aria-label','表示形式');
  const btns=new Map();
  function updateURL(){const u=new URL(location.href);u.searchParams.set('mode',mode);for(const [key,val] of [['hide',hide],['large',large],['counts',counts]]){if(val)u.searchParams.set(key,'1');else u.searchParams.delete(key);}history.replaceState(null,'',u.href);}
- for(const [key,label] of modes){const b=el('button',label);b.type='button';b.onclick=()=>{mode=key;updateURL();render();};btns.set(key,b);group.append(b);}
- toolbar.append(group);
+ for(const [key,label] of modes){const b=el('button',label);b.type='button';b.onclick=()=>{mode=key;try{localStorage.setItem("hdi-mode",key)}catch{}updateURL();render();};btns.set(key,b);group.append(b);}
+ toolbar.append(el('strong','表示形式'),group);
  function toggler(label,get,set){const l=el('label',null,'hdi-reader-toggle'),b=el('input');b.type='checkbox';b.checked=get();b.onchange=()=>{set(b.checked);updateURL();render();};l.append(b,document.createTextNode(' '+label));toolbar.append(l);return b;}
  const hideToggle=toggler('進行記録を折りたたむ',()=>hide,v=>hide=v);
  const largeToggle=toggler('文字拡大',()=>large,v=>large=v);
@@ -48,16 +66,16 @@ export function mountReader(m,body,controls){
  function render(){
   marks=new Map();transcript.replaceChildren();transcript.className='hdi-reader-transcript hdi-common-view hdi-reader-'+mode+(large?' hdi-reader-large':'');for(const [key,b] of btns)b.setAttribute('aria-pressed',String(mode===key));
   hideToggle.checked=hide;largeToggle.checked=large;countToggle.checked=counts;hideToggle.disabled=mode==='raw'||!parsed.blocks.some(b=>b.type==='procedure');countToggle.disabled=!parsed.speechCount;
-  note.textContent=parsed.ambiguous?'PDFの段組みで発言順を安全に確認できないため、発言者を割り当てず抽出本文を表示します。公式原本をご確認ください。':parsed.speechCount?format(parsed.speechCount)+'発言を自動抽出（候補）。話者の確定・発言順、PDFの段組みは公式原本で確認してください。原文抽出では登録本文の全体を確認できます。':'発言者の目印を確実に判別できなかったため、発言者を割り当てず登録本文を表示します。';
+  note.textContent=m.unverified?'OCRまたは未収録ページを含むため、話者を割り当てず本文を区切って表示します。公式原本と照合してください。':parsed.ambiguous?'PDFの段組みで発言順を安全に確認できないため、発言者を割り当てず抽出本文を表示します。公式原本をご確認ください。':parsed.speechCount?format(parsed.speechCount)+'発言を自動抽出（候補）。話者の確定・発言順、PDFの段組みは公式原本で確認してください。原文抽出では登録本文の全体を確認できます。':'発言者の目印を確実に判別できなかったため、話者を割り当てず本文を区切って表示します。';
   if(parsed.blocks.some(b=>b.seatNumber))note.textContent+=' 議席番号は発言当時の表記を保持し、氏名が未確定の場合は番号のまま表示します。';
   countTable();
-  if(mode==='raw'||!parsed.speechCount){const pre=el('pre',null,'hdi-demo-body hdi-reader-raw-body');pre.append(range(0,text.length));transcript.append(pre);return;}
+  if(mode==='raw'){const pre=el('pre',null,'hdi-demo-body hdi-reader-raw-body');pre.append(range(0,text.length));transcript.append(pre);return;}
   // Each source range is inserted as a DOM node, never interpolated as markup.
   // Shared layouts can rearrange metadata but preserve source order and exact text.
   const slots=[];
   const slot=node=>'<span data-hdv-slot="'+(slots.push(node)-1)+'"></span>';
   const rows=parsed.blocks.map(b=>({...b,roleOriginal:b.role,role:b.type==='procedure'?'procedure':b.type==='speech'?(b.side==='executive'?'official':b.side==='assembly'?'member':'unknown'):'unknown'}));
-  const head=x=>{if(x.type!=='speech')return '';const structured=mode==='standard'||mode==='line';const knownName=x.personName||x.name; if(!x.seatNumber&&!x.roleResolved&&!(structured&&knownName))return slot(range(x.start,x.headerEnd));const box=el('span',null,structured?'hdv-speaker-detail':'');box.append(el('strong',structured&&knownName?knownName:x.displaySpeaker));const source=el('small','（原文：','hdi-demo-meta');source.append(range(x.start,x.headerEnd),document.createTextNode('）'));box.append(source);if(x.identityStatus==='role-verified')box.append(el('small',' 当日の公式委員会資料で照合','hdi-demo-meta'));if(x.identityStatus==='demo-reviewed')box.append(el('small',' 試験割当による氏名表示（公式未確認）','hdi-demo-meta'));if(x.identityStatus==='same-day-candidate')box.append(el('small',' 同日原本の氏名併記から照合した候補','hdi-demo-meta'));if(x.identityStatus==='conflict')box.append(el('small',' 番号・氏名の不一致あり','hdi-demo-meta'));return slot(box);};
+  const head=x=>{if(x.type!=='speech')return x.type==='procedure'?'進行記録':'本文';const structured=mode==='standard'||mode==='line';const knownName=x.personName||x.name; if(!x.seatNumber&&!x.roleResolved&&!(structured&&knownName))return slot(range(x.start,x.headerEnd));const box=el('span',null,structured?'hdv-speaker-detail':'');box.append(el('strong',structured&&knownName?knownName:x.displaySpeaker));const source=el('small','（原文：','hdi-demo-meta');source.append(range(x.start,x.headerEnd),document.createTextNode('）'));box.append(source);if(x.identityStatus==='role-verified')box.append(el('small',' 当日の公式委員会資料で照合','hdi-demo-meta'));if(x.identityStatus==='demo-reviewed')box.append(el('small',' 試験割当による氏名表示（公式未確認）','hdi-demo-meta'));if(x.identityStatus==='same-day-candidate')box.append(el('small',' 同日原本の氏名併記から照合した候補','hdi-demo-meta'));if(x.identityStatus==='conflict')box.append(el('small',' 番号・氏名の不一致あり','hdi-demo-meta'));return slot(box);};
   const content=x=>{
    const node=range(x.type==='speech'?x.headerEnd:x.start,x.end,x.type);
    if(x.type==='procedure'&&hide){const d=el('details',null,'hdi-reader-procedure');d.append(el('summary','進行記録（開く）'),node);return slot(d);}

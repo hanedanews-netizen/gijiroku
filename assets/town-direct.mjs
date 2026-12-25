@@ -1,4 +1,4 @@
-import {mountReader} from './demo-reader.mjs?v=20261225-bubble';
+import {mountReader} from './demo-reader.mjs?v=20261226-modes';
 const el=id=>document.getElementById(id),out=el('reading'),msg=el('feedback'),form=el('search'),year=el('year');
 const cards=[...document.querySelectorAll('article[data-year]')];
 let chosen,seq=0;
