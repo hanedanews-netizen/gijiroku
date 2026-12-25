@@ -1,3 +1,4 @@
+import {initRust,trySelect,tryBuild} from './rust-search.mjs?v=1';
 // HDI shared static full-text candidate index v1. Exact verification remains mandatory.
 // Hashed UTF-16 unigram/bigram postings; collisions only enlarge candidate sets.
 export const VERSION='hdi-fulltext-1', SHARDS=8, BUCKETS=8192;
@@ -16,6 +17,7 @@ function queryGrams(term){
  const gs=[...set];return gs.length<=96?gs:gs.filter((_,i)=>i%Math.ceil(gs.length/96)===0);
 }
 export function createIndex(texts){
+ const accelerated=tryBuild(texts);if(accelerated)return accelerated;
  const stride=Math.ceil(texts.length/8), frequency=new Uint32Array(65536), shards=Array.from({length:SHARDS},()=>new Uint8Array(BUCKETS*stride));
  for(let i=0;i<texts.length;i++)for(const g of grams(texts[i])){shards[g>>>13][(g&8191)*stride+(i>>>3)]|=1<<(i&7);frequency[g]++;}
  return {count:texts.length,stride,shards,frequency};
@@ -29,6 +31,7 @@ export function planQuery(terms,frequency){
 }
 export function selectCandidates(count,shards,terms,mode='and',plan=null){
  const stride=Math.ceil(count/8), sets=plan||terms.filter(Boolean).map(queryGrams);if(!sets.length)return Array.from({length:count},(_,i)=>i);
+ const accelerated=trySelect(count,shards,sets,mode);if(accelerated!==null)return accelerated;
  const out=[];for(let i=0;i<count;i++){
    const hit=gs=>gs.every(g=>{const arr=shards[g>>>13];if(!arr||arr.length!==BUCKETS*stride)throw Error('invalid search shard');return !!(arr[(g&8191)*stride+(i>>>3)]&(1<<(i&7)));});
    if(mode==='or'?sets.some(hit):sets.every(hit))out.push(i);
@@ -51,6 +54,7 @@ export async function verifyBytes(raw,digest){
 export async function loadIndex(base,records,terms,mode='and'){
  if(!terms.some(Boolean))return null;
  try{
+  const accelerator=initRust();
   const u=new URL('index-v1.json',base);
   let entry=cache.get(u.href);if(!entry){entry={manifest:(async()=>await (await read(u)).json())(),shards:[]};cache.set(u.href,entry);}
   const m=await entry.manifest;
@@ -62,6 +66,8 @@ export async function loadIndex(base,records,terms,mode='and'){
     if(!entry.shards[i])entry.shards[i]=(async()=>{let a=await gunzipBytes(new URL(s.file,base));if(a.length!==BUCKETS*stride)throw Error('invalid size');await verifyBytes(a,s.sha);return a;})().catch(e=>{entry.shards[i]=null;throw e;});
     shards[i]=await entry.shards[i];
   }));
+  await accelerator;
   return {positions:selectCandidates(records.length,shards,terms,mode,plan),manifest:m};
  }catch(e){cache.delete(new URL('index-v1.json',base).href);return null;}
 }
+

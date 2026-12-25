@@ -1,4 +1,4 @@
-import {loadIndex,archiveKey} from './fulltext-index.mjs?v=1';
+import {loadIndex,archiveKey} from './fulltext-index.mjs?v=rust1';
 import {loadCommitteeHistory,committeeContext} from './committee-context.mjs?v=20261225-seat3';
 import {exactMeetingDate,meetingKind,loadSeatAssignments} from './seat-context.mjs?v=20261225-seat3';
 import {mountReader} from './demo-reader.mjs?v=20261225-bubble';
@@ -169,3 +169,4 @@ if(host){
  try{manifest=await loadManifest();host.hidden=false;if(fallback)fallback.hidden=true;if(host.dataset.mode==='detail')await detail();else searchView();}
  catch(err){host.hidden=false;host.replaceChildren(e('p','本文検索機能を読み込めませんでした。'+err.message,'notice'));if(fallback)fallback.hidden=false;}
 }
+
