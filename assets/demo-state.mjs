@@ -1,5 +1,5 @@
 // Private, tab-session state. No server, URL payload, localStorage, or public data changes.
-export const COUNCILS=Object.freeze({'47350':'南風原町議会','47328':'中城村議会','40205':'飯塚市議会','32202':'浜田市議会','10523':'千代田町議会','12426':'長柄町議会','46468':'大崎町議会','01432':'新十津川町議会','01586':'むかわ町議会'});
+export const COUNCILS=Object.freeze({"19365":"身延町議会","22301":"東伊豆町議会","29362":"三宅町議会","42321":"東彼杵町議会","43444":"甲佐町議会","45361":"高原町議会","46490":"錦江町議会","46525":"瀬戸内町議会","46527":"龍郷町議会","01520":"幌延町議会","03483":"岩泉町議会",'47350':'南風原町議会','47328':'中城村議会','40205':'飯塚市議会','32202':'浜田市議会','10523':'千代田町議会','12426':'長柄町議会','46468':'大崎町議会','01432':'新十津川町議会','01586':'むかわ町議会'});
 export const KEY='hdi-gijiroku-private-demo-v2';
 export const TTL=3600000;
 export function clearState(){try{sessionStorage.removeItem(KEY);sessionStorage.removeItem(KEY+'-seats')}catch{}}
@@ -24,5 +24,6 @@ export function compactMeeting(item){
  return {...m,id:item.id||crypto.randomUUID(),sourceText:item.realTraining&&!item.registeredMismatch?item.text:undefined};
 }
 export const baseURL=new URL('../',import.meta.url);
-export function councilURL(code,path=''){return new URL(code+'/'+path,baseURL).href;}
+export function councilURL(code,path=''){if(Object.hasOwn({"19365":"身延町議会","22301":"東伊豆町議会","29362":"三宅町議会","42321":"東彼杵町議会","43444":"甲佐町議会","45361":"高原町議会","46490":"錦江町議会","46525":"瀬戸内町議会","46527":"龍郷町議会","01520":"幌延町議会","03483":"岩泉町議会"},code)&&/^202[345]\/$/.test(path))path='?year='+path.slice(0,4);return new URL(code+'/'+path,baseURL).href;}
 export function meetingURL(code,id){const u=new URL(councilURL(code,'2026/'));u.searchParams.set('meeting',id);return u.href;}
+

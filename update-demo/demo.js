@@ -3,18 +3,24 @@ import {initTextRust} from '../assets/rust-text.mjs?v=2';
 import {mountSeatEditor,showSeatReview} from '../assets/seat-editor.mjs?v=20261225-seat3';
 import {normalizePdfPages,pdfItemsToPage} from '../assets/pdf-page-normalizer.mjs?v=20261225-rusttext2';
 import {detectErrors,unresolvedErrors,applyCorrection,keepOriginal,makeWord,seedOfficialTraining,exactTrainingMatch,alternativeTrainingAnswer} from './err-tools.mjs?v=20261225-rusttext2';
-import {loadState,saveState,clearState,compactMeeting,councilURL,meetingURL} from '../assets/demo-state.mjs?v=20261225-seat2';
+import {loadState,saveState,clearState,compactMeeting,councilURL,meetingURL} from '../assets/demo-state.mjs?v=20towns';
 const $=id=>document.getElementById(id), MAX=25*1024*1024, TTL=60*60*1000, NS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 let deadline=0, epoch=0, pending=[], meetings=[], selected=null, busy=false, pdfTask=null;
 const downloadUrls=new Set();
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
 const button=(label,fn,cls)=>{const b=node('button',label,cls);b.type='button';b.addEventListener('click',()=>{if(active())fn();});return b;};
 const link=(label,href,external=false)=>{const a=node('a',label);a.href=href;if(external){a.target='_blank';a.rel='noopener noreferrer';}return a;};
+Object.assign(window.realSamples,{"19365":{"page":"https://www.town.minobu.lg.jp/page/1455.html","files":[]},"22301":{"page":"https://www.town.higashiizu.lg.jp/soshiki/gikai_jimukyoku/1/2/588.html","files":[]},"29362":{"page":"https://www.town.miyake.lg.jp/site/gikai/8736.html","files":[]},"42321":{"page":"https://www.town.higashisonogi.lg.jp/gyoseijoho/gikai/796.html","files":[]},"43444":{"page":"https://www.town.kosa.lg.jp/q/aview/149/464.html","files":[]},"45361":{"page":"https://www.town.takaharu.lg.jp/site/gikai/296447.html","files":[]},"46490":{"page":"https://www.town.kinko.lg.jp/gikai-h/chose/gikai/kaigiroku/kaigiroku.html","files":[]},"46525":{"page":"https://www.town.setouchi.lg.jp/gikai/gikaikaigiroku.html","files":[]},"46527":{"page":"https://www.town.tatsugo.lg.jp/gikai/r402teirei.html","files":[]},"01520":{"page":"https://www.town.horonobe.lg.jp/www4/section/gikai/le009f0000008a13.html","files":[]},"03483":{"page":"https://www.town.iwaizumi.lg.jp/docs/2018091200016/","files":[]}});
 function sourceLinks(){
  const code=$('council').value,catalog=window.realSamples[code],s=$('sources'),opts=$('officialExamples');
  s.replaceChildren();opts.replaceChildren();
  s.append(link('公式の会議録掲載ページ',catalog.page,true));
  if(catalog.search)s.append(node('p'),link('公式会議録検索システム',catalog.search,true));
+ if(!catalog.files.length){
+ const btn=node('button','架空のWordで追加・更新を体験');btn.type='button';btn.onclick=()=>importFiles(async()=>{
+ const text='【操作練習用・架空の会議録】\\n令和8年3月5日 第1回定例会\\n○議長（練習議長）　これより本会議を開きます。\\n○１番（練習議員）　図書館の開館時間について、委員員会での検討結果を伺います。\\n○町長（練習町長）　次の会議で報告します。'.replaceAll('\\n','\n');
+ return [new File([makeWord(text)],'令和8年第1回定例会.docx')]},false);opts.append(btn,node('p','架空の練習文書です。実際の会議録は下のファイル選択から読み込めます。'));
+ }
  if(catalog.note)opts.append(node('p',catalog.note,'warn'));
  for(const f of catalog.files){
   const row=node('div',null,'source-card');
@@ -291,4 +297,5 @@ const requestedCouncil=new URLSearchParams(location.search).get('council');if(re
 const saved=loadState();if(saved){deadline=saved.deadline;$('council').value=saved.council;meetings=saved.meetings;pending=saved.pending;epoch++;resumeControls();}
 sourceLinks();render();renderReview();
 $('seat-editor').addEventListener('seat-draft-changed',renderReview);
+
 

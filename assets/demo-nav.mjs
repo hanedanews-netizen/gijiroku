@@ -4,7 +4,7 @@ import {loadCommitteeHistory} from './committee-context.mjs?v=20261225-seat3';
 import {readDraft,meetingContext} from './seat-draft.mjs?v=20261225-seat3';
 import {loadSeatAssignments} from './seat-context.mjs?v=20261225-seat3';
 import {mountReader} from './demo-reader.mjs?v=20261225-bubble';
-import {COUNCILS,loadState,clearState,baseURL,councilURL,meetingURL} from './demo-state.mjs?v=20261225-seat2';
+import {COUNCILS,loadState,clearState,baseURL,councilURL,meetingURL} from './demo-state.mjs?v=20towns';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
 const a=(text,href,cls)=>{const e=el('a',text,cls);e.href=href;return e;};
 const relative=location.pathname.startsWith(baseURL.pathname)?location.pathname.slice(baseURL.pathname.length):'';
@@ -57,5 +57,6 @@ function refresh(){
 refresh();setInterval(refresh,1000);window.addEventListener('pageshow',refresh);document.addEventListener('visibilitychange',refresh);
 // The Haebaru catalogue renders asynchronously; reinstate the navigation if its main is replaced.
 if(main&&!is2026&&current)new MutationObserver(()=>{if(!document.getElementById('hdi-demo-banner'))refresh();}).observe(main,{childList:true});
+
 
 
