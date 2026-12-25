@@ -109,6 +109,7 @@ if __name__=='__main__':
     parser.add_argument('output',type=Path)
     parser.add_argument('--start',type=int,default=1)
     parser.add_argument('--end',type=int)
+    parser.add_argument('--unruled',action='store_true',help='Include verified-source aligned text regions')
     parser.add_argument('--speaker-grid',action='store_true')
     args=parser.parse_args()
     source=args.pdf.read_bytes()
@@ -117,6 +118,10 @@ if __name__=='__main__':
         end=args.end if args.end is not None else len(doc)
         if not 1<=args.start<=end<=len(doc):parser.error('Invalid page range')
         rows=collect(doc,args.start,end,args.speaker_grid)
+        if args.unruled:
+            from detectfree import collect_unruled
+            rows+=collect_unruled(doc,args.start,end)
+            rows.sort(key=lambda r:r['p'])
     if rows:
         payload=gzip.compress(json.dumps(rows,ensure_ascii=False,separators=(',',':')).encode(),mtime=0)
         tag=hashlib.sha256(payload).hexdigest()[:24]

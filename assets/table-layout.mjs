@@ -1,4 +1,26 @@
-import {tabLayouts,webTable} from './tabular.mjs';
+import {extra} from './extra-tables.mjs';
+async function loadData(dir,hash){
+ const r=await fetch(new URL('../'+dir+'/'+hash+'.txt',import.meta.url));
+ if(!r.ok)throw Error('table file');
+ const bytes=Uint8Array.from(atob(await r.text()),ch=>ch.charCodeAt(0));
+ const sum=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+ if(!sum.startsWith(hash))throw Error('table version');
+ return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+}
+export function webTable(x){
+ const table=elem('table');table.className='mt-web';
+ const pairs=/^件名$/.test(clean(x.rows[0][0][0]));
+ for(const [i,cells] of x.rows.entries()){
+  const tr=table.insertRow();
+  for(const [j,[value,rs,cs]] of cells.entries()){
+   const title=pairs?j===0:i===0;
+   const cell=elem(title?'th':'td',value);
+   if(title)cell.scope=pairs?'row':'col';
+   cell.rowSpan=rs;cell.colSpan=cs;tr.append(cell);
+  }
+ }
+ return table;
+}
 // Match only the exact revision of a meeting. All offsets remain in source UTF-16 units.
 import {layouts} from './table-index.mjs';
 const elem=(tag,txt)=>{const n=document.createElement(tag);if(txt)n.textContent=txt;return n};
@@ -19,6 +41,7 @@ export function locate(text,items){
   if(full.length<6)continue;
   let pos=compact.indexOf(full,cursor),exact=pos>=0;
   if(!exact){
+   if(x.rows||x.k==='aligned')continue;
    if(ordered&&x.k==='compare'){
     const at=headings[changes.indexOf(x)].index;
     if(at>=cursor){x.start=x.end=map[at];cursor=at+6;continue}
@@ -42,14 +65,18 @@ function draw(x,label){
   else g.append(svg('rect',{x:a,y:b,width:Math.max(.4,c-a),height:Math.max(.4,d-b),fill:k?'#283743':'none',stroke:k?'none':'#283743'}))
  }
  pic.append(g);
- for(const [a,b,w,size,t] of x.s){
+ for(const [a,b,w,size,t,origins] of x.s){
+  if(origins){
+   const n=svg('text',{x:origins.join(' '),y:b,'font-size':size,fill:'#142431','font-family':'serif','xml:space':'preserve'});
+   n.style.whiteSpace='pre';n.style.fontVariantLigatures='none';n.textContent=t;pic.append(n);continue;
+  }
   const advance=[...t].reduce((v,c)=>v+(c.charCodeAt(0)<128 ? .52 : 1)*size,0);
   const n=svg('text',{x:a,y:b,'font-size':size,fill:'#142431','font-family':'serif',textLength:Math.min(w,advance*1.08),lengthAdjust:'spacingAndGlyphs','xml:space':'preserve'});
   n.textContent=t;pic.append(n);
  }
  return pic;
 }
-function name(x){if(x.rows)return '表 ｜ 掲載開始頁 '+x.p;return (x.k==='compare'?'新旧対照表':x.k==='speech'?'発言欄':'表')+' ｜ PDF '+x.p+'頁'}
+function name(x){if(x.k==='aligned')return '列配置 ｜ PDF '+x.p+'頁';if(x.rows)return '表 ｜ 掲載開始頁 '+x.p;return (x.k==='compare'?'新旧対照表':x.k==='speech'?'発言欄':'表')+' ｜ PDF '+x.p+'頁'}
 function figure(x,url){
  const wrap=elem('span');wrap.className='mt-figure';const head=elem('span');head.className='mt-head';
  const caption=elem('strong',name(x)),link=elem('a',x.rows?'公式Web本文':x.img?'公式PDFを開く':'公式PDFで照合');
@@ -64,32 +91,43 @@ function figure(x,url){
  return wrap;
 }
 export function setupTables(m,root,transcript,refresh){
- const web=m.webPages?tabLayouts(m.webPages):[];
- const info=layouts[m.layoutKey];if(!m.pdfUrl||(!web.length&&(!info||info[2]!==m.layoutHash)))return null;
+ const ext=extra[m.layoutKey];
+ const info=layouts[m.layoutKey];if(!m.pdfUrl||(!(ext&&ext[1]===m.layoutHash)&&!(info&&info[2]===m.layoutHash)))return null;
  if(!document.querySelector('link[data-mt]')){const css=elem('link');css.dataset.mt='1';css.rel='stylesheet';css.href=new URL('./table-layout.css',import.meta.url);document.head.append(css)}
  const panel=elem('div');panel.className='mt-panel';root.insertBefore(panel,transcript);
  panel.textContent='表を準備中…';
  const state={spans:[],url:m.pdfUrl};
  (async()=>{
-  let items=web;
-  if(!web.length){
-  const r=await fetch(new URL('../layout/'+info[0]+'.txt',import.meta.url));if(!r.ok)throw Error();
-  const bytes=Uint8Array.from(atob(await r.text()),c=>c.charCodeAt(0));
-  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
-  if(!hash.startsWith(info[0]))throw Error();
-  items=JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
-  if(items.length!==info[1]||!root.isConnected)return;
-  locate(m.text,items);
-  }else await Promise.resolve();
-  state.spans=items.filter(x=>x.start!=null&&x.k!=='speech');
+  const [primary,more]=await Promise.allSettled([
+   info&&info[2]===m.layoutHash?loadData('layout',info[0]):[],
+   ext&&ext[1]===m.layoutHash?loadData('layout2',ext[0]):{}
+  ]);
+  if(!root.isConnected)return;
+  const old=primary.value||[],added=more.value?.[m.layoutKey]||[];
+  const incomplete=primary.status==='rejected'||more.status==='rejected';
+  if(!old.length&&!added.length){if(incomplete)throw Error();panel.remove();return}
+  const web=m.webPages||[];
+  const items=[...old,...added.filter(x=>!x.rows||web.some(page=>page.number===x.p))].sort((a,b)=>a.p-b.p);
+  if(!items.length){panel.remove();return}
+  // Keep old source locations independent of the newly detected column regions.
+  locate(m.text,old);
+  locate(m.text,added.filter(x=>!x.rows));
+  let offset=0;
+  for(const page of web){
+   const selected=items.filter(x=>x.rows&&x.p===page.number);
+   locate(page.text,selected);
+   for(const x of selected)if(x.start!=null){x.start+=offset;x.end+=offset}
+   offset+=page.text.length+2;
+  }
+  state.spans=items.filter(x=>x.start!=null&&x.k!=='speech'&&(x.k!=='aligned'||x.end>x.start)).sort((a,b)=>a.start-b.start);
   const pick=elem('select'),preview=elem('div'),toggle=elem('button','表示');toggle.type='button';pick.setAttribute('aria-label','表を選択');
   items.forEach((x,i)=>pick.add(new Option((i+1)+'. '+name(x),String(i))));
   pick.selectedIndex=Math.max(0,items.findIndex(x=>x.k==='compare'));
   function show(){preview.replaceChildren(figure(items[pick.selectedIndex],m.pdfUrl));toggle.textContent='閉じる'}
   pick.onchange=show;toggle.onclick=()=>{if(preview.childNodes.length){preview.replaceChildren();toggle.textContent='表示'}else show()};
-  panel.replaceChildren(elem('strong','表・新旧対照（'+items.length+'件）'),pick,toggle,elem('small',web.length?'掲載本文の区切りから列を復元。空欄は公式資料をご確認ください。':'原本の配置を再現。位置を特定できた表は本文にも表示します。横にスクロールできます。'),preview);
+  panel.replaceChildren(elem('strong','表・新旧対照（'+items.length+'件）'),pick,toggle,elem('small',incomplete?'一部の表を読み込めませんでした。公式原本をご確認ください。':web.length?'公式Web本文の行・列とセル結合を反映しています。':'原本の配置を再現。位置を特定できた表は本文にも表示します。横にスクロールできます。'),preview);
   refresh();
- })().catch(()=>{panel.textContent='表の読込に失敗しました。公式PDFをご確認ください。'});
+ })().catch(()=>{panel.textContent='表の読込に失敗しました。公式原本をご確認ください。'});
  return state;
 }
 export function insertTables(state,span,start,end,text,flow){
