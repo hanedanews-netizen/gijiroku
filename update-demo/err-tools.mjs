@@ -1,4 +1,4 @@
-import {rustLiterals,rustCrc,textRustStatus} from '../assets/rust-text.mjs?v=1';
+import {rustLiterals,rustSymbolLiterals,rustCrc,textRustStatus} from '../assets/rust-text.mjs?v=2';
 // Browser-local subset of MIN-ERR mechanical screening concepts. Candidates require human review.
 // E02 repeat, E03 conversion, E08 dates, E09 number notation, E10 symbols; selected V4 literal rules.
 const literal=[
@@ -35,6 +35,36 @@ function literalHits(text,rules,mode){
  const same=r!==null&&r.length===j.length&&r.slice().sort(order).every((x,i)=>x[0]===j[i][0]&&x[1]===j[i][1]);
  const use=same&&rustMs<jsMs*.8;engineChoice.set(bucket,use?'rust':'javascript');return finish(use?r:j,use?'rust-wasm':'javascript');
 }
+// ASCII-only lowercasing preserves UTF-16 offsets, including malformed surrogates.
+const entities={'&amp;':'&','&lt;':'<','&gt;':'>','&nbsp;':' ','&quot;':'"'};
+const badSymbols=['\ufffd','\u200b','\u2060','\ufeff'];
+const symbolPatterns=[...Object.keys(entities),...badSymbols];
+const symbolChoice=new Map();
+function symbolRecord(text,id,at){
+ const original=text.slice(at,at+symbolPatterns[id].length);
+ return id<5?{rule:'E10-001',type:'HTML実体参照の残存',start:at,original,suggestion:entities[symbolPatterns[id]],reason:'文字の変換記号が残っています。原文の文字を確認してください。'}:{rule:'E10-003',type:'異常・不可視文字',start:at,original,suggestion:original==='\ufffd'?null:'',reason:'抽出時の異常文字候補です。元の資料を確認してください。'};
+}
+function symbolCandidates(text,mode){
+ const js=()=>{
+  const hits=[];
+  for(const m of text.matchAll(/&(?:amp|lt|gt|nbsp|quot);/gi))hits.push(symbolRecord(text,symbolPatterns.indexOf(m[0].toLowerCase()),m.index));
+  for(const m of text.matchAll(/[\ufffd\u200b\u2060\ufeff]/g))hits.push(symbolRecord(text,symbolPatterns.indexOf(m[0]),m.index));
+  return hits;
+ };
+ const rust=()=>{
+  const lowered=text.replace(/[A-Z]/g,c=>c.toLowerCase());
+  const hits=rustSymbolLiterals(lowered,symbolPatterns);
+  return hits===null?null:hits.sort((a,b)=>(a[0]>=5)-(b[0]>=5)||a[1]-b[1]).map(([id,at])=>symbolRecord(text,id,at));
+ };
+ const finish=(v,engine)=>{if(typeof document!=='undefined')document.documentElement.dataset.hdiErrSymbol=engine;return v;};
+ if(mode==='javascript'||textRustStatus()!=='rust-wasm'||(mode==='auto'&&text.length<256))return finish(js(),'javascript');
+ if(mode==='rust'){const r=rust();return r===null?finish(js(),'javascript'):finish(r,'rust-wasm');}
+ const bucket=Math.floor(Math.log2(Math.max(text.length,1))/2);
+ if(symbolChoice.has(bucket)){if(symbolChoice.get(bucket)==='rust'){const r=rust();if(r!==null)return finish(r,'rust-wasm');}return finish(js(),'javascript');}
+ const t=performance.now(),j=js(),jms=performance.now()-t,t2=performance.now(),r=rust(),rms=performance.now()-t2;
+ const use=r!==null&&JSON.stringify(r)===JSON.stringify(j)&&rms<jms*.8;
+ symbolChoice.set(bucket,use?'rust':'javascript');return finish(use?r:j,use?'rust-wasm':'javascript');
+}
 export function detectErrors(text,{engine='auto'}={}){
  const found=[];
  const add=(rule,type,start,original,suggestion,reason)=>{if(original.length&&original!==suggestion)found.push({rule,type,start,end:start+original.length,original,suggestion,reason});};
@@ -59,9 +89,7 @@ export function detectErrors(text,{engine='auto'}={}){
    add('E09-001','数値の桁区切り・小数点',m.index,m[0],suggestion,'数字と桁区切りが不自然です。金額・人数などの数値そのものは必ず資料で照合してください。');
   }
  }
- const entity={'&amp;':'&','&lt;':'<','&gt;':'>','&nbsp;':' ','&quot;':'"'};
- for(const m of text.matchAll(/&(?:amp|lt|gt|nbsp|quot);/gi))add('E10-001','HTML実体参照の残存',m.index,m[0],entity[m[0].toLowerCase()],'文字の変換記号が残っています。原文の文字を確認してください。');
- for(const m of text.matchAll(/[\ufffd\u200b\u2060\ufeff]/g))add('E10-003','異常・不可視文字',m.index,m[0],m[0]==='\ufffd'?null:'','抽出時の異常文字候補です。元の資料を確認してください。');
+ for(const q of symbolCandidates(text,engine))add(q.rule,q.type,q.start,q.original,q.suggestion,q.reason);
  // Stable document order; overlapping candidates are re-evaluated after each decision.
  const out=[];
  for(const q of found.sort((a,b)=>a.start-b.start||b.original.length-a.original.length||a.rule.localeCompare(b.rule))){if(!out.some(p=>p.start<q.end&&q.start<p.end))out.push(q);}

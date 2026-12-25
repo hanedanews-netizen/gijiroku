@@ -1,4 +1,4 @@
-import {rustMarkers} from './rust-text.mjs?v=1';
+import {rustMarkers} from './rust-text.mjs?v=2';
 import {inspectUnknown} from './pagination-rule-engine.mjs?v=20261224-cross1';
 import {PAGINATION_RULES} from './pagination-rule-registry.mjs?v=20261224-cross1';
 // Common PDF pagination normalization. Source bytes and source page text are never overwritten.

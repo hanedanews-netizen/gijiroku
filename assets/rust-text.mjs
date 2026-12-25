@@ -23,4 +23,6 @@ export const textRustStatus=()=>engine?'rust-wasm':'javascript';
 function use(key,name,args){try{if(engine){const v=engine[name](...args);mark(key,'rust-wasm');return v;}}catch{}mark(key,'javascript');return null;}
 export const rustMarkers=a=>use('hdiPageMarkers','markers',[a]);
 export const rustLiterals=(s,p)=>use('hdiErrLiteral','literals',[s,p]);
+export const rustSymbolLiterals=(s,p)=>use('hdiErrSymbol','literals',[s,p]);
+export const rustInputCrc=b=>use('hdiWordInputCrc','crc',[b]);
 export const rustCrc=b=>use('hdiWordCrc','crc',[b]);
