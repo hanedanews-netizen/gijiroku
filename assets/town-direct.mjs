@@ -1,4 +1,4 @@
-import {mountReader} from './demo-reader.mjs?v=20261226-modes';
+import {mountReader} from './demo-reader.mjs?v=20261226-tables';
 const el=id=>document.getElementById(id),out=el('reading'),msg=el('feedback'),form=el('search'),year=el('year');
 const cards=[...document.querySelectorAll('article[data-year]')];
 let chosen,seq=0;
@@ -15,7 +15,7 @@ async function read(card){
  if(await digest(raw)!==card.dataset.text)throw Error();
  if(ticket!==seq)return;
  msg.textContent='機械抽出・OCRを含みます。発言者や表記は公式PDFでご確認ください。';
- mountReader({text:new TextDecoder().decode(raw),ext:'pdf',title:el('title').textContent},out,document.createElement('div'));
+ mountReader({layoutKey:location.pathname.split('/').find(x=>/^\d{5}$/.test(x))+'-'+card.dataset.sha,layoutHash:card.dataset.sha,pdfUrl:el('pdf').href,text:new TextDecoder().decode(raw),ext:'pdf',title:el('title').textContent},out,document.createElement('div'));
  }catch{if(ticket===seq)msg.textContent='本文を表示できません。再度会議名を選ぶか、公式PDFを開いてください。'}
 }
 function route(){

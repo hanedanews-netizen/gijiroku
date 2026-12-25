@@ -1,7 +1,7 @@
 import {loadIndex,archiveKey} from './fulltext-index.mjs?v=rust2';
 import {loadCommitteeHistory,committeeContext} from './committee-context.mjs?v=20261225-seat3';
 import {exactMeetingDate,meetingKind,loadSeatAssignments} from './seat-context.mjs?v=20261225-seat3';
-import {mountReader} from './demo-reader.mjs?v=20261226-modes';
+import {mountReader} from './demo-reader.mjs?v=20261226-tables';
 import {normalizePdfPages} from './pdf-page-normalizer.mjs?v=20261224-cross1';
 import {pageEvidence} from './page-evidence.mjs?v=20261224-cross1';
 const host=document.querySelector('#archive'), fallback=document.querySelector('#archive-fallback');
@@ -144,7 +144,7 @@ async function detail(){
    const u=new URL(location.href);u.searchParams.delete('page');history.replaceState(null,'',u.href);
    const out=e('div');host.append(out);
    const text=d.continuous;
-   mountReader({text,seatContext,unverified:!!(r.ocrPages||r.missingPages),ext:r.sourceType==='word'?'docx':'pdf',file:r.title+(r.sourceType==='word'?'.docx':'.pdf'),title:r.title},out,e('div'));return;
+   mountReader({text,seatContext,layoutKey:code+"-"+r.id,layoutHash:r.sha256,pdfUrl:r.url,unverified:!!(r.ocrPages||r.missingPages),ext:r.sourceType==='word'?'docx':'pdf',file:r.title+(r.sourceType==='word'?'.docx':'.pdf'),title:r.title},out,e('div'));return;
   }
   const pagebar=e('section',null,'archive-pagebar'),pl=e('label',r.sourceType==='html'?'掲載開始頁を選ぶ ':r.sourceType==='word'?'変換ページを選ぶ ':'原本のページを選ぶ '),sel=e('select');const all=e('option','全ページ');all.value='';sel.append(all);
   for(const p of d.pages){const o=e('option',p.number+unit(r)+(p.status==='ocr'?'（OCR）':p.status==='missing'?'（本文未収録）':p.status==='blank'?'（空白）':''));o.value=String(p.number);sel.append(o);}pl.append(sel);pagebar.append(pl);
@@ -155,7 +155,7 @@ async function detail(){
    const u=new URL(location.href);if(sel.value)u.searchParams.set('page',sel.value);else u.searchParams.delete('page');history.replaceState(null,'',u.href);
    out.replaceChildren();
    const text=selected.map(p=>p.text||(p.status==='blank'?'［空白ページ］':'［本文未収録・公式原本を確認してください］')).join('\n\n');
-   mountReader({text,seatContext,unverified:!!(r.ocrPages||r.missingPages),ext:r.sourceType==='html'?'html':r.sourceType==='word'?'docx':'pdf',file:r.title+(r.sourceType==='html'?'.html':r.sourceType==='word'?'.docx':'.pdf'),title:r.title},out,e('div'));
+   mountReader({text,seatContext,layoutKey:code+"-"+r.id,layoutHash:r.sha256,pdfUrl:r.url,webPages:r.sourceType==='html'?selected:null,unverified:!!(r.ocrPages||r.missingPages),ext:r.sourceType==='html'?'html':r.sourceType==='word'?'docx':'pdf',file:r.title+(r.sourceType==='html'?'.html':r.sourceType==='word'?'.docx':'.pdf'),title:r.title},out,e('div'));
   }
   sel.onchange=render;render();
  }catch(err){status.textContent='本文を開けませんでした。'+err.message+' 公式原本をご確認ください。';}

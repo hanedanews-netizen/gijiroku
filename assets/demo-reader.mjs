@@ -1,3 +1,4 @@
+import {setupTables,insertTables} from './table-layout.mjs';
 import {readingFlow} from './reading-flow.mjs?v=1';
 import './seat-identity.js?v=20261225-seat3';
 import './transcript-views.js?v=20261225-bubble';
@@ -40,11 +41,13 @@ export function mountReader(m,body,controls){
  const countToggle=toggler('発言文字数',()=>counts,v=>counts=v);
  const print=el('button','印刷');print.type='button';print.onclick=()=>window.print();toolbar.append(print);
  const note=el('p',null,'hdi-demo-meta hdi-reader-note'),summary=el('div',null,'hdi-reader-counts'),transcript=el('div');root.append(toolbar,note,summary,transcript);
+ const tableState=setupTables(m,root,transcript,render);
  function range(start,end,kind='unknown'){
   const span=el('span',null,'hdi-reader-source');span.dataset.sourceChunk='1';let at=start;
   // Preserve original offsets for the correction exercise and raw mode.
   if(mode!=='raw'&&!validDiffs.length&&kind!=='procedure'){
-   span.textContent=readingFlow(text.slice(start,end),kind==='speech');return span;
+   const flow=value=>readingFlow(value,kind==='speech');
+   if(!insertTables(tableState,span,start,end,text,flow))span.textContent=flow(text.slice(start,end));return span;
   }
   for(const d of validDiffs){
    const zero=d.start===d.end;
