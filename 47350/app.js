@@ -2,6 +2,7 @@ window.COUNCIL_READY.then(async()=>{
 'use strict';
 const D=window.COUNCIL_DATA, main=document.getElementById('main'), standalone=document.body.dataset.standalone==='1', root=document.body.dataset.root;
 await import(new URL(root+'../assets/transcript-views.js?v=20261225-bubble',location.href).href);
+const {readingFlow}=await import(new URL(root+'../assets/reading-flow.mjs?v=1',location.href).href);
 const views=globalThis.HDITranscriptViews;const css=document.createElement('link');css.rel='stylesheet';css.href=new URL(root+'../assets/transcript-views.css?v=20261225-bubble',location.href).href;document.head.append(css);
 const esc=s=>String(s??'').replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[v]));
 const norm=s=>String(s??'').normalize('NFKC').replace(/\s+/g,'').toLowerCase();
@@ -81,7 +82,7 @@ if(mode==='raw')h+='<pre class="raw '+(size?'large':'')+'">'+esc(d.document.bloc
 else{
  const rows=d.document.blocks.filter(b=>b.type==='speech'||b.body.trim()).map(b=>({...b,originalRole:b.role,role:b.type==='speech'?(/町長|市長|村長|部長|課長|教育長|局長/.test(b.role)?'official':/議員|議長|委員/.test(b.role)?'member':'unknown'):b.type==='procedure'?'procedure':'unknown'}));
  const label=b=>b.type==='speech'?esc(b.displaySpeaker||b.speaker||b.originalRole||'話者未確定'):'';
- const content=b=>b.type==='procedure'&&hide?'<details'+(q.get('speech')===b.id?' open':'')+'><summary>進行記録</summary>'+esc(b.body)+'</details>':esc(b.body);
+ const content=b=>b.type==='procedure'&&hide?'<details'+(q.get('speech')===b.id?' open':'')+'><summary>進行記録</summary>'+esc(b.body)+'</details>':esc(b.type==='speech'?readingFlow(b.body,true):b.body);
  h+='<div class="hdi-common-view '+(size?'large':'')+'">'+views.render(mode,rows,{meta:()=>'',src:b=>b.type==='speech'?speechLink(d,b,mode):'',tag:b=>b.type==='speech'?chip(b.originalRole||'役職未確定'):'',h:b=>b.type==='speech'?'<h3>'+label(b)+'</h3>':'',p:b=>'<div class="recordtext">'+content(b)+'</div>',jumpAttr:b=>' id="'+esc(b.id)+'" data-block-type="'+esc(b.type)+'"'+(q.get('speech')===b.id?' data-selected="true"':''),content,label,date:()=>esc(dt(d.date))})+'</div>';
 }
 h+='<p class="source">原本出典：'+official(d.word||d.source)+'　原本SHA-256：<code>'+esc(d.document.sha256)+'</code></p>';
