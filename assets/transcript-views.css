@@ -58,3 +58,9 @@
 @media print{.hdi-common-view .hdv-standard-record{break-inside:auto}.hdi-common-view .hdv-speech-header{break-after:avoid}.hdi-common-view .hdv-standard-record .hdv-speech-body{background:white}}
 
 .hdi-common-view .hdv-speaker-detail small{font-size:.78em;font-weight:500;color:#536a73;margin-left:.35em}
+
+/* Keep the speaker label independent of the site masthead. */
+.hdi-common-view .casechat .chatitem header.hdv-speech-header.chatlabel{background:#fff;color:#102f46;border-radius:8px;padding:6px 10px;box-sizing:border-box;max-width:100%;position:static}
+.hdi-common-view .casechat .chatitem .hdv-speaker,.hdi-common-view .casechat .hdv-speaker :is(strong,a){color:#102f46;background:transparent;font-weight:750}
+.hdi-common-view .casechat .hdv-speaker small,.hdi-common-view .casechat .hdv-role{color:#344e60}
+.hdi-common-view .casechat .hdv-role :is(.chip,.recordtag){background:#e7eff4;color:#17364a}
