@@ -23,10 +23,15 @@ def compare(pages,parts):
  src=[];allowed=set();n=0
  page_lines=[[s for s in map(norm,page.splitlines()) if s] for page in pages]
  repeats=Counter(lines[0] for lines in page_lines if lines and running.fullmatch(lines[0]))
- for lines in page_lines:
+ for page_no,lines in enumerate(page_lines,1):
+  start=n
+  running_title=bool(lines and repeats[lines[0]]>=2)
   for k,s in enumerate(lines):
    if (k in (0,len(lines)-1) and edge.fullmatch(s)) or (k==0 and repeats[s]>=2):
     allowed.add((n,len(s)))
+   if k==int(running_title) and s==f'{page_no}/{len(pages)}' and len(pages)>1:
+    allowed.add((start,n+len(s)-start))
+    if running_title:allowed.discard((start,len(lines[0])))
    src.append(s);n+=len(s)
  raw=''.join(src)
  # Repeated running titles can contain the same digits as seat labels.

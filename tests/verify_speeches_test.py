@@ -10,6 +10,8 @@ class Audit(unittest.TestCase):
   title='令和5年10月10日_浜田市議会_福祉環境委員会'
   self.assertEqual(next(compare([title+'\n○3番(甲乙)質',title+'\n問。'],parts))[-1],'')
   self.assertEqual(next(compare(['─ 1 ─\n○3番(甲乙)質問。'],parts))[-1],'')
+  self.assertEqual(next(compare(['1/2\n○3番(甲乙)質','2/2\n問。'],parts))[-1],'')
+  self.assertIn('text',next(compare(['1/2\n○3番(甲乙)質','3/2\n問。'],parts))[-1])
   self.assertIn('text',next(compare(['○3番(甲乙)質─ 1 ─問。'],parts))[-1])
  def test_exact(self):self.assertEqual(self.check('○3番(甲 乙) 質問。'),'')
  def test_fields(self):self.assertEqual(self.check('○３番（甲乙）質問。',4,'丙丁','副議長'),'name|role|seat')
