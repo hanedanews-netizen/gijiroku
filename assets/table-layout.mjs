@@ -109,7 +109,7 @@ function figure(x,url){
 export function setupTables(m,root,transcript,refresh){
  const ext=extra[m.layoutKey];
  const info=layouts[m.layoutKey];if(!m.pdfUrl||(!(ext&&ext[1]===m.layoutHash)&&!(info&&info[2]===m.layoutHash)))return null;
- if(!document.querySelector('link[data-mt]')){const css=elem('link');css.dataset.mt='1';css.rel='stylesheet';css.href=new URL('./table-layout.css?source=1',import.meta.url);document.head.append(css)}
+ if(!document.querySelector('link[data-mt]')){const css=elem('link');css.dataset.mt='1';css.rel='stylesheet';css.href=new URL('./table-layout.css?source=2',import.meta.url);document.head.append(css)}
  const panel=elem('div');panel.className='mt-panel';root.insertBefore(panel,transcript);
  panel.textContent='表を準備中…';
  const state={spans:[],url:m.pdfUrl};

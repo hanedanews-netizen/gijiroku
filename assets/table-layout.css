@@ -21,3 +21,7 @@
 .mt-scroll table.mt-web.mt-original{border-collapse:separate;border-style:outset;border-color:gray;background:white;line-height:1.25}
 .mt-scroll table.mt-web.mt-original :is(th,td){border:1px inset gray;padding:var(--mt-pad);vertical-align:middle;background:white;font-weight:normal;min-width:0}
 .mt-scroll table.mt-web.mt-original[border="0"],.mt-scroll table.mt-web.mt-original[border="0"] :is(th,td){border:none}
+
+/* The transcript summary's fixed column widths clip municipal NOWRAP cells. */
+.mt-scroll table.mt-web.mt-original{table-layout:auto}
+.mt-scroll table.mt-web.mt-original th:nth-child(n){width:auto}
