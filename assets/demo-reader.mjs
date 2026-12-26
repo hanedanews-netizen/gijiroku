@@ -2,13 +2,13 @@ import {setupTables,insertTables} from './table-layout.mjs?demo=26';
 import {readingFlow} from './reading-flow.mjs?v=1';
 import './seat-identity.js?v=20261225-seat3';
 import './transcript-views.js?v=20261225-bubble';
-import {splitSpeeches,speakerCounts} from './demo-speakers.mjs?v=20261225-seat1';
+import {splitSpeeches,speakerCounts} from './demo-speakers.mjs?v=chair1';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
 const {minutes:modes,normalize,render:renderViews}=globalThis.HDITranscriptViews;
 const format=n=>Number(n).toLocaleString('ja-JP');
 export function mountReader(m,body,controls){
  if(!document.querySelector('link[data-hdv]')){const css=el('link');css.rel='stylesheet';css.href=new URL('transcript-views.css?v=20261226-contrast',import.meta.url).href;css.dataset.hdv='1';document.head.append(css);}
- const text=m.text,parsed=m.unverified?{speechCount:0,blocks:[]}:splitSpeeches(text,{pdf:m.ext==='pdf'||/\.pdf$/i.test(m.file||'')});
+ const text=m.text,parsed=m.unverified?{speechCount:0,blocks:[]}:splitSpeeches(text,{council:m.seatContext?.council||m.council,pdf:m.ext==='pdf'||/\.pdf$/i.test(m.file||'')});
  // Keep uncertain records in source order. Paragraphs are not attributed to speakers.
  if(!parsed.speechCount){
   let start=0;

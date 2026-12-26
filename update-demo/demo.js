@@ -1,5 +1,5 @@
 import {wordTables,inspectPage,review,summary} from './layout-check.mjs';
-import {mountReader} from '../assets/demo-reader.mjs?layout=26';
+import {mountReader} from '../assets/demo-reader.mjs?v=chair1';
 import {verifyWordBody} from '../assets/word-integrity.mjs?v=20261225-rusttext2';
 import {initTextRust} from '../assets/rust-text.mjs?v=2';
 import {mountSeatEditor,showSeatReview} from '../assets/seat-editor.mjs?v=20261225-seat3';
@@ -273,7 +273,7 @@ function renderReview(){
    const view=node('details',null,'layout-preview'),desc=node('p',summary(item));
    view.append(node('summary','表の検査結果と全文プレビューを開く'));
    const pane=node('div');view.append(pane);
-   view.ontoggle=()=>{if(view.open&&!pane.children.length)mountReader({...item},pane,node('div'));};
+   view.ontoggle=()=>{if(view.open&&!pane.children.length)mountReader({...item,council:$('council').value},pane,node('div'));};
    const outcome=node('p');outcome.setAttribute('role','status');
    const rerun=button('訂正後の表示を再検査',async()=>{
     try{item.layoutReport=await review(item.registeredTables,item.text);desc.textContent=summary(item);outcome.textContent='再検査しました。'}catch(e){outcome.textContent=e.message}

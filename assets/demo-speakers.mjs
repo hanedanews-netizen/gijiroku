@@ -9,9 +9,18 @@ function side(role){
  if(/(?:市長|町長|村長|教育長|部長|課長|室長|所長|係長|主幹|参事|参与|管理者|理事|総監)$/.test(role)&&!/事務局|議会|議長/.test(role))return 'executive';
  return 'neutral';
 }
-function marker(line){
+// The Nakagusuku archive omits parentheses and honorifics. Require a
+// reviewed role/name pair and a boundary; never infer a name from a role.
+function marker(line,council){
  const p=line.match(/^[\t 　]*[○〇◯●◆◎][\t 　]*/u);if(!p)return null;
  const rest=line.slice(p[0].length);
+ if(council==='47328'){
+  const pair=rest.match(/^(議長[ \t　]+伊佐則勝|副議長[ \t　]+石原昌雄)(?=[ \t　:：]|$)/u);
+  if(pair){
+   const [role,name]=pair[1].split(/[ \t　]+/u);
+   return {role,name,speaker:name,side:'assembly',headerLength:p[0].length+pair[1].length};
+  }
+ }
  if(/^(?:出席議員|欠席議員|出席者|出席説明員|説明員の職氏名|事務局職員|議事日程|会議に付した事件|議会の構成)(?:[\t 　:：]|$)/u.test(rest))return null;
  let m,role,name='',end=0;
  // Explicit seat + name (parenthesized or followed by an honorific/role).
@@ -43,12 +52,12 @@ function explicitProcedure(line){
  // Only standalone, clearly marked stage directions / agenda headings.
  return /^(?:日程第[0-9０-９一二三四五六七八九十]+[.．、\s　]|(?:開会|開議|休憩|再開|散会|閉会)[（(（\s　]|[（(][「『]?(?:異議なし|なし)[」』]?の声あり[）)]$)/u.test(t);
 }
-export function splitSpeeches(text,{pdf=false}={}){
+export function splitSpeeches(text,{pdf=false,council=""}={}){
  text=String(text??'');
  const starts=[];let offset=0,multiColumn=false;
  for(const hit of text.matchAll(/[^\n]*\n|[^\n]+$/g)){
   const line=hit[0].replace(/\r?\n$/,'');
-  const found=marker(line);
+  const found=marker(line,council);
   // A second real speaker marker on the same PDF line can be two-column extraction.
   // Do not attribute text to speakers if the column order is ambiguous.
   if(pdf&&/[\t 　]{2,}[○〇◯●◆◎]/u.test(line)){
