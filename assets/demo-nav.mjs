@@ -4,17 +4,17 @@ import {loadCommitteeHistory} from './committee-context.mjs?v=20261226-seat4';
 import {readDraft,meetingContext} from './seat-draft.mjs?v=20261226-seat4';
 import {loadSeatAssignments} from './seat-context.mjs?v=20261226-seat4';
 import {mountReader} from './demo-reader.mjs?v=source3';
-import {COUNCILS,loadState,clearState,baseURL,councilURL,meetingURL} from './demo-state.mjs?v=c40';
+import {firstPublicYear,COUNCILS,loadState,clearState,baseURL,councilURL,meetingURL} from './demo-state.mjs?v=c80';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
 const a=(text,href,cls)=>{const e=el('a',text,cls);e.href=href;return e;};
 const relative=location.pathname.startsWith(baseURL.pathname)?location.pathname.slice(baseURL.pathname.length):'';
 const parts=relative.replace(/index\.html$/,'').split('/').filter(Boolean),code=parts[0]||'',main=document.querySelector('main');
-const year=/^202[3-6]$/.test(parts[1]||'')?parts[1]:(code==='47350'&&new URLSearchParams(location.search).get('from')===new URLSearchParams(location.search).get('to')&&/^202[3-5]$/.test(new URLSearchParams(location.search).get('from')||'')?new URLSearchParams(location.search).get('from'):'');
+const year=new URLSearchParams(location.search).get('year')||(/^202[3-6]$/.test(parts[1]||'')?parts[1]:(code==='47350'&&new URLSearchParams(location.search).get('from')===new URLSearchParams(location.search).get('to')&&/^202[3-5]$/.test(new URLSearchParams(location.search).get('from')||'')?new URLSearchParams(location.search).get('from'):''));
 const top=parts.length<=1&&!year&&!!COUNCILS[code];
 const format=n=>Number(n).toLocaleString('ja-JP');
 function stylesheet(){if(document.getElementById('hdi-demo-styles'))return;const s=el('link');s.id='hdi-demo-styles';s.rel='stylesheet';s.href=new URL('demo-session.css?v=20261224-reader',import.meta.url).href;document.head.append(s);}
-function nav(state){const n=el('nav',null,'hdi-demo-nav');n.id='hdi-demo-years';n.setAttribute('aria-label','掲載年切替・体験用');for(let y=2023;y<=2026;y++){const link=a(y+'年'+(y===2026?'（試験追加）':'（令和'+(y-2018)+'年）'),councilURL(state.council,y+'/'),y===2026?'demo-year':'');if(String(y)===year)link.setAttribute('aria-current','page');n.append(link);}return n;}
-function banner(state){const b=el('aside',null,'hdi-demo-banner');b.id='hdi-demo-banner';b.append(el('strong','あなた専用の更新デモが有効です'),el('p','2026年に '+state.meetings.length+'件を試験登録済み。2023～2025年の公開議事録には影響しません。'));
+function nav(state){const n=el('nav',null,'hdi-demo-nav');n.id='hdi-demo-years';n.setAttribute('aria-label','掲載年切替・体験用');for(let y=firstPublicYear(state.council);y<=2026;y++){const link=a(y+'年'+(y===2026?'（試験追加）':'（令和'+(y-2018)+'年）'),councilURL(state.council,y+'/'),y===2026?'demo-year':'');if(String(y)===year)link.setAttribute('aria-current','page');n.append(link);}return n;}
+function banner(state){const b=el('aside',null,'hdi-demo-banner');b.id='hdi-demo-banner';b.append(el('strong','あなた専用の更新デモが有効です'),el('p','2026年に '+state.meetings.length+'件を試験登録済み。公開済みの議事録には影響しません。'));
  const controls=el('div',null,'hdi-demo-actions'),timer=el('span');timer.id='hdi-demo-countdown';timer.setAttribute('aria-live','off');controls.append(a('2026年の会議録を見る',councilURL(state.council,'2026/'),'hdi-demo-primary'),a('会議録を追加・更新する',new URL('update-demo/',baseURL).href),timer);const reset=el('button','デモ終了');reset.type='button';reset.onclick=()=>{clearState();location.replace(councilURL(state.council));};controls.append(reset);b.append(controls);return b;
 }
 function typeOf(m){return /臨時会/.test(m.title)?'臨時会':/定例会/.test(m.title)?'定例会':/委員会/.test(m.title)?'委員会':'会議録';}

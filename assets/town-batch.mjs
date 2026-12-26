@@ -62,7 +62,7 @@ async function run(){
    add(card,'a','公式原本 PDF ↗',x.url).target='_blank';count++;
   }
   if(j!==job)return;
-  list.replaceChildren(out);status.textContent=(year?year+'年':'2023～2025年')+'　'+count+'件'+(key?' ／ '+items.length+'件':'');
+  list.replaceChildren(out);status.textContent=(year?year+'年':Math.min(...d.files.map(f=>f.year))+'～2025年')+'　'+count+'件'+(key?' ／ '+items.length+'件':'');
  }
  input.oninput=()=>{job++;clearTimeout(timer);timer=setTimeout(()=>render().catch(fail),280)};
  await render();
