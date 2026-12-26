@@ -190,10 +190,10 @@ export function draw(x,label){
  }
  return pic;
 }
-function name(x){if(x.k==='continuation')return '表（続き） ｜ PDF '+x.p+'頁';if(x.k==='aligned')return '列配置 ｜ PDF '+x.p+'頁';if(x.rows)return '表 ｜ 掲載開始頁 '+x.p;return (x.k==='compare'?'新旧対照表':x.k==='speech'?'発言欄':'表')+' ｜ PDF '+x.p+'頁'}
+function name(x){if(x.k==='word')return '表 ｜ Word原本';if(x.k==='continuation')return '表（続き） ｜ PDF '+x.p+'頁';if(x.k==='aligned')return '列配置 ｜ PDF '+x.p+'頁';if(x.rows)return '表 ｜ 掲載開始頁 '+x.p;return (x.k==='compare'?'新旧対照表':x.k==='speech'?'発言欄':'表')+' ｜ PDF '+x.p+'頁'}
 function figure(x,url){
  const wrap=elem('span');wrap.className='mt-figure';const head=elem('span');head.className='mt-head';
- const caption=elem('strong',name(x)),link=elem('a',x.rows?'公式Web本文':x.img?'公式PDFを開く':'公式PDFで照合');
+ const caption=elem('strong',name(x)),link=elem('a',x.k==='word'?'公式Word原本':x.rows?'公式Web本文':x.img?'公式PDFを開く':'公式PDFで照合');
  link.href=x.rows?url:url.split('#')[0]+'#page='+x.p;link.target='_blank';link.rel='noopener noreferrer';
  const scroller=elem('span');scroller.className='mt-scroll';scroller.tabIndex=0;
  const zoom=elem('button','拡大');zoom.type='button';zoom.onclick=()=>{zoom.textContent=scroller.classList.toggle('mt-zoom')?'元の倍率':'拡大'};
@@ -227,9 +227,10 @@ function figure(x,url){
  return wrap;
 }
 export function setupTables(m,root,transcript,refresh){
+ const inline=m.registeredTables?.length?m.registeredTables:null;
  const ext=extra[m.layoutKey],sup=supplement[m.layoutKey];
  const verified=sup&&sup[1]===m.layoutHash;
- const info=layouts[m.layoutKey];if(!m.pdfUrl||(!verified&&!(ext&&ext[1]===m.layoutHash)&&!(info&&info[2]===m.layoutHash)))return null;
+ const info=layouts[m.layoutKey];if(!m.pdfUrl||(!inline&&!verified&&!(ext&&ext[1]===m.layoutHash)&&!(info&&info[2]===m.layoutHash)))return null;
  if(!document.querySelector('link[data-mt]')){const css=elem('link');css.dataset.mt='1';css.rel='stylesheet';css.href=new URL('./table-layout.css?source=2',import.meta.url);document.head.append(css)}
  const panel=elem('div');panel.className='mt-panel';root.insertBefore(panel,transcript);
  panel.textContent='表を準備中…';
@@ -241,7 +242,7 @@ export function setupTables(m,root,transcript,refresh){
    verified?loadData('layout3',sup[0]):{}
   ]);
   if(!root.isConnected)return;
-  const old=primary.value||[],added=more.value?.[m.layoutKey]||[];
+  const old=primary.value||[],added=inline||more.value?.[m.layoutKey]||[];
   const delta=patch.value?.[m.layoutKey];
   if(delta){
    for(const fix of delta.fix){
@@ -251,7 +252,7 @@ export function setupTables(m,root,transcript,refresh){
   }
   const restored=delta?.add||[];
   const styles=borders[m.layoutHash], tables=added.filter(x=>x.rows);
-  if(styles?.length===tables.length)tables.forEach((x,i)=>x.sourceStyle=styles[i]);
+  if(!inline&&styles?.length===tables.length)tables.forEach((x,i)=>x.sourceStyle=styles[i]);
   const incomplete=patch.status==='rejected'||primary.status==='rejected'||more.status==='rejected';
   if(!restored.length&&!old.length&&!added.length){if(incomplete)throw Error();panel.remove();return}
   const web=m.webPages||[];

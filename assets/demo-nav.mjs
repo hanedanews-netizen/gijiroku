@@ -60,3 +60,5 @@ if(main&&!is2026&&current)new MutationObserver(()=>{if(!document.getElementById(
 
 
 
+
+import './registered-nav.mjs';
