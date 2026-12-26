@@ -191,6 +191,8 @@ def verify(stage,changes):
     tab.wait_for_selector('a[href$="'+x['id']+'"]')
     tab.goto(base+'registered/'+query+'&id='+x['id'])
     tab.wait_for_selector('.hdi-reader-transcript',timeout=15000)
+    result=json.loads(tab.locator('.hdi-reader[data-speaker-audit]').get_attribute('data-speaker-audit'))
+    print('speaker-check',x['code'],x['id'],result['speeches'],result['named'],'review',result['issues'],'ambiguous',result['ambiguous'],flush=True)
     if x['tables']:
      tab.wait_for_selector('.mt-panel select')
      require(tab.locator('.mt-panel option').count()==x['tables'],'table index')

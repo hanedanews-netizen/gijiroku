@@ -1,5 +1,10 @@
 import {wordTables,inspectPage,review,summary} from './layout-check.mjs';
-import {mountReader} from '../assets/demo-reader.mjs?v=chair1';
+import {inspectSpeakers,speakerNotice} from '../assets/demo-speakers.mjs?v=names2';
+function checkNames(item){
+ const result=inspectSpeakers(item.text,{council:$('council').value,pdf:item.ext==='pdf'});
+ return result;
+}
+import {mountReader} from '../assets/demo-reader.mjs?v=names2';
 import {verifyWordBody} from '../assets/word-integrity.mjs?v=20261225-rusttext2';
 import {initTextRust} from '../assets/rust-text.mjs?v=2';
 import {mountSeatEditor,showSeatReview} from '../assets/seat-editor.mjs?v=20261225-seat3';
@@ -269,6 +274,10 @@ function renderReview(){
   const box=node('div',null,'review-card'+(item.practice?' practice':''));box.dataset.sha=item.sha;
   if(item.sha===nakaHash)box.append(node("p",nakaNotice,"warn"));else if(item.realTraining)box.append(node('span','公式原本を使用した訂正練習｜誤記はシステムが意図的に追加','practice-label'));else if(item.practice)box.append(node('span','架空の練習データ・実在の議事録ではありません','practice-label'));
   box.append(node('h3',item.file),node('p',item.realTraining?(item.match?'公式原本のSHA-256一致・練習誤記をブラウザ内で生成':'読み込んだ原文を基準に練習誤記を生成（公式原本かは利用者確認）'):item.practice?(item.reimported?'架空の練習データ・本文から会議情報を推定しました。':'練習用原本の照合済み・会議名と開催日を自動設定'):item.match?'公式原本のSHA-256一致・会議名と開催日を自動設定':'本文から会議情報を推定しました。',(item.match||item.practice)?'':'warn'),node('p','抽出文字数：'+item.originalText.length.toLocaleString()+'字'+(item.warnings.length?'｜読み込み時の注意：'+item.warnings.join('／'):'')));
+  const inspected=checkNames(item);
+  box.append(node('p','発言者の検査　発言 '+inspected.speeches+'件 ｜ 氏名を分離 '+inspected.named+'件'));
+  if(speakerNotice(inspected))box.append(node('p',speakerNotice(inspected),'warn'));
+  for(const pos of inspected.issues.slice(0,10))box.append(node('p',item.text.slice(pos,pos+55)));
   if(item.layoutReport){
    const view=node('details',null,'layout-preview'),desc=node('p',summary(item));
    view.append(node('summary','表の検査結果と全文プレビューを開く'));
@@ -317,6 +326,7 @@ function renderReview(){
     item.registeredTables??=[];
     item.layoutReport=await review(item.registeredTables,currentText);alive(version);
     ensure(pending.includes(item)&&item.text===currentText&&item.confirmed&&check.checked,'変更されました。もう一度確認してください。');
+    checkNames(item);
     item.layoutSummary=summary(item);
     makeWord(item.text);item.title=title.value.trim();item.date=date.value;item.registeredAt=Date.now();item.registeredMismatch=trainingMismatch(item);
     const record=compactMeeting(item),nextMeetings=[...meetings,record],nextPending=pending.filter(x=>x!==item);

@@ -1,4 +1,4 @@
-import {mountReader} from './demo-reader.mjs?v=20261226-contrast';
+import {mountReader} from './demo-reader.mjs?v=names2';
 const el=id=>document.getElementById(id),out=el('reading'),msg=el('feedback'),form=el('search'),year=el('year');
 const cards=[...document.querySelectorAll('article[data-year]')];
 let chosen,seq=0;

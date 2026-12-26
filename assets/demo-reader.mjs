@@ -2,13 +2,14 @@ import {setupTables,insertTables} from './table-layout.mjs?demo=26';
 import {readingFlow} from './reading-flow.mjs?v=1';
 import './seat-identity.js?v=20261225-seat3';
 import './transcript-views.js?v=20261225-bubble';
-import {splitSpeeches,speakerCounts} from './demo-speakers.mjs?v=chair1';
+import {splitSpeeches,speakerCounts,inspectSpeakers,speakerNotice} from './demo-speakers.mjs?v=names2';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
 const {minutes:modes,normalize,render:renderViews}=globalThis.HDITranscriptViews;
 const format=n=>Number(n).toLocaleString('ja-JP');
 export function mountReader(m,body,controls){
  if(!document.querySelector('link[data-hdv]')){const css=el('link');css.rel='stylesheet';css.href=new URL('transcript-views.css?v=20261226-contrast',import.meta.url).href;css.dataset.hdv='1';document.head.append(css);}
- const text=m.text,parsed=m.unverified?{speechCount:0,blocks:[]}:splitSpeeches(text,{council:m.seatContext?.council||m.council,pdf:m.ext==='pdf'||/\.pdf$/i.test(m.file||'')});
+ const text=m.text,parsed=m.unverified?{speechCount:0,blocks:[]}:splitSpeeches(text,{council:m.seatContext?.council||m.council||m.layoutKey?.slice(0,5),pdf:m.ext==='pdf'||/\.pdf$/i.test(m.file||'')});
+ const inspection=m.unverified?null:inspectSpeakers(text,{},parsed);
  // Keep uncertain records in source order. Paragraphs are not attributed to speakers.
  if(!parsed.speechCount){
   let start=0;
@@ -41,6 +42,14 @@ export function mountReader(m,body,controls){
  const countToggle=toggler('発言文字数',()=>counts,v=>counts=v);
  const print=el('button','印刷');print.type='button';print.onclick=()=>window.print();toolbar.append(print);
  const note=el('p',null,'hdi-demo-meta hdi-reader-note'),summary=el('div',null,'hdi-reader-counts'),transcript=el('div');root.append(toolbar,note,summary,transcript);
+ if(inspection){
+  root.dataset.speakerAudit=JSON.stringify(inspection);
+  if(inspection.issues.length){
+   const info=el('details');info.append(el('summary',speakerNotice(inspection)));
+   for(const pos of inspection.issues.slice(0,30))info.append(el('p',text.slice(pos,pos+60)));
+   root.insertBefore(info,summary);
+  }
+ }
  const tableState=setupTables(m,root,transcript,render);
  function range(start,end,kind='unknown'){
   const span=el('span',null,'hdi-reader-source');span.dataset.sourceChunk='1';let at=start;

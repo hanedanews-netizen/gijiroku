@@ -1,4 +1,4 @@
-import {mountReader} from './demo-reader.mjs?registration=1';
+import {mountReader} from './demo-reader.mjs?v=names2';
 import {normalizePdfPages} from './pdf-page-normalizer.mjs';
 const q=new URLSearchParams(location.search),code=q.get('code'),year=q.get('year'),id=q.get('id');
 const get=id=>document.getElementById(id),status=get('status'),list=get('list');
@@ -33,7 +33,7 @@ async function render(){
   append(list,'a','公式原本を開く',x.url).rel='noopener noreferrer';
   const text=d.format==='pdf'?normalizePdfPages(d.pages).text:d.pages.map(p=>p.text).join('\n\n');
   if(!text)throw Error('本文なし');
-  mountReader({text,ext:d.format,title:x.title,pdfUrl:x.url,registeredTables:d.tables,
+  mountReader({council:x.code,text,ext:d.format,title:x.title,pdfUrl:x.url,registeredTables:d.tables,
    webPages:d.format==='pdf'?null:d.pages},get('body'),document.createElement('div'));
   status.textContent=x.year+'年 ｜ '+text.length.toLocaleString('ja-JP')+'字 ｜ 機械抽出。正確な内容は公式原本をご確認ください。';
   return;

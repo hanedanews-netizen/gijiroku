@@ -1,4 +1,4 @@
-import {mountReader} from './demo-reader.mjs?layout=26';
+import {mountReader} from './demo-reader.mjs?v=names2';
 import {normalizePdfPages} from './pdf-page-normalizer.mjs';
 const el=id=>document.getElementById(id), list=el('records'),status=el('summary'),query=new URLSearchParams(location.search), cache=new Map();
 function add(parent,tag,text,href){
@@ -38,7 +38,7 @@ async function run(){
   if(query.has('page'))details.open=true;
   const text=normalizePdfPages(pages.map((text,k)=>({number:k+1,text,status:text.trim()?'text':'blank'}))).text;
   status.textContent=m.pages+'ページ ｜ '+m.size.toLocaleString('ja-JP')+'字（抽出時）';
-  mountReader({text,ext:'pdf',title:m.title,pdfUrl:m.url,registeredTables:[]},el('reader'),document.createElement('div'));
+  mountReader({council:d.code,text,ext:'pdf',title:m.title,pdfUrl:m.url,registeredTables:[]},el('reader'),document.createElement('div'));
   return;
  }
  input.value=query.get('q')||'';

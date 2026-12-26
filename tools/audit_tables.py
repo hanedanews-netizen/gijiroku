@@ -28,6 +28,21 @@ def inspect(folder):
    assert doc['sourceSha']==record['sha256'] and len(doc['pages'])==record['pages']
    assert all(isinstance(p['text'],str) for p in doc['pages'])
    yield k,record['sha256']
+ elif (folder/'minutes.json').is_file():
+  catalog=json.loads((folder/'minutes.json').read_text())
+  assert catalog['code']==folder.name
+  for part in catalog['files']:
+   assert part['file']==str(part['year'])+'.bin'
+   raw=(folder/part['file']).read_bytes()
+   assert hashlib.sha256(raw).hexdigest()==part['sha']
+   pages=json.loads(gzip.decompress(raw))
+   rows=[x for x in catalog['items'] if x['year']==part['year']]
+   assert set(pages)=={x['id'] for x in rows}
+   for row in rows:
+    key=row['id']
+    assert row['sha256'][:16]==key and len(pages[key])==row['pages']
+    assert all(isinstance(v,str) for v in pages[key])
+    yield key,row['sha256']
  elif folder.name=='47350':
   data=json.loads((folder/'data.js').read_text().split('=',1)[1].strip().rstrip(';'))
   for meta in data['payloads'].values():

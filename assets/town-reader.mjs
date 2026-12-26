@@ -1,4 +1,4 @@
-import {mountReader} from './demo-reader.mjs?v=20261225-bubble';
+import {mountReader} from './demo-reader.mjs?v=names2';
 import {pdfItemsToPage} from './pdf-page-normalizer.mjs?v=20261225-rusttext2';
 const el=id=>document.getElementById(id),out=el('reading'),msg=el('feedback'),form=el('search'),year=el('year');
 const cards=[...document.querySelectorAll('article[data-year]')];
@@ -8,7 +8,7 @@ function display(text,ticket){
  if(ticket!==seq)return;
  if(!text.trim())throw Error('画像PDFです。公式原本またはOCR済み閲覧ファイルをご利用ください。');
  out.replaceChildren();msg.textContent='機械抽出のため、発言者や改行、読み取り内容は公式PDFと照合してください。';
- mountReader({text,ext:'pdf',title:chosen.querySelector('h3').textContent},out,document.createElement('div'));
+ mountReader({council:location.pathname.split('/').find(x=>/^\d{5}$/.test(x)),text,ext:'pdf',title:chosen.querySelector('h3').textContent},out,document.createElement('div'));
 }
 async function open(card,file){
  chosen=card;const ticket=++seq;

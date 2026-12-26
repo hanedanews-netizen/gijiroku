@@ -1,7 +1,7 @@
 import {loadIndex,archiveKey} from './fulltext-index.mjs?v=rust2';
 import {loadCommitteeHistory,committeeContext} from './committee-context.mjs?v=20261225-seat3';
 import {exactMeetingDate,meetingKind,loadSeatAssignments} from './seat-context.mjs?v=20261225-seat3';
-import {mountReader} from './demo-reader.mjs?v=chair1';
+import {mountReader} from './demo-reader.mjs?v=names2';
 import {normalizePdfPages} from './pdf-page-normalizer.mjs?v=20261224-cross1';
 import {pageEvidence} from './page-evidence.mjs?v=20261224-cross1';
 const host=document.querySelector('#archive'), fallback=document.querySelector('#archive-fallback');
