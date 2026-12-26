@@ -8,7 +8,7 @@ const {minutes:modes,normalize,render:renderViews}=globalThis.HDITranscriptViews
 const format=n=>Number(n).toLocaleString('ja-JP');
 export function mountReader(m,body,controls){
  if(!document.querySelector('link[data-hdv]')){const css=el('link');css.rel='stylesheet';css.href=new URL('transcript-views.css?v=20261226-contrast',import.meta.url).href;css.dataset.hdv='1';document.head.append(css);}
- const text=m.text,parsed=m.unverified?{speechCount:0,blocks:[]}:splitSpeeches(text,{council:m.seatContext?.council||m.council||m.layoutKey?.slice(0,5),pdf:m.ext==='pdf'||/\.pdf$/i.test(m.file||'')});
+ const text=m.text,parsed=m.unverified?{speechCount:0,blocks:[]}:m.sourceBlocks?{blocks:m.sourceBlocks,speechCount:m.sourceBlocks.filter(x=>x.type==='speech').length,ambiguous:false}:splitSpeeches(text,{council:m.seatContext?.council||m.council||m.layoutKey?.slice(0,5),pdf:m.ext==='pdf'||/\.pdf$/i.test(m.file||'')});
  const inspection=m.unverified?null:inspectSpeakers(text,{},parsed);
  // Keep uncertain records in source order. Paragraphs are not attributed to speakers.
  if(!parsed.speechCount){

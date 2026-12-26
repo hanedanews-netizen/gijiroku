@@ -1,5 +1,6 @@
 import {loadCommitteeHistory} from './committee-context.mjs?v=20261225-seat3';
-const councils={'01432':'新十津川町','01586':'むかわ町','10523':'千代田町','12426':'長柄町','32202':'浜田市','40205':'飯塚市','46468':'大崎町','47328':'中城村','47350':'南風原町'};
+import registry from './council-registry.mjs';
+const councils=Object.fromEntries(Object.keys(registry.hosts).map(c=>[c,registry.areas[c][1]]));
 const code=new URLSearchParams(location.search).get('council'),$=id=>document.getElementById(id),e=(tag,t)=>{const n=document.createElement(tag);if(t!=null)n.textContent=t;return n;};
 const norm=s=>String(s??'').normalize('NFKC').replace(/\s+/gu,'');
 function source(url,page){let a=e('a','公式原本'+(page?'（'+page+'頁）':'')+' ↗');try{const u=new URL(url);if(u.protocol==='https:'){if(page&&!u.hash)u.hash='page='+page;a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';}}catch{}return a;}

@@ -1,4 +1,5 @@
-const names={'01432':'新十津川町','01586':'むかわ町','10523':'千代田町','12426':'長柄町','32202':'浜田市','40205':'飯塚市','46468':'大崎町','47328':'中城村','47350':'南風原町'};
+import registry from './council-registry.mjs';
+const names=Object.fromEntries(Object.keys(registry.hosts).map(c=>[c,registry.areas[c][1]]));
 const code=new URLSearchParams(location.search).get('council'),$=id=>document.getElementById(id),e=(tag,t)=>{const n=document.createElement(tag);if(t!=null)n.textContent=t;return n;};
 function link(url,t){const a=e('a',t);try{const u=new URL(url);if(u.protocol==='https:'){a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';}}catch{}return a;}
 function table(host,head,rows){const wrap=e('div');wrap.className='profile-table';const t=e('table'),h=e('thead'),tr=e('tr');for(const c of head)tr.append(e('th',c));h.append(tr);t.append(h);const b=e('tbody');for(const row of rows){const tr=e('tr');for(const val of row){const td=e('td');td.append(typeof val==='string'?document.createTextNode(val):val);tr.append(td);}b.append(tr);}t.append(b);wrap.append(t);host.replaceChildren(wrap);if(!rows.length)host.append(e('p','該当する記録はありません。'));}

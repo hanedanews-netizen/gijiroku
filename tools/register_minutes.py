@@ -223,6 +223,15 @@ def verify(stage,changes,cache):
    browser.close()
   finally:server.shutdown()
 
+def identity(row,text):
+ # Reconstruct the input from checked fields. Never accept an exemption from a manifest.
+ evidence={k:row[k] for k in ('name','code','title','url')}
+ evidence.update(pref=row.get('pref'),sha=row['sha256'],text=text)
+ result=subprocess.run(['node',str(root/'tools/council-check.mjs')],input=json.dumps(evidence,ensure_ascii=False)+'\n',text=True,encoding='utf8',capture_output=True,check=True,timeout=45)
+ decision=json.loads(result.stdout)
+ require(decision['status']=='pass','議会照合 '+decision['status']+' '+decision['reason'])
+ print('council-check',row['code'],decision['reason'],flush=True)
+
 def build(records,cache,stage):
  folder=stage/'registered'
  catalog=json.loads((folder/'catalog.json').read_text())
@@ -266,6 +275,7 @@ def build(records,cache,stage):
    if old['sha256']==h:
     require(old['code']==code and (old['last']<first or (last and last<old['first'])),'duplicate source range')
   data=extract(raw,first,last)
+  identity(row,'\n'.join(p['text']for p in data['pages']))
   fingerprint=sha(compact(''.join(p['text']for p in data['pages'])).encode())
   require(not any(x['textHash']==fingerprint for x in catalog),'duplicate text')
   payload=encode(data);tag=sha(payload)
@@ -312,7 +322,11 @@ def main():
  parser=argparse.ArgumentParser()
  parser.add_argument('manifest',type=Path);parser.add_argument('cache',type=Path)
  parser.add_argument('--publish',action='store_true')
+ parser.add_argument('--export',type=Path)
  args=parser.parse_args()
+ require(not args.publish or not (root/'DISTRIBUTION').exists(),'distribution is offline')
+ if args.export:
+  require(not args.publish and not args.export.exists() and not args.export.resolve().is_relative_to(root),'choose a new external folder')
  require(__debug__ and os.name=='posix','use Linux, with assertions enabled')
  import fcntl
  require(not (root/'STOP').exists() and not (root/'registered/STOP').exists(),'STOP')
@@ -336,6 +350,9 @@ def main():
    shutil.copy(root/'index.html',stage/'index.html')
    (stage/'tools').mkdir();shutil.copy(root/'tools/audit_tables.mjs',stage/'tools')
   changes=build(records,args.cache,stage)
+  if args.export:
+   require((root/'DISTRIBUTION').exists() and not (root/'STOP').exists() and not (root/'registered/STOP').exists(),'distribution only or STOP')
+   shutil.copytree(stage,args.export,ignore=shutil.ignore_patterns('tools'))
   if changes and args.publish:
    files=publish(stage,changes,remote,base)
    delivery(stage,files)

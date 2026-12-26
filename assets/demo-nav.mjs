@@ -25,8 +25,8 @@ function cleanup(){for(const id of ['hdi-demo-banner','hdi-demo-years','hdi-demo
 function augment(state){if(!main||!state?.meetings.length||code&&code!==state.council)return;stylesheet();if(document.getElementById('hdi-demo-banner'))return;
  const b=banner(state);main.prepend(b);
  if(code===state.council){const existing=main.querySelector('.yearnav');if(existing){existing.hidden=true;existing.classList.add('hdi-demo-original-yearnav');}b.after(nav(state));if(top){const hero=main.querySelector('.hero');const section=topSection(state);(hero||b).after(section);
-  const yearsHeading=Array.from(main.querySelectorAll('h2')).find(h=>h.textContent.includes('年から探す（2023～2025年）'));
-  if(yearsHeading){yearsHeading.dataset.demoOriginalText=yearsHeading.textContent;yearsHeading.textContent='年から探す（2023～2026年）';const grid=yearsHeading.parentElement.querySelector('.grid');if(grid){const tile=a('',councilURL(state.council,'2026/'),'tile');tile.id='hdi-demo-year-tile';tile.append(el('span','試験追加','label'),el('strong','2026年'),el('span',state.meetings.length+'件の試験登録　→'));grid.prepend(tile);}}
+  const yearsHeading=Array.from(main.querySelectorAll('h2')).find(h=>h.textContent.startsWith('年から探す（'));
+  if(yearsHeading){yearsHeading.dataset.demoOriginalText=yearsHeading.textContent;yearsHeading.textContent='年から探す（'+firstPublicYear(code)+'～2026年）';const grid=yearsHeading.parentElement.querySelector('.grid');if(grid){const tile=a('',councilURL(state.council,'2026/'),'tile');tile.id='hdi-demo-year-tile';tile.append(el('span','試験追加','label'),el('strong','2026年'),el('span',state.meetings.length+'件の試験登録　→'));grid.prepend(tile);}}
   if(code==='47350'){const guide=hero?.querySelector('p');if(guide){guide.dataset.demoOriginalText=guide.textContent;guide.textContent='収録期間：2023年〜2026年（公開3年分＋試験追加1年）。必要な期間や会議種別で絞り込めます。';}const count=Array.from(main.querySelectorAll('.kpi')).find(k=>k.querySelector('span')?.textContent==='収録年')?.querySelector('strong');if(count){count.dataset.demoOriginalText=count.textContent;count.textContent='4';}}
  }}
 }

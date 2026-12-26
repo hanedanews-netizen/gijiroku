@@ -1,5 +1,18 @@
 import {wordTables,inspectPage,review,summary} from './layout-check.mjs';
 import {inspectSpeakers,speakerNotice} from '../assets/demo-speakers.mjs?v=source3';
+import {identify} from '../assets/council-identity.mjs';
+const practiceFiles=new Set(['dc8552dc40dc74150f11aba676f29bf1b6511464c687b6ba9bb6684ed1e21889','0d45cb848aca1a067dcf64f3d3e7c87628aa2460926bb783d0af0fa75fc08dd5']);
+function checkCouncil(sha,text,title=''){
+ const code=$('council').value;
+ const owners=new Set(Object.entries(window.realSamples).filter(([,v])=>v.files?.some(f=>f.sha===sha)).map(([c])=>c));
+ if(Object.hasOwn(window.officialSamples,sha))owners.add('47350');
+ if(sha===nakaHash)owners.add('47328');
+ ensure(owners.size<=1,'複数の議会に紐付いたファイルです。');
+ const practice=practiceFiles.has(sha)||Object.hasOwn(window.practiceSamples,sha);
+ const result=identify({mode:'demo',code,text,title,sha,sampleOwner:[...owners][0]||(practice?code:null)});
+ ensure(result.status==='pass',(result.status==='reject'?'議会不一致':'議会照合保留')+'：'+result.reason+'。登録先と公式原本を確認してください。');
+ return practice?'練習用ファイルの照合済み':result.reason;
+}
 function checkNames(item){
  const result=inspectSpeakers(item.text,{council:$('council').value,pdf:item.ext==='pdf'});
  return result;
@@ -51,7 +64,7 @@ function sourceLinks(){
  }else if(!catalog.files.length){
  const btn=node('button','架空のWordで追加・更新を体験');btn.type='button';btn.onclick=()=>importFiles(async()=>{
  const text='【操作練習用・架空の会議録】\\n令和8年3月5日 第1回定例会\\n○議長（練習議長）　これより本会議を開きます。\\n○１番（練習議員）　図書館の開館時間について、委員員会での検討結果を伺います。\\n○町長（練習町長）　次の会議で報告します。'.replaceAll('\\n','\n');
- return [new File([makeWord(text)],'令和8年第1回定例会.docx')]},false);opts.append(btn,node('p','架空の練習文書です。実際の会議録は下のファイル選択から読み込めます。'));
+ const sample=new File([makeWord(text)],'令和8年第1回定例会.docx');practiceFiles.add(await digest(new Uint8Array(await sample.arrayBuffer())));return [sample]},false);opts.append(btn,node('p','架空の練習文書です。実際の会議録は下のファイル選択から読み込めます。'));
  }
  if(catalog.note&&code!=='47328')opts.append(node('p',catalog.note,'warn'));
  for(const f of catalog.files){
@@ -133,6 +146,7 @@ async function importFiles(getFiles,training=false,expected=null){
     ensure(![...pending,...meetings].some(x=>x.sha===sha),'同じファイルはすでに読み込まれています。');
     const extracted=ext==='docx'?await docx(bytes):await pdf(bytes,e);const text=extracted.text;alive(e);
     ensure(text.trim().length>=30&&text.length<=3000000,'抽出本文が少なすぎるか多すぎます。');
+    const identityNote=checkCouncil(sha,text);
     const registeredTables=extracted.tables||[],layoutReport=await review(registeredTables,text);alive(e);
     const meta=infer(text,file.name,sha);const warnings=[];
     const pageReport={version:'20261224-cross1',sourceSha:sha,file:file.name,format:ext,removed:extracted.removed.length,joined:extracted.joined,retained:extracted.retained?.length||0,pending:extracted.uncertain.map(x=>({page:x.page,line:x.line,style:x.style,raw:String(x.raw??'').slice(0,100),signature:x.signature||null,reason:x.reason||'insufficient-evidence',layout:x.layout||null}))};
@@ -144,8 +158,8 @@ async function importFiles(getFiles,training=false,expected=null){
     if(/(.)\1{15,}/u.test(text))warnings.push('同一文字の長い連続があります（罫線等を含む）。');
     if(training){
      const seed=seedOfficialTraining(text);warnings.push('加工した文字は練習用です。元の会議録に誤記があったという意味ではありません。');
-     pending.push({sha,file:file.name,text:seed.text,originalText:seed.text,sourceText:text,realTraining:true,trainingTargets:seed.targets,trainingDiffs:[],sourceTitle:meta.match?meta.title:null,sourceDate:meta.match?meta.date:null,ext,...meta,registeredTables,layoutReport,warnings,pageReport,ack:[],changes:[],initialErrors:seed.targets.length,confirmed:false});
-    }else pending.push({sha,file:file.name,text,originalText:text,ext,...meta,registeredTables,layoutReport,warnings,pageReport,ack:[],changes:[],initialErrors:detectErrors(text).length,confirmed:false});
+     pending.push({identityNote,sha,file:file.name,text:seed.text,originalText:seed.text,sourceText:text,realTraining:true,trainingTargets:seed.targets,trainingDiffs:[],sourceTitle:meta.match?meta.title:null,sourceDate:meta.match?meta.date:null,ext,...meta,registeredTables,layoutReport,warnings,pageReport,ack:[],changes:[],initialErrors:seed.targets.length,confirmed:false});
+    }else pending.push({identityNote,sha,file:file.name,text,originalText:text,ext,...meta,registeredTables,layoutReport,warnings,pageReport,ack:[],changes:[],initialErrors:detectErrors(text).length,confirmed:false});
    }catch(err){if(e===epoch)errors.push(file.name+'：'+err.message);}
   }
  }catch(err){if(e===epoch)errors.push(err.message);}
@@ -273,6 +287,7 @@ function renderReview(){
  if(!busy&&/^確認待ち|^$/.test($('status').textContent))$('status').textContent=pending.length?'確認待ち '+pending.length+' 件。':'';
  for(const item of pending){
   const box=node('div',null,'review-card'+(item.practice?' practice':''));box.dataset.sha=item.sha;
+  box.append(node('p','議会照合　'+(item.identityNote||'登録時に再確認')));
   if(item.sha===nakaHash)box.append(node("p",nakaNotice,"warn"));else if(item.realTraining)box.append(node('span','公式原本を使用した訂正練習｜誤記はシステムが意図的に追加','practice-label'));else if(item.practice)box.append(node('span','架空の練習データ・実在の議事録ではありません','practice-label'));
   box.append(node('h3',item.file),node('p',item.realTraining?(item.match?'公式原本のSHA-256一致・練習誤記をブラウザ内で生成':'読み込んだ原文を基準に練習誤記を生成（公式原本かは利用者確認）'):item.practice?(item.reimported?'架空の練習データ・本文から会議情報を推定しました。':'練習用原本の照合済み・会議名と開催日を自動設定'):item.match?'公式原本のSHA-256一致・会議名と開催日を自動設定':'本文から会議情報を推定しました。',(item.match||item.practice)?'':'warn'),node('p','抽出文字数：'+item.originalText.length.toLocaleString()+'字'+(item.warnings.length?'｜読み込み時の注意：'+item.warnings.join('／'):'')));
   const inspected=checkNames(item);
@@ -318,6 +333,7 @@ function renderReview(){
   }
   final.append(button(mismatch?'誤記入りの本文で2026年に試験登録':'訂正済み本文で2026年に登録',async()=>{
    try{
+    checkCouncil(item.sha,item.text,title.value);
     ensure(unresolvedErrors(item).length===0,'未確認のERR候補があります。');
     if(trainingMismatch(item))ensure(item.realTraining&&item.trainingTargets.length===0&&mismatchCheck?.checked&&item.mismatchConfirmed,'原本と異なる試験データとして登録する確認が必要です。');
     else ensure(exactTrainingMatch(item),'原文との照合が完了していません。');
