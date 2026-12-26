@@ -44,6 +44,9 @@ def generate(folder):
   nav=''.join('<a href="'+link+(k+'/' if k else '')+'"'+(' aria-current="page"' if k==sub or not k and sub in years else '')+'>'+l+'</a>'for k,l in routes.items())
   styles=''.join(f'<link rel="stylesheet" href="{assets}{f}.css?v=uniform1">' for f in ['style','council-catalog','demo-session','archive','council-profile'])
   scripts=''.join(f'<script type="module" src="{assets}{m}.mjs?v=uniform1"></script>'for m in (['archive']if archive else ['council-route'] if not sub else [])+['demo-nav'])
+  if c=='47328' and (folder/'pilot.mjs').exists():
+   if sub=='search' or sub in years:styles+='<script type="importmap">{"imports":{"../../assets/find.mjs":"../pilot.mjs"}}</script>'
+   if not sub:body=body.replace('<a href="../update-demo/', '<a href="search/#staff">理事者・部署から探す</a>　<a href="../update-demo/',1)
   robots='<meta name="robots" content="noindex,nofollow,noarchive">' if sub=='2026' else ''
   put(folder/sub/'index.html',f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">{robots}<title>{name}｜{title}</title>{styles}</head><body><a class="skip" href="#main">本文へ</a><header class="mast"><div class="wrap top"><a class="brand" href="{up}"><span class="logo">議</span><div>議会議事録<span>羽田ゆきまさ報道局</span></div></a><nav class="council-menu" aria-label="主要ナビゲーション">{nav}<a href="{up}update-demo/?council={c}">議事録の追加・更新</a></nav></div></header><main id="main" class="wrap">{body}</main>{raw if not sub else ''}<footer class="foot"><div class="wrap">羽田ゆきまさ報道局｜議事録検索システム無償提供プロジェクト・試験公開<br>各議会の公式サイトではありません。</div></footer>{scripts}</body></html>''')
  def hero(t,desc):return f'<section class="hero"><div class="eyebrow">{p}</div><h1>{name}{t}</h1>{desc}</section>'
