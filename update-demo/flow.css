@@ -1,0 +1,18 @@
+.flow,.routebox{padding:clamp(10px,2vw,22px);border:1px solid #a9c5cd;background:#f6fafc;border-radius:12px;overflow-wrap:anywhere;min-width:0}
+.flow h3,.routebox h3{color:#113e52;margin:6px 0}
+.flow .progress{display:flex;flex-wrap:wrap;list-style:none;gap:5px;padding:0}
+.flow .progress li{border-radius:5px;padding:5px 9px;color:#344b60;background:#e1eaf0;font-size:.88rem}
+.flow .progress .now{background:#104c67;color:white}
+.flow .progress .done{background:#d6f1e6;color:#174c40}
+.flow .done:before{content:"✓ "}
+.flow-status{font-weight:700;color:#0b4e53}
+.flow .mail{background:white;padding:14px;margin:14px 0;border-left:4px solid #176d7d}
+.flow-note{font-size:.9rem;color:#465d68}
+.flow summary,.routebox summary{cursor:pointer;color:#124866;font-weight:bold}
+.flow > label,.routebox label{display:block;margin:12px 0}
+.flow textarea,.flow > label select,.routebox select{display:block;max-width:100%;width:100%;padding:9px;font:inherit;background:white;color:#16374a;border:1px solid #678492;border-radius:6px}
+.flow > button,.routebox button{margin:4px 5px 4px 0;white-space:normal}
+.flow pre{max-height:44vh;white-space:pre-wrap;overflow:auto}
+.flow > details{margin:10px 0;min-width:0;overflow:auto}
+.flow input[type=checkbox]{width:auto}
+.flow-body,.flow{scroll-margin-top:24px}

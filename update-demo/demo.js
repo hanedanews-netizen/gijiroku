@@ -1,3 +1,4 @@
+import {begin,settings,draw} from './flow.mjs?v=1';
 import {inspectDate} from '../assets/meeting-date.mjs';
 import {wordTables,inspectPage,review,summary} from './layout-check.mjs';
 import {inspectSpeakers,speakerNotice} from '../assets/demo-speakers.mjs?v=source3';
@@ -61,7 +62,7 @@ function sourceLinks(){
    return [new File([bytes],'中城村議会_AI作成_偽の議事録_20260303.docx')];
   },false);};
   const download=link('練習用Wordを保存（AI作成・偽の議事録）',file);download.download='中城村議会_AI作成_偽の議事録_20260303.docx';
-  opts.prepend(node('h3','中城村議会｜令和８年３月の一般質問・条例審議を体験'),node('p',nakaNotice,'warn'),btn,node('p','通学路・避難経路・観光案内に関する一般質問と、新旧対照表を収録。誤記練習モードは解除されます。'),download,node('hr'));
+  opts.prepend(node('h3','中城村議会｜令和８年３月の一般質問・条例審議を体験'),node('p','原稿確認後、担当者・上司・議員を切り替え、模擬メール、差戻し、再承認、最終決裁、掲載まで体験できます。'),node('p',nakaNotice,'warn'),btn,node('p','通学路・避難経路・観光案内に関する一般質問と、新旧対照表を収録。誤記練習モードは解除されます。'),download,node('hr'));
  }else if(!catalog.files.length){
  const btn=node('button','架空のWordで追加・更新を体験');btn.type='button';btn.onclick=()=>importFiles(async()=>{
  const text='【操作練習用・架空の会議録】\\n令和8年3月5日 第1回定例会\\n○議長（練習議長）　これより本会議を開きます。\\n○１番（練習議員）　図書館の開館時間について、委員員会での検討結果を伺います。\\n○町長（練習町長）　次の会議で報告します。'.replaceAll('\\n','\n');
@@ -283,6 +284,20 @@ function pageReportPanel(item){
  },'secondary'));return d;
 }
 function focusReview(item){const card=Array.from($('review').children).find(el=>el.dataset.sha===item.sha);card?.querySelector('.err-panel h4')?.scrollIntoView({block:'nearest'});}
+function persistReview(item,next){
+ ensure(active()&&pending.includes(item),'この原稿の体験は終了しました。')
+ const list=pending.map(x=>x===item?next:x)
+ saveState($('council').value,deadline,meetings,list)
+ pending=list;renderReview()
+ const card=Array.from($('review').children).find(c=>c.dataset.sha===item.sha)
+ if(card)(card.querySelector('.flow')||card).scrollIntoView({block:'start'})
+}
+function postMeeting(item){
+ const {flow,priorFlow,...publicItem}=item
+ const record=compactMeeting({...publicItem,registeredAt:Date.now()}),nextMeetings=[...meetings,record],nextPending=pending.filter(x=>x!==item)
+ saveState($('council').value,deadline,nextMeetings,nextPending)
+ meetings=nextMeetings;pending=nextPending;selected=null;location.assign(councilURL($('council').value))
+}
 function renderReview(){
  const r=$('review');r.replaceChildren();
  if(!busy&&/^確認待ち|^$/.test($('status').textContent))$('status').textContent=pending.length?'確認待ち '+pending.length+' 件。':'';
@@ -291,6 +306,33 @@ function renderReview(){
   box.append(node('p','議会照合　'+(item.identityNote||'登録時に再確認')));
   if(item.sha===nakaHash)box.append(node("p",nakaNotice,"warn"));else if(item.realTraining)box.append(node('span','公式原本を使用した訂正練習｜誤記はシステムが意図的に追加','practice-label'));else if(item.practice)box.append(node('span','架空の練習データ・実在の議事録ではありません','practice-label'));
   box.append(node('h3',item.file),node('p',item.realTraining?(item.match?'公式原本のSHA-256一致・練習誤記をブラウザ内で生成':'読み込んだ原文を基準に練習誤記を生成（公式原本かは利用者確認）'):item.practice?(item.reimported?'架空の練習データ・本文から会議情報を推定しました。':'練習用原本の照合済み・会議名と開催日を自動設定'):item.match?'公式原本のSHA-256一致・会議名と開催日を自動設定':'本文から会議情報を推定しました。',(item.match||item.practice)?'':'warn'),node('p','抽出文字数：'+item.originalText.length.toLocaleString()+'字'+(item.warnings.length?'｜読み込み時の注意：'+item.warnings.join('／'):'')));
+  const naka=$('council').value==='47328'
+  if(naka&&item.flow){
+   draw(box,item,{button,save:flow=>persistReview(item,{...item,flow}),
+    preview:target=>{const pane=node('div');target.append(pane);mountReader({...item,council:'47328'},pane,node('div'))},
+    revise:async text=>{
+     ensure(text.trim(),'本文の入力が必要です。')
+     if(item.sha===nakaHash)ensure(text.includes('AIが作成した偽の議事録')&&text.includes('【AI創作】'),'架空の議事録の注意書きを残してください。')
+     const changed=text!==item.text
+     const next={...item,text,confirmed:false,mismatchConfirmed:false,priorFlow:item.flow,flow:null,ack:changed?[]:item.ack}
+     if(changed){
+      next.initialErrors=detectErrors(text).length
+      next.changes=[...item.changes,{rule:'回覧',type:'差戻し',before:item.text.length+'字',after:text.length+'字',status:'訂正'}]
+     }
+     next.layoutReport=await review(next.registeredTables,text)
+     persistReview(item,next)
+    },
+    publish:()=>{
+     const f=item.flow
+     ensure(active()&&pending.includes(item)&&f.index===f.steps.length-1&&!f.back&&f.role==='事務局担当者'&&item.confirmed,'決裁状況を確認してください。')
+     ensure(!meetings.some(m=>m.date===item.date&&m.title===item.title),'同名・同日会議が登録済みです。')
+     checkCouncil(item.sha,item.text,item.title)
+     ensure(!unresolvedErrors(item).length,'未処理の候補があります。')
+     postMeeting(item)
+    }})
+   r.append(box);continue
+  }
+  if(naka&&item.priorFlow)box.append(node('p','差戻し理由　'+item.priorFlow.reason+'　／　再検査後は全員の再承認が必要です。','warn'))
   const inspected=checkNames(item);
   box.append(node('p','発言者の検査　発言 '+inspected.speeches+'件 ｜ 氏名を分離 '+inspected.named+'件'));
   if(speakerNotice(inspected))box.append(node('p',speakerNotice(inspected),'warn'));
@@ -314,7 +356,7 @@ function renderReview(){
   const tl=node('label','会議名'),dl=node('label','開催日');tl.append(title);dl.append(date);if(item.realTraining&&item.match){title.readOnly=true;date.readOnly=true;}box.append(tl,dl);if(item.realTraining&&item.url)box.append(link('公式原本を確認',item.url,true));box.append(errPanel(item));
   const remaining=unresolvedErrors(item);
   if(remaining.length){
-   const original=node('details');original.append(node('summary',item.realTraining?'練習用加工本文（意図的な誤記あり）':'読み込んだ原文（訂正前）'),node('pre',item.originalText));box.append(original,node('p','未確認のERR候補があるため、訂正済みWordの出力と試験登録はまだできません。','small-note'),button('取り消す',()=>{pending=pending.filter(x=>x!==item);renderReview();},'secondary'));r.append(box);continue;
+   const original=node('details');original.append(node('summary',item.realTraining?'練習用加工本文（意図的な誤記あり）':'読み込んだ原文（訂正前）'),node('pre',item.originalText));box.append(original,node('p','未確認のERR候補があるため、訂正済みWordの出力と試験登録はまだできません。','small-note'),button('取り消す',()=>{pending=pending.filter(x=>x!==item);if($('council').value==='47328')saveState('47328',deadline,meetings,pending);renderReview();},'secondary'));r.append(box);continue;
   }
   const mismatch=trainingMismatch(item),final=node('section',null,'final-review'+(mismatch?' mismatch-final':''));final.append(node('h4','訂正後の本文を確認'));
   const body=trainingBody(item),detail=node('details');detail.open=true;detail.append(node('summary','訂正後の全文（'+item.text.length.toLocaleString()+'字）'),body.pre);
@@ -332,10 +374,21 @@ function renderReview(){
    mismatchCheck=node('input');mismatchCheck.type='checkbox';mismatchCheck.checked=!!item.mismatchConfirmed;mismatchCheck.onchange=()=>{item.mismatchConfirmed=mismatchCheck.checked;};
    const mc=node('label',null,'mismatch-confirm');mc.append(mismatchCheck,document.createTextNode(' 原文と異なる誤記入りの試験データとして登録することを確認しました'));final.append(mc);
   }
-  final.append(button(mismatch?'誤記入りの本文で2026年に試験登録':'訂正済み本文で2026年に登録',async()=>{
+  const route=naka&&!item.priorFlow?settings(final,item):null
+  final.append(button(naka?(item.priorFlow?'修正版を再回覧する':'担当者として回覧を開始'):mismatch?'誤記入りの本文で2026年に試験登録':'訂正済み本文で2026年に登録',async()=>{
    try{
-    const auditDate=inspectDate({year:2026,date:date.value,title:title.value,text:item.sourceText||item.originalText||item.text});
+    const heading=text=>{
+     if(item.sha!==nakaHash)return text
+     const m=text.match(/開議\s*(令和[８8]年[３3]月[３3]日[（(]火[）)])/u)
+     ensure(m&&date.value==='2026-03-03','練習原稿の開議日を確認してください。')
+     return m[1]
+    }
+    const auditDate=inspectDate({year:2026,date:date.value,title:title.value,text:heading(item.sourceText||item.originalText||item.text)});
     ensure(!auditDate.errors.length,auditDate.errors.join('。')+'。原本の開催日を確認してください。');
+    if(naka){
+     const current=inspectDate({year:2026,date:date.value,title:title.value,text:heading(item.text)})
+     ensure(!current.errors.length,current.errors.join('。'))
+    }
     checkCouncil(item.sha,item.text,title.value);
     ensure(unresolvedErrors(item).length===0,'未確認のERR候補があります。');
     if(trainingMismatch(item))ensure(item.realTraining&&item.trainingTargets.length===0&&mismatchCheck?.checked&&item.mismatchConfirmed,'原本と異なる試験データとして登録する確認が必要です。');
@@ -349,11 +402,12 @@ function renderReview(){
     checkNames(item);
     item.layoutSummary=summary(item);
     makeWord(item.text);item.title=title.value.trim();item.date=date.value;item.registeredAt=Date.now();item.registeredMismatch=trainingMismatch(item);
-    const record=compactMeeting(item),nextMeetings=[...meetings,record],nextPending=pending.filter(x=>x!==item);
-    saveState($('council').value,deadline,nextMeetings,nextPending);
-    meetings=nextMeetings;pending=nextPending;selected=null;location.assign(councilURL($('council').value));
+    if(naka){
+     const flow=begin(item.priorFlow,item.priorFlow?.steps||route())
+     persistReview(item,{...item,priorFlow:undefined,flow})
+    }else postMeeting(item)
    }catch(err){error.textContent=err.message;}
-  },mismatch?'test-register':undefined),button('取り消す',()=>{pending=pending.filter(x=>x!==item);renderReview();},'secondary'),error);
+  },mismatch?'test-register':undefined),button('取り消す',()=>{pending=pending.filter(x=>x!==item);if($('council').value==='47328')saveState('47328',deadline,meetings,pending);renderReview();},'secondary'),error);
   box.append(final);r.append(box);
  }
 }
