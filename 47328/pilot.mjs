@@ -1,3 +1,4 @@
+import readings from './readings.mjs'
 import ledger from './history.mjs';
 import staff from '../assets/staff.mjs';
 import {splitSpeeches} from '../assets/demo-speakers.mjs?v=source3';
@@ -20,7 +21,7 @@ function parts(r,d){
  const rows=blocks.filter(b=>b.type==='speech').map(b=>{
   let role=trim(b.role),name=clean(b.name||b.personName)
   if(!name){let m=role.match(/^(.{2,6}?)(副?[町村市]長|副?議長|教育長|議員)$/);if(m){name=m[1];role=m[2]}}
-  return {name,role,body:text.slice(b.headerEnd,b.end),pos:b.start,member:rep(role)}
+  return {name,role,body:text.slice(b.headerEnd,b.end),pos:b.start,bodyStart:b.headerEnd,member:rep(role)}
  })
  index.set(d,rows);return rows
 }
@@ -36,11 +37,19 @@ export function finder({host,code,rows,load,url,status,list,form,input,year,kind
  .find-hit{background:white;color:#193349;padding:16px;border:1px solid #d1dee8;border-radius:10px;overflow-wrap:anywhere;margin:.6em 0}.find-hit a{color:#085585;text-decoration:underline}.find-hit h3{font-size:17px;margin:0}.find-hit p{white-space:pre-wrap;line-height:1.9}.find-hit mark{color:#312600;background:#ffefa8}
  @media print{.hdi-find,.find-hit button,.no-print{display:none!important}.find-hit.hide-print{display:none}}
  `
+ const lab=add(panel,'details');lab.id='research'
+ add(lab,'summary','発言の比較・調査　｜　条件式・複数人・資料作成')
+ lab.ontoggle=async()=>{if(!lab.open||lab.dataset.started)return
+ lab.dataset.started='1'
+ try{await (await import('./research.mjs')).mount({lab,rows,load,url,parts,ledger,add,button,link,field,trim,units,download,style})}
+ catch(e){add(lab,'p','調査機能の読込に失敗しました。再読み込みしてください。');console.error(e)}}
+ if(/^#research(\/|$)/.test(location.hash)){lab.open=true;requestAnimationFrame(()=>lab.scrollIntoView())}
  const db=staff[code]||{};let mode=1,people=[],current=[],proof=''
  const tabs=add(panel,'div'),basic=add(panel,'div'),adv=add(panel,'div')
  basic.className=adv.className='fields'
  function field(parent,label,options,type='text'){
   let l=add(parent,'label',label),f=add(l,options?'select':'input')
+  f.setAttribute('aria-label',label)
   if(options)for(let v of options)f.add(new Option(v||'すべて',v))
   else {f.type=type;f.maxLength=180}
   return f
@@ -162,6 +171,7 @@ export function finder({host,code,rows,load,url,status,list,form,input,year,kind
   }
   const cmp=(a,b)=>a.localeCompare(b,'ja')
   for(let n of [...members].sort((a,b)=>Number(current.includes(b))-Number(current.includes(a))||cmp(a,b)))mem.add(new Option((current.includes(n)?'〇 ':'')+n,n))
+  for(let o of mem.options)if(readings[o.value])o.label=o.text+'（'+readings[o.value]+'）'
   let list=[...names].map(([n,rs])=>[n,rs,Math.min(...rs.map(rank))]).sort((a,b)=>a[2]-b[2]||cmp(a[0],b[0]))
   for(let [n,rs] of list)exec.add(new Option(n+' ｜ '+rs.sort((a,b)=>rank(a)-rank(b)).join('・'),n))
   const opts=make('datalist');opts.id='suggest-roles';dept.setAttribute('list',opts.id);adv.append(opts)
@@ -194,6 +204,7 @@ export function finder({host,code,rows,load,url,status,list,form,input,year,kind
   }catch{note.textContent='人物候補を取得できません。氏名の入力で検索できます。'}
  }
  setup()
+ function paused(){try{return localStorage.getItem('nakalab:pause')==='true'}catch{return true}}
  const recent=add(panel,'details'),recentList=make('div')
  add(recent,'summary','検索履歴（このページを開いている間）');recent.append(recentList)
  const favourites=add(tools,'select');favourites.setAttribute('aria-label','保存した条件')
@@ -209,19 +220,20 @@ export function finder({host,code,rows,load,url,status,list,form,input,year,kind
  function redraw(){items.replaceChildren();let data=read('notes')
   add(items,'p',data.length+'件。共有端末では利用後に削除してください。')
   button(items,'発言集CSV',()=>download([['会議','役職','氏名','本文','原本','メモ'],...data]))
-  data.forEach((x,i)=>{let p=add(items,'p',x[0]+' '+x[2]+' '+x[3].slice(0,65)+' ／ '+x[5]);button(p,'削除',()=>{data.splice(i,1);save('notes',data);redraw()})})
+  data.forEach((x,i)=>{let p=add(items,'p',x[0]+' '+x[2]+' '+x[3].slice(0,65)+' ／ '+x[5]);for(const [t,j] of [['↑',i-1],['↓',i+1]])if(data[j])button(p,t,()=>{[data[i],data[j]]=[data[j],data[i]];save('notes',data);redraw()})
+ button(p,'削除',()=>{data.splice(i,1);save('notes',data);redraw()})})
  }
  redraw()
  let ticket=0
  async function run(){
   let token=++ticket;stop();timelineView()
-  let detail=mode===2,ma=mode!==0&&trim(member.value||mem.value),of=detail&&trim(officer.value||exec.value),job=detail&&rankSel.value,group=detail&&norm(dept.value),type=detail&&side.value
+  let detail=mode===2,ma=mode!==0&&(Object.keys(readings).find(n=>readings[n]===trim(member.value))||trim(member.value||mem.value)),of=detail&&trim(officer.value||exec.value),job=detail&&rankSel.value,group=detail&&norm(dept.value),type=detail&&side.value
   let scope=mode?unit.selectedIndex:0,op=mode?logic.selectedIndex:0
   let individual=ma||of||detail&&(exact.value||section.value)||group||job||type||scope===1||detail&&mention.value
   let extra=detail&&(also.selectedIndex||more.value||dict.value||title.value||exclude.value||from.value||to.value||sort.selectedIndex)
   if(input.value||ma||of||job||group){
    let snap=snapshot(),caption=[input.value,ma,of,job,group,year.value,kind.value].filter(Boolean).join(' ／ ')
-   if(recentList.firstChild?.textContent!==caption){let saved=button(recentList,caption,()=>{set(snap);run()});recentList.prepend(saved);if(recentList.children.length>15)recentList.lastChild.remove()}
+   if(!paused()&&recentList.firstChild?.textContent!==caption){let saved=button(recentList,caption,()=>{set(snap);run()});recentList.prepend(saved);if(recentList.children.length>15)recentList.lastChild.remove()}
   }
   if(!individual&&!op&&!extra&&(mode||(!kind.value&&!year.value))){return standard()}
   list.replaceChildren()
