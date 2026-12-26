@@ -1,4 +1,4 @@
-import {setupTables,insertTables} from './table-layout.mjs?source=3';
+import {setupTables,insertTables} from './table-layout.mjs?source=4';
 import {readingFlow} from './reading-flow.mjs?v=1';
 import './seat-identity.js?v=20261225-seat3';
 import './transcript-views.js?v=20261225-bubble';

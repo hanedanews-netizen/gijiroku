@@ -1,3 +1,4 @@
+import {supplement} from './supplement.mjs';
 import {borders} from './source-borders.mjs';
 import {extra} from './extra-tables.mjs';
 async function loadData(dir,hash){
@@ -57,7 +58,7 @@ export function locate(text,items){
   if(full.length<6)continue;
   let pos=compact.indexOf(full,cursor),exact=pos>=0;
   if(!exact){
-   if(x.rows||x.k==='aligned')continue;
+   if(x.rows||x.k==='aligned'||x.k==='continuation')continue;
    if(ordered&&x.k==='compare'){
     const at=headings[changes.indexOf(x)].index;
     if(at>=cursor){x.start=x.end=map[at];cursor=at+6;continue}
@@ -189,13 +190,27 @@ export function draw(x,label){
  }
  return pic;
 }
-function name(x){if(x.k==='aligned')return '列配置 ｜ PDF '+x.p+'頁';if(x.rows)return '表 ｜ 掲載開始頁 '+x.p;return (x.k==='compare'?'新旧対照表':x.k==='speech'?'発言欄':'表')+' ｜ PDF '+x.p+'頁'}
+function name(x){if(x.k==='continuation')return '表（続き） ｜ PDF '+x.p+'頁';if(x.k==='aligned')return '列配置 ｜ PDF '+x.p+'頁';if(x.rows)return '表 ｜ 掲載開始頁 '+x.p;return (x.k==='compare'?'新旧対照表':x.k==='speech'?'発言欄':'表')+' ｜ PDF '+x.p+'頁'}
 function figure(x,url){
  const wrap=elem('span');wrap.className='mt-figure';const head=elem('span');head.className='mt-head';
  const caption=elem('strong',name(x)),link=elem('a',x.rows?'公式Web本文':x.img?'公式PDFを開く':'公式PDFで照合');
  link.href=x.rows?url:url.split('#')[0]+'#page='+x.p;link.target='_blank';link.rel='noopener noreferrer';
  const scroller=elem('span');scroller.className='mt-scroll';scroller.tabIndex=0;
  const zoom=elem('button','拡大');zoom.type='button';zoom.onclick=()=>{zoom.textContent=scroller.classList.toggle('mt-zoom')?'元の倍率':'拡大'};
+ if(x.note){
+  const toggle=elem('button','原本の切り出しを表示');toggle.type='button';
+  const note=elem('small',x.note);
+  toggle.onclick=()=>{
+   const original=scroller.dataset.original!=='1',part=original?x.original:x;
+   scroller.dataset.original=original?'1':'0';
+   scroller.style.setProperty('--mt-width',Math.ceil(part.w*1.6)+'px');
+   scroller.style.setProperty('--mt-ratio',part.w+'/'+part.h);
+   scroller.replaceChildren(draw(part,name(x)));
+   toggle.textContent=original?'調整版を表示':'原本の切り出しを表示';
+   note.textContent=original?'公式PDFの元の切り出し':x.note;
+  };
+  head.append(note,toggle);
+ }
  head.append(caption,zoom,link);wrap.append(head,scroller);
  function paint(){
   if(scroller.firstChild)return;
@@ -212,29 +227,41 @@ function figure(x,url){
  return wrap;
 }
 export function setupTables(m,root,transcript,refresh){
- const ext=extra[m.layoutKey];
- const info=layouts[m.layoutKey];if(!m.pdfUrl||(!(ext&&ext[1]===m.layoutHash)&&!(info&&info[2]===m.layoutHash)))return null;
+ const ext=extra[m.layoutKey],sup=supplement[m.layoutKey];
+ const verified=sup&&sup[1]===m.layoutHash;
+ const info=layouts[m.layoutKey];if(!m.pdfUrl||(!verified&&!(ext&&ext[1]===m.layoutHash)&&!(info&&info[2]===m.layoutHash)))return null;
  if(!document.querySelector('link[data-mt]')){const css=elem('link');css.dataset.mt='1';css.rel='stylesheet';css.href=new URL('./table-layout.css?source=2',import.meta.url);document.head.append(css)}
  const panel=elem('div');panel.className='mt-panel';root.insertBefore(panel,transcript);
  panel.textContent='表を準備中…';
  const state={spans:[],url:m.pdfUrl};
  (async()=>{
-  const [primary,more]=await Promise.allSettled([
+  const [primary,more,patch]=await Promise.allSettled([
    info&&info[2]===m.layoutHash?loadData('layout',info[0]):[],
-   ext&&ext[1]===m.layoutHash?loadData('layout2',ext[0]):{}
+   ext&&ext[1]===m.layoutHash?loadData('layout2',ext[0]):{},
+   verified?loadData('layout3',sup[0]):{}
   ]);
   if(!root.isConnected)return;
   const old=primary.value||[],added=more.value?.[m.layoutKey]||[];
+  const delta=patch.value?.[m.layoutKey];
+  if(delta){
+   for(const fix of delta.fix){
+    const matches=old.filter(x=>x.img&&x.p===fix.p);
+    if(matches.length===1)Object.assign(matches[0],{original:{...matches[0]}},fix);
+   }
+  }
+  const restored=delta?.add||[];
   const styles=borders[m.layoutHash], tables=added.filter(x=>x.rows);
   if(styles?.length===tables.length)tables.forEach((x,i)=>x.sourceStyle=styles[i]);
-  const incomplete=primary.status==='rejected'||more.status==='rejected';
-  if(!old.length&&!added.length){if(incomplete)throw Error();panel.remove();return}
+  const incomplete=patch.status==='rejected'||primary.status==='rejected'||more.status==='rejected';
+  if(!restored.length&&!old.length&&!added.length){if(incomplete)throw Error();panel.remove();return}
   const web=m.webPages||[];
-  const items=[...old,...added.filter(x=>!x.rows||web.some(page=>page.number===x.p))].sort((a,b)=>a.p-b.p);
+  const items=[...old,...restored,...added.filter(x=>!x.rows||web.some(page=>page.number===x.p))].sort((a,b)=>a.p-b.p);
   if(!items.length){panel.remove();return}
   // Keep old source locations independent of the newly detected column regions.
   locate(m.text,old);
   locate(m.text,added.filter(x=>!x.rows));
+  // Never suppress transcript content on an approximate match.
+  locate(m.text,restored.slice().sort((a,b)=>a.p-b.p));
   let offset=0;
   for(const page of web){
    const selected=items.filter(x=>x.rows&&x.p===page.number);

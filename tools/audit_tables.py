@@ -66,6 +66,12 @@ def tables():
    if web:
     for x,s in zip(web,styles[meet[key]],strict=True):x['sourceStyle']=s
    yield key,items
+def supplements():
+ catalog=index('supplement')
+ for h in sorted(set(x[0] for x in catalog.values())):
+  for k,data in get('layout3',h).items():
+   assert catalog[k]==[h,meet[k]]
+   yield k,data['fix']+data['add']
 if __name__=='__main__':
  import os,sys,threading,http.server,functools
  from playwright.sync_api import sync_playwright
@@ -89,14 +95,16 @@ if __name__=='__main__':
    batch.clear()
    P(sys.argv[1]+'.partial').write_text(json.dumps(issues))
    print(sum(counts.values()),len(issues),flush=True)
-  for k,items in tables():
+  import itertools
+  batches=supplements() if '--supplement' in sys.argv else itertools.chain(tables(),supplements())
+  for k,items in batches:
    seen.add(k)
    for i,x in enumerate(items):
     counts['image' if x.get('img') else x['k']]+=1
     batch.append([k,i,x])
     if len(batch)>=40:flush()
   flush();browser.close()
- assert seen==set(a)|set(b)
+ assert seen==(set(index('supplement')) if '--supplement' in sys.argv else set(a)|set(b)|set(index('supplement')))
  print(counts,collections.Counter(e[4] for e in issues))
  P(sys.argv[1]+'.partial').replace(sys.argv[1])
  sys.exit(bool(issues))
