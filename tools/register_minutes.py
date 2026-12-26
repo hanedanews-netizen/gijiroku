@@ -160,7 +160,7 @@ def extract(raw,first=1,last=None):
 class Local(http.server.SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
 
-def verify(stage,changes):
+def verify(stage,changes,cache):
  with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Local,directory=str(stage))) as server, sync_playwright() as pw:
   threading.Thread(target=server.serve_forever,daemon=True).start()
   try:
@@ -193,6 +193,24 @@ def verify(stage,changes):
     tab.wait_for_selector('.hdi-reader-transcript',timeout=15000)
     result=json.loads(tab.locator('.hdi-reader[data-speaker-audit]').get_attribute('data-speaker-audit'))
     print('speaker-check',x['code'],x['id'],result['speeches'],result['named'],'review',result['issues'],'ambiguous',result['ambiguous'],flush=True)
+    from verify_speeches import compare,decode
+    source=(cache/x['sha256']).read_bytes()
+    require(sha(source)==x['sha256'],'source changed before comparison')
+    pages=decode(source,x['code'])
+    payload=json.loads((stage/'registered'/(x['payload']+'.json')).read_bytes())
+    if payload['format']=='pdf':pages=pages[x['first']-1:x['last']]
+    parts=tab.evaluate(r"""async ([doc,council])=>{
+     const {splitSpeeches}=await import('/assets/demo-speakers.mjs');
+     const pdf=doc.format==='pdf';
+     const text=pdf?(await import('/assets/pdf-page-normalizer.mjs')).normalizePdfPages(doc.pages).text:doc.pages.map(p=>p.text).join('\n\n');
+     return globalThis.HDISeatIdentity.resolve(splitSpeeches(text,{pdf,council}).blocks,{council}).map(b=>
+      [b.type,text.slice(b.start,b.headerEnd),text.slice(b.headerEnd,b.end),b.role||'',b.name||'',b.personName||'',b.seatNumber||0,b.identityStatus||'']);
+    }""",[payload,x['code']])
+    reviewed=list(compare(pages,parts))
+    require(sum(v[1]=='speech' for v in reviewed)==result['speeches'],'speaker count mismatch')
+    flags=[(v[0],v[-1]) for v in reviewed if v[-1]]
+    print('original-check',x['id'],len(flags),flags[:20],flush=True)
+    require(not any(set(f.split('|'))&{'role','seat','name','label','text','join','embedded'} for _,f in flags),'source differences require review')
     if x['tables']:
      tab.wait_for_selector('.mt-panel select')
      require(tab.locator('.mt-panel option').count()==x['tables'],'table index')
@@ -260,7 +278,7 @@ def build(records,cache,stage):
  if changes:
   catalog.sort(key=lambda m:(m['code'],-m['year'],m['title']))
   (folder/'catalog.json').write_bytes(encode(catalog)+b'\n')
-  verify(stage,changes)
+  verify(stage,changes,cache)
  return changes
 
 def git(where,*args):

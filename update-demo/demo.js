@@ -1,13 +1,13 @@
 import {wordTables,inspectPage,review,summary} from './layout-check.mjs';
-import {inspectSpeakers,speakerNotice} from '../assets/demo-speakers.mjs?v=names2';
+import {inspectSpeakers,speakerNotice} from '../assets/demo-speakers.mjs?v=source3';
 function checkNames(item){
  const result=inspectSpeakers(item.text,{council:$('council').value,pdf:item.ext==='pdf'});
  return result;
 }
-import {mountReader} from '../assets/demo-reader.mjs?v=names2';
+import {mountReader} from '../assets/demo-reader.mjs?v=source3';
 import {verifyWordBody} from '../assets/word-integrity.mjs?v=20261225-rusttext2';
 import {initTextRust} from '../assets/rust-text.mjs?v=2';
-import {mountSeatEditor,showSeatReview} from '../assets/seat-editor.mjs?v=20261225-seat3';
+import {mountSeatEditor,showSeatReview} from '../assets/seat-editor.mjs?v=20261226-seat4';
 import {normalizePdfPages,pdfItemsToPage} from '../assets/pdf-page-normalizer.mjs?v=20261225-rusttext2';
 import {detectErrors,unresolvedErrors,applyCorrection,keepOriginal,makeWord,seedOfficialTraining,exactTrainingMatch,alternativeTrainingAnswer} from './err-tools.mjs?v=20261225-rusttext2';
 import {loadState,saveState,clearState,compactMeeting,councilURL,meetingURL} from '../assets/demo-state.mjs?v=c40';

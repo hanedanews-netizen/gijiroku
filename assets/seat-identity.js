@@ -2,10 +2,10 @@
 (function(g){
 'use strict';
 const norm=s=>String(s??'').normalize('NFKC').replace(/\s+/gu,'');
-const number=s=>{const m=norm(s).match(/^(\d{1,3})番(?:議員|委員)?$/u);return m&&+m[1]>0?+m[1]:null;};
+const number=s=>{const m=norm(s).match(/^(\d{1,3})番(?:議員|委員|議長)?$/u);return m&&+m[1]>0?+m[1]:null;};
 const name=s=>{const x=norm(s).replace(/(?:議員|委員|君|さん|氏)+$/u,'');return /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}々〆ヶー]{2,16}$/u.test(x)&&!/(?:議長|委員長|委員|議員|欠席|欠員|匿名|不明|議会|発言者|事務局|全員)$/.test(x)?x:'';};
 const label=(n,r)=>n+(r?' '+r:'');
-const roleFor=(role,kind)=>/委員$/.test(norm(role))?'委員':/議員$/.test(norm(role))?'議員':kind==='committee'?'委員':'議員';
+const roleFor=(role,kind)=>/議長$/.test(norm(role))?'議長':/委員$/.test(norm(role))?'委員':/議員$/.test(norm(role))?'議員':kind==='committee'?'委員':'議員';
 function resolve(blocks,{date=null,kind='unknown',allowLocal=false,changeDay=false,assignments=[],council='',meetingId='',committee=null,committeeSnapshots=[],roleChange=false}={}){
  const candidates=new Map(),names=new Map();
  for(const b of blocks){if(b.type!=='speech')continue;let n=number(b.role),p=name(b.name);if(n&&p){if(!candidates.has(n))candidates.set(n,new Set());candidates.get(n).add(p);if(!names.has(p))names.set(p,new Set());names.get(p).add(n);}}

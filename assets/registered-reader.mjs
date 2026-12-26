@@ -1,4 +1,4 @@
-import {mountReader} from './demo-reader.mjs?v=names2';
+import {mountReader} from './demo-reader.mjs?v=source3';
 import {normalizePdfPages} from './pdf-page-normalizer.mjs';
 const q=new URLSearchParams(location.search),code=q.get('code'),year=q.get('year'),id=q.get('id');
 const get=id=>document.getElementById(id),status=get('status'),list=get('list');

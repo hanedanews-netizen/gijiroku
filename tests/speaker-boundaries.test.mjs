@@ -42,3 +42,23 @@ test('unmarked captions are limited to verified layouts',()=>{
   assert.equal(splitSpeeches(text).speechCount,0);
  }
 });
+test('printed prefixes, repeated chair marks and uncommon roles retain all source characters',()=>{
+ for(const [council,h,name,role] of [
+ ['32202','○布施委員長','布施','委員長'],['29441','上滝新議長','上滝','新議長'],
+ ['20304','○○議長（由井秀樹君）','由井秀樹君','議長'],
+ ['36403','〇議長○議長（米本義博君）','米本義博君','議長'],
+ ['46527','○勝元 隆企画観光課長','勝元隆','企画観光課長'],
+ ['11341','〇総務政策課主任・財政担当（山田太郎）','山田太郎','総務政策課主任・財政担当']]){
+  const text=h+'\n質問します。',p=splitSpeeches(text,{council});
+  const b=p.blocks[0];
+  assert.equal(b.role,role);assert.equal(b.name,name);
+  assert.equal(text.slice(b.headerEnd),'\n質問します。');
+  assert.deepEqual(inspectSpeakers(text,{},p).fields,[]);
+ }
+});
+test('a second office is not a name; preserve the following personal name',()=>{
+ const text='○教育次長（人権推進室長)（山﨑久志） お答えします。';
+ const b=splitSpeeches(text,{council:'20543'}).blocks[0];
+ assert.equal(b.name,'山﨑久志');assert.equal(b.role,'教育次長（人権推進室長)');
+ assert.equal(text.slice(b.headerEnd),' お答えします。');
+});

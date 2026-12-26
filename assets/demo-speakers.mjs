@@ -17,7 +17,7 @@ const printedNames={
 };
 const names=new Map(Object.entries(printedNames).map(([c,s])=>[c,new Set(s.split(' '))]));
 const tight=s=>s.replace(/\s+/gu,'');
-const isHeading=r=>isRole(r)||/(?:課長補佐|補佐|会長|教育次長|局長代理|次長|課長代理|主査|副主幹|室長代理|主事|係長代理|部長代理|統括監|事務長|事務局次長|管理職|統括官|館長|園長|校長|消防長|会計管理者|仮[０-９0-9]+番)$/u.test(r);
+const isHeading=r=>isRole(r)||/(?:課長補佐|補佐|会長|教育次長|局長代理|次長|課長代理|主査|副主幹|室長代理|主事|係長代理|部長代理|統括監|事務長|事務局次長|管理職|統括官|館長|園長|校長|消防長|管理監|座長|分署長|会計管理者|仮[０-９0-9]+番)$/u.test(r);
 const personal=/^[\p{Script=Han}々ヶぁ-ゖァ-ヶ]{1,12}$/u;
 const agenda=/出席|欠席|応招|署名議員|説明員$|職務のため|議事日程|会議に付した|派遣|議長選挙|議案第/;
 function structured(line,council,tail,started){
@@ -53,6 +53,29 @@ function structured(line,council,tail,started){
  if(agenda.test(rest.split(/[（(【\s]/u)[0]))return null;
  // Wraps inside a caption are matched against the original source string.
  const span=rest+tail;
+ if(mark){
+  const dual=span.match(/^([^。、「」()（）\s]{1,25}[（(](?:人権推進室長|定住支援室長|建設水道課長|会計管理者)[）)])[ 　]*[（(]([\p{Script=Han}々ぁ-ゖァ-ヶ 　]{2,18})[）)]/u);
+  if(dual&&isHeading(dual[1].split(/[（(]/)[0])&&!agenda.test(dual[1])&&!/^(?:登壇|降壇|拍手|着席)$/.test(dual[2]))return make(dual[1],tight(dual[2]),dual[0].length);
+  if(rest.startsWith('健康づくり係長（感染対策担当）')){
+   const title='健康づくり係長（感染対策担当）';return make(title,'',title.length);
+  }
+  const job=span.match(/^([^○〇◯●◎◆（(。、「」\n]{1,38}?)[。]?[（(]([\p{Script=Han}々ぁ-ゖァ-ヶ 　\n]{1,22})[）)]/u);
+  if(job){
+   const title=tight(job[1]),who=tight(job[2]);
+   if(!agenda.test(title)&&personal.test(who)&&!/(?:出席|欠席|人|名)$/.test(who)&&
+    (/(?:書記長|グループ長|牧場長|班長|センター長|分署長|主任|主監|管理監|担当|参考人|公述人)$/.test(title)||
+     ['住民環境課','理事兼総務企画課','町民課町','自衛隊対策室','町民'].includes(title)||
+     (job[0].includes('。（')&&isHeading(title))))return make(title,who,job[0].length);
+  }
+  if(council==='46527'){
+   const joined=rest.match(/^(勝元[ 　]+隆|屋[ 　]+浩仁|勝[ 　]+林太郎|則[ 　]+敏光|大司昭二|村山健一郎)(企画観光課長|生活環境課長|建設課長|副町長|大島地区消防組合龍郷消防分署長|島育ち産業館長)(?=\s|$)/u);
+   if(joined)return make(joined[2],tight(joined[1]),joined[0].length);
+  }
+  if(council==='32202'){
+   const caption=rest.match(/^(小寺|品川|福田|岡本|芦谷)(主任主事|指導主事|主事|臨時座長)(?=\s|$)/u);
+   if(caption)return make(caption[2],caption[1],caption[0].length);
+  }
+ }
  const m=span.match(/^([^（(【】)）:：。、○◯〇◆◎●\r\n]{1,36})[（(【]([\p{Script=Han}々ヶぁ-ゖァ-ヶ\s・]{1,32})[）)】]/u);
  if(m){
   const role=tight(m[1]),name=tight(m[2]);
@@ -130,14 +153,41 @@ function explicitProcedure(line){
  // Only standalone, clearly marked stage directions / agenda headings.
  return /^(?:日程第[0-9０-９一二三四五六七八九十]+[.．、\s　]|(?:開会|開議|休憩|再開|散会|閉会)[（(（\s　]|[（(][「『]?(?:異議なし|なし)[」』]?の声あり[）)]$)/u.test(t);
 }
+// Only split literal prefixes observed in these councils. A printed surname
+// stays a surname, never substitute a roster's full name.
+const printedPrefixes={
+ '01520':'高橋秀之 高橋秀明 野々村 村上 深澤 齋賀 佐藤 植村 無量谷 青木 伊藤 西澤 岡田 早坂 角山 島田 岩川 山下 古草 岩田 高橋 新野 斎賀 若本 藤田',
+ '01571':'竹林',
+ '02304':'中川 小鹿 吉田 久慈 木村 稲葉 高田 坂本 乳井 髙田 柿﨑 八木澤 佐藤 高谷 川﨑 森',
+ '29441':'野木康司 上滝義平 下中一平 藤本昌義 山本義史 中井 中西 上滝 西澤 辻内 山本 和田 長谷 土居 澤木 下中 野木 藤本 上',
+ '32202':'西田清久 西田一平 戸津川 佐々木 小川 村木 岡本 柳楽 村武 三浦 川上 牛尾 西田 笹田 上野 芦谷 肥後 大谷 川神 沖田 布施 永見 田畑 足立 遠藤 花田 森谷 岡山 今田 澁谷 串崎',
+ '46490':'浪瀨 新田 鎌田 小吉 笹原 落司 浪瀬 池田 水口',
+ '46525':'伊東さおり',
+ '46527':'竹田泰典 松尾昭宏 迫地政明 里園一樹 加藤寛之 園田徳一 竹山智幸 大吉正一郎 大司直美 碇山和宏 大司孝博 久保岳大 大山輝史 岡江敏幸 川畑進弥'
+};
 export function splitSpeeches(text,{pdf=false,council=""}={}){
  text=String(text??'');
+ const prefixes=printedPrefixes[council]?.split(' ');
  if(council==='32202'&&(!/^[ \t　]*[○〇◯●◆◎]/mu.test(text)||/^[ \t　]*[一-龥々]{1,5}委員長[ \t　]*$/mu.test(text)))council='hamadaPlain';
  const starts=[];let offset=0,multiColumn=false,started=false;
  for(const hit of text.matchAll(/[^\n]*\n|[^\n]+$/g)){
   if(starts.length&&offset<starts.at(-1).headerEnd){offset+=hit[0].length;continue;}
   const line=hit[0].replace(/\r?\n$/,'');
-  const found=marker(line,council,text.slice(offset+line.length,offset+line.length+75),started);
+  let found=marker(line,council,text.slice(offset+line.length,offset+line.length+75),started);
+  if(!found){
+   const duplicate=line.match(/^(?:○|〇議長)(?=○議長[（(])/u);
+   if(duplicate){
+    const next=marker(line.slice(duplicate[0].length),council,text.slice(offset+line.length,offset+line.length+75),started);
+    if(next)found={...next,headerLength:next.headerLength+duplicate[0].length};
+   }
+  }
+  if(found&&!found.name&&prefixes){
+   const token=tight(found.role);
+   const name=prefixes.find(n=>token.startsWith(n)&&isHeading(token.slice(n.length)));
+   if(name&&token!=='佐藤副委員長委員'){
+    found.name=name;found.speaker=name;found.role=token.slice(name.length);found.side=side(found.role);
+   }
+  }
   if(found)started=true;
   // A second real speaker marker on the same PDF line can be two-column extraction.
   // Do not attribute text to speakers if the column order is ambiguous.
@@ -176,11 +226,14 @@ export function speakerCounts(text,blocks){
 
 // Recheck source offsets on both import and display. Uncertain words remain in the body.
 export function inspectSpeakers(text,options={},parsed=splitSpeeches(text,options)){
- const issues=[];let offset=0,named=0;
+ const issues=[],fields=[];let offset=0,named=0;
+ const literal=s=>tight(s||'').normalize('NFKC');
  for(const b of parsed.blocks){
   if(b.start!==offset||b.start>b.headerEnd||b.headerEnd>b.end||b.end>text.length)throw Error('発言範囲の不整合');
   offset=b.end;
   if(b.type!=='speech')continue;
+  const raw=literal(text.slice(b.start,b.headerEnd)),who=literal(b.name),job=literal(b.role);
+  if(!raw.includes(who)||!job||(!raw.includes(job)&&!raw.replace(who,'').includes(job)))fields.push(b.start);
   if(b.name){named++;continue}
   if(!/^(?:(?:副|臨時)?(?:議長|委員長|町長|市長|村長)|教育長|[一-龥]{1,12}課長|[0-9０-９]{1,3}番(?:議員)?)$/u.test(tight(b.role)))continue;
   const rest=text.slice(b.headerEnd,Math.min(b.end,b.headerEnd+32));
@@ -188,9 +241,10 @@ export function inspectSpeakers(text,options={},parsed=splitSpeeches(text,option
   if(/^\s{1,6}(?:[一-龥々髙﨑]{2,6}(?:議員|委員|君|さん)?|[一-龥々髙﨑]{1,4}[ 　][一-龥々髙﨑]{1,4})(?=\s|[：:])/u.test(rest)&&!/^\s*(?:議長|議員|委員長|委員|以上|休憩|開議|再開|事務局長|質問|答弁|異議なし|日程第|次第)(?:\s|$)/u.test(rest))issues.push(b.start);
  }
  if(offset!==text.length)throw Error('発言区間の欠落');
- return {speeches:parsed.speechCount,named,ambiguous:parsed.ambiguous,issues};
+ return {speeches:parsed.speechCount,named,ambiguous:parsed.ambiguous,issues,fields};
 }
 export function speakerNotice(result){
+ if(result.fields?.length)return '発言者欄の原文表記をご確認ください。';
  if(result.ambiguous)return '段組みの発言順を確認してください。';
  if(!result.speeches)return '発言者を自動判別できません。原文をご確認ください。';
  return result.issues.length?'発言者名が本文に残っている可能性があります（'+result.issues.length+'件）。原文をご確認ください。':'';

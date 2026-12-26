@@ -1,4 +1,4 @@
-import {mountReader} from './demo-reader.mjs?v=names2';
+import {mountReader} from './demo-reader.mjs?v=source3';
 import {pdfItemsToPage} from './pdf-page-normalizer.mjs?v=20261225-rusttext2';
 const el=id=>document.getElementById(id),out=el('reading'),msg=el('feedback'),form=el('search'),year=el('year');
 const cards=[...document.querySelectorAll('article[data-year]')];

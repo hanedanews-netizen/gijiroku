@@ -1,8 +1,8 @@
 import {setupTables,insertTables} from './table-layout.mjs?demo=26';
 import {readingFlow} from './reading-flow.mjs?v=1';
-import './seat-identity.js?v=20261225-seat3';
+import './seat-identity.js?v=20261226-seat4';
 import './transcript-views.js?v=20261225-bubble';
-import {splitSpeeches,speakerCounts,inspectSpeakers,speakerNotice} from './demo-speakers.mjs?v=names2';
+import {splitSpeeches,speakerCounts,inspectSpeakers,speakerNotice} from './demo-speakers.mjs?v=source3';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
 const {minutes:modes,normalize,render:renderViews}=globalThis.HDITranscriptViews;
 const format=n=>Number(n).toLocaleString('ja-JP');
@@ -44,9 +44,15 @@ export function mountReader(m,body,controls){
  const note=el('p',null,'hdi-demo-meta hdi-reader-note'),summary=el('div',null,'hdi-reader-counts'),transcript=el('div');root.append(toolbar,note,summary,transcript);
  if(inspection){
   root.dataset.speakerAudit=JSON.stringify(inspection);
-  if(inspection.issues.length){
+  const pending=parsed.blocks.filter(b=>['conflict','role-conflict','unresolved'].includes(b.identityStatus));
+  if(pending.length){
+   const note=el('details');note.append(el('summary','議席番号・役職と氏名の照合保留 '+pending.length+'件'));
+   for(const b of pending.slice(0,20))note.append(el('p',text.slice(b.start,b.headerEnd)));
+   root.append(note);
+  }
+  if(inspection.issues.length||inspection.fields.length){
    const info=el('details');info.append(el('summary',speakerNotice(inspection)));
-   for(const pos of inspection.issues.slice(0,30))info.append(el('p',text.slice(pos,pos+60)));
+   for(const pos of [...inspection.fields,...inspection.issues].slice(0,30))info.append(el('p',text.slice(pos,pos+60)));
    root.insertBefore(info,summary);
   }
  }
