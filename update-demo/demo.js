@@ -1,4 +1,4 @@
-import {begin,settings,draw} from './flow.mjs?v=1';
+import {begin,settings,draw} from './flow.mjs?v=80';
 import {inspectDate} from '../assets/meeting-date.mjs';
 import {wordTables,inspectPage,review,summary} from './layout-check.mjs';
 import {inspectSpeakers,speakerNotice} from '../assets/demo-speakers.mjs?v=source3';
@@ -25,7 +25,7 @@ import {initTextRust} from '../assets/rust-text.mjs?v=2';
 import {mountSeatEditor,showSeatReview} from '../assets/seat-editor.mjs?v=20261226-seat4';
 import {normalizePdfPages,pdfItemsToPage} from '../assets/pdf-page-normalizer.mjs?v=20261225-rusttext2';
 import {detectErrors,unresolvedErrors,applyCorrection,keepOriginal,makeWord,seedOfficialTraining,exactTrainingMatch,alternativeTrainingAnswer} from './err-tools.mjs?v=20261225-rusttext2';
-import {firstPublicYear,loadState,saveState,clearState,compactMeeting,councilURL,meetingURL} from '../assets/demo-state.mjs?v=c80';
+import {COUNCILS,standalone,firstPublicYear,loadState,saveState,clearState,compactMeeting,councilURL,meetingURL} from '../assets/demo-state.mjs?v=flow80';
 const $=id=>document.getElementById(id), MAX=25*1024*1024, TTL=60*60*1000, NS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 let deadline=0, epoch=0, pending=[], meetings=[], selected=null, busy=false, pdfTask=null;
 const downloadUrls=new Set();
@@ -39,10 +39,14 @@ window.practiceSamples ??= {};
 window.practiceSamples[nakaHash]={date:'2026-03-03',title:'【AI作成・偽の議事録】令和8年第2回中城村議会定例会（第2日目）',practice:true};
 Object.assign(window.realSamples,{"01571":{"page":"https://www.town.toyoura.hokkaido.jp/hotnews/detail/00006367.html","files":[]},"20543":{"page":"https://www.vill.takayama.nagano.jp/docs/538546.html","files":[]},"01407":{"page":"https://www.town.niki.hokkaido.jp/section/gikai/irv97600000004s6.html","files":[]},"20451":{"page":"https://www.vill.asahi.nagano.jp/special/asahimuragikai/giketsu_kaigiroku/3957.html","files":[]},"01459":{"page":"https://www.town.biei.hokkaido.jp/administration/parliament/proceedings/proceedings7.html","files":[]},"20304":{"page":"https://www.vill.kawakami.nagano.jp/www/contents/1748241653956/index.html","files":[]},"01664":{"page":"https://town.shibecha.hokkaido.jp/gikai/gijiroku.html","files":[]},"02304":{"page":"https://www.vill.yomogita.lg.jp/sonsei/gikai/gijiroku.html","files":[]},"11341":{"page":"https://www.town.namegawa.saitama.jp/choseijoho/gikai/2236.html","files":[]},"43403":{"page":"https://www.town.ozu.kumamoto.jp/site/ozugikai/19659.html","files":[]},"29441":{"page":"https://www.town.yoshino.nara.jp/gikai/kaigiroku/1570.html","files":[]},"43348":{"page":"https://www.town.kumamoto-misato.lg.jp/soshiki/gikai_jimukyoku/1/1/2/590.html","files":[]},"47327":{"page":"https://www.vill.kitanakagusuku.lg.jp/kakuka/jimukyoku/giji/287.html","files":[]},"46529":{"page":"https://www.town.kikai.lg.jp/gikai/machi/gikai/kaigiroku.html","files":[]},"36403":{"page":"https://www.town.aizumi.lg.jp/gikai/minutes/r6.html","files":[]},"36401":{"page":"https://www.town.matsushige.tokushima.jp/docs/2015112600039/","files":[]},"29343":{"page":"https://www.town.sango.nara.jp/site/gikai/11721.html","files":[]},"29386":{"page":"https://www.vill.mitsue.nara.jp/kurashi/gyosei/gikai/887.html","files":[]},"13308":{"page":"https://www.town.okutama.tokyo.jp/gyosei/8/okutamachogikai/kaigiroku/index.html","files":[]},"46501":{"page":"https://town.nakatane.kagoshima.jp/gikai/kaigiroku/index.html","files":[]}});
 Object.assign(window.realSamples,{"01547":{"page":"https://www.town.koshimizu.hokkaido.jp/gikai/detail/00009799.html","files":[]},"02445":{"page":"https://www.town.aomori-nanbu.lg.jp/site/gikai/6967.html","files":[]},"03322":{"page":"https://www.town.yahaba.iwate.jp/soshiki/gikai/yahabagikai/reiwa7gizi","files":[]},"04444":{"page":"https://www.town.shikama.miyagi.jp/soshiki/gikai/1/kaigiroku/3201.html","files":[]},"04445":{"page":"https://www.town.kami.miyagi.jp/choseijoho/kamimachigikai/gijiroku/4668.html","files":[]},"06324":{"page":"https://www.town.oe.yamagata.jp/government/chousei/council/chougikai_kaigiroku/1655","files":[]},"06365":{"page":"https://www.vill.ohkura.yamagata.jp/gyoseijoho/okurasongikai/2301.html","files":[]},"07344":{"page":"https://www.vill.tenei.fukushima.jp/site/gikai/kaigiroku-r07.html","files":[]},"07521":{"page":"https://www.town.miharu.fukushima.jp/site/gikai/kaigiroku07.html","files":[]},"08442":{"page":"https://www.vill.miho.lg.jp/gyousei/mihomura-annai/gikai/gikaikaigiroku/page016337.html","files":[]},"08443":{"page":"https://www.town.ami.lg.jp/0000000309.html","files":[]},"10421":{"page":"https://www.town.nakanojo.gunma.jp/site/nakanojo-gikai/1097.html","files":[]},"10444":{"page":"https://www.vill.kawaba.gunma.jp/kurashi/gikai/kaigiroku/","files":[]},"11362":{"page":"https://www.town.minano.saitama.jp/section/gikai/815/","files":[]},"12403":{"page":"https://www.town.kujukuri.chiba.jp/0000008719.html","files":[]},"12441":{"page":"https://www.town.otaki.chiba.jp/gyousei/gikai/1423.html","files":[]},"18501":{"page":"https://www.town.fukui-wakasa.lg.jp/soshiki/gikai_jimukyoku/gyomuannai/1/522.html","files":[]},"20350":{"page":"https://www.town.nagawa.nagano.jp/gyoseijoho/gikai/teireikai-rinjikai/1/2426.html","files":[]},"21303":{"page":"https://www.town.kasamatsu.gifu.jp/docs/2025030500045/","files":[]},"22302":{"page":"https://www.town.kawazu.shizuoka.jp/gyousei/gikai/kaigiroku/","files":[]},"22304":{"page":"https://www.town.minamiizu.shizuoka.jp/docs/2022012000012/","files":[]},"22305":{"page":"https://www.town.matsuzaki.shizuoka.jp/docs/2025102900018/","files":[]},"22344":{"page":"https://www.fuji-oyama.jp/page/1082.html","files":[]},"26407":{"page":"https://www.town.kyotamba.kyoto.jp/kakukakarasagasu/gikaijimukyoku/gyomuannai/1/1232.html","files":[]},"27321":{"page":"https://www.town.toyono.osaka.jp/gyousei/gikai/kaigi-jouhou-kekka/kaigiroku-honkaigi/page007194.html","files":[]},"27366":{"page":"https://www.town.misaki.osaka.jp/soshiki/gikai/chogikai/gijiroku/5473.html","files":[]},"27381":{"page":"https://www.town.taishi.osaka.jp/busyo/gikai_jimu/taishichougikai/kaigirokunoetsuran/6137.html","files":[]},"27383":{"page":"https://www.vill.chihayaakasaka.osaka.jp/kakuka/gikai/2_1/kaigiroku/11364.html","files":[]},"28464":{"page":"https://www.town.hyogo-taishi.lg.jp/soshikikarasagasu/taishityougikai/honkaiginnokaigiroku/7320.html","files":[]},"28586":{"page":"https://www.town.shinonsen.hyogo.jp/page/?mode=detail&page_id=1f8d048596a66797df1d173524b96774","files":[]},"29342":{"page":"https://www.town.heguri.nara.jp/site/gikai/15030.html","files":[]},"29344":{"page":"https://www.town.ikaruga.nara.jp/0000000419.html","files":[]},"29427":{"page":"https://www.town.kawai.nara.jp/10/1_1/1/2/7122.html","files":[]},"30421":{"page":"https://www.town.nachikatsuura.wakayama.jp/Info/1694","files":[]},"33346":{"page":"https://www.town.wake.lg.jp/soshiki/gikai/gyomu/1/378.html","files":[]},"35344":{"page":"https://www.town.hirao.lg.jp/soshiki/gikai/gikai/kaigiroku/2932.html","files":[]},"39387":{"page":"https://www.town.niyodogawa.lg.jp/life/life_dtl.php?hdnKey=3119","files":[]},"43423":{"page":"https://www.town.minamioguni.lg.jp/gikai/post_1.html","files":[]},"45382":{"page":"https://www.town.kunitomi.miyazaki.jp/main/administration/town_council/page000865.html","files":[]},"45443":{"page":"https://www.town.gokase.miyazaki.jp/kakuka/gikai/honkaigi/kaigiroku/2052.html","files":[]}});
+for(const [code,name] of Object.entries(COUNCILS)){
+ if(!Array.from($('council').options).some(o=>o.value===code))$('council').add(new Option(name,code))
+ window.realSamples[code]??={files:[]}
+}
 function sourceLinks(){
  const code=$('council').value,catalog=window.realSamples[code],s=$('sources'),opts=$('officialExamples');
  s.replaceChildren();opts.replaceChildren();
- s.append(link('公式の会議録掲載ページ',catalog.page,true));
+ if(catalog.page)s.append(link('公式の会議録掲載ページ',catalog.page,true));
  if(catalog.search)s.append(node('p'),link('公式会議録検索システム',catalog.search,true));
  const trial=node('button','表の自動検査・修正を体験（Word＋PDF）');
  trial.type='button';
@@ -53,7 +57,7 @@ function sourceLinks(){
   return new File([bytes],name);
  })),false);};
  opts.append(trial,node('p','架空の資料で、二重線・セル結合・罫線のない表・新旧対照表の文字と罫線の重なりを検査します。誤記練習モードは解除されます。'));
- if(code==='47328'){
+ if(code==='47328'&&!document.documentElement.hasAttribute('data-offline')){
   const file='examples/nakagusuku-ai-demo.docx',btn=node('button','中城村の架空の定例会を読み込む（2026年3月・Word）');
   btn.type='button';
   btn.onclick=()=>{ $('trainingMode').checked=false;return importFiles(async()=>{
@@ -63,10 +67,10 @@ function sourceLinks(){
   },false);};
   const download=link('練習用Wordを保存（AI作成・偽の議事録）',file);download.download='中城村議会_AI作成_偽の議事録_20260303.docx';
   opts.prepend(node('h3','中城村議会｜令和８年３月の一般質問・条例審議を体験'),node('p','原稿確認後、担当者・上司・議員を切り替え、模擬メール、差戻し、再承認、最終決裁、掲載まで体験できます。'),node('p',nakaNotice,'warn'),btn,node('p','通学路・避難経路・観光案内に関する一般質問と、新旧対照表を収録。誤記練習モードは解除されます。'),download,node('hr'));
- }else if(!catalog.files.length){
+ }
+ {
  const btn=node('button','架空のWordで追加・更新を体験');btn.type='button';btn.onclick=()=>importFiles(async()=>{
- const text='【操作練習用・架空の会議録】\\n令和8年3月5日 第1回定例会\\n○議長（練習議長）　これより本会議を開きます。\\n○１番（練習議員）　図書館の開館時間について、委員員会での検討結果を伺います。\\n○町長（練習町長）　次の会議で報告します。'.replaceAll('\\n','\n');
- const sample=new File([makeWord(text)],'令和8年第1回定例会.docx');practiceFiles.add(await digest(new Uint8Array(await sample.arrayBuffer())));return [sample]},false);opts.append(btn,node('p','架空の練習文書です。実際の会議録は下のファイル選択から読み込めます。'));
+ $('trainingMode').checked=false; const sample=new File([makeWord(exampleText)],'令和8年第1回定例会.docx');practiceFiles.add(await digest(new Uint8Array(await sample.arrayBuffer())));return [sample]},false);opts.prepend(btn,node('p','このWordの誤記を訂正すると回覧を開始できます。架空の練習文書です。実際の会議録は下のファイル選択から読み込めます。'));
  }
  if(catalog.note&&code!=='47328')opts.append(node('p',catalog.note,'warn'));
  for(const f of catalog.files){
@@ -306,10 +310,10 @@ function renderReview(){
   box.append(node('p','議会照合　'+(item.identityNote||'登録時に再確認')));
   if(item.sha===nakaHash)box.append(node("p",nakaNotice,"warn"));else if(item.realTraining)box.append(node('span','公式原本を使用した訂正練習｜誤記はシステムが意図的に追加','practice-label'));else if(item.practice)box.append(node('span','架空の練習データ・実在の議事録ではありません','practice-label'));
   box.append(node('h3',item.file),node('p',item.realTraining?(item.match?'公式原本のSHA-256一致・練習誤記をブラウザ内で生成':'読み込んだ原文を基準に練習誤記を生成（公式原本かは利用者確認）'):item.practice?(item.reimported?'架空の練習データ・本文から会議情報を推定しました。':'練習用原本の照合済み・会議名と開催日を自動設定'):item.match?'公式原本のSHA-256一致・会議名と開催日を自動設定':'本文から会議情報を推定しました。',(item.match||item.practice)?'':'warn'),node('p','抽出文字数：'+item.originalText.length.toLocaleString()+'字'+(item.warnings.length?'｜読み込み時の注意：'+item.warnings.join('／'):'')));
-  const naka=$('council').value==='47328'
-  if(naka&&item.flow){
+  const code=$('council').value
+  if(item.flow){
    draw(box,item,{button,save:flow=>persistReview(item,{...item,flow}),
-    preview:target=>{const pane=node('div');target.append(pane);mountReader({...item,council:'47328'},pane,node('div'))},
+    preview:target=>{const pane=node('div');target.append(pane);mountReader({...item,council:code},pane,node('div'))},
     revise:async text=>{
      ensure(text.trim(),'本文の入力が必要です。')
      if(item.sha===nakaHash)ensure(text.includes('AIが作成した偽の議事録')&&text.includes('【AI創作】'),'架空の議事録の注意書きを残してください。')
@@ -332,7 +336,7 @@ function renderReview(){
     }})
    r.append(box);continue
   }
-  if(naka&&item.priorFlow)box.append(node('p','差戻し理由　'+item.priorFlow.reason+'　／　再検査後は全員の再承認が必要です。','warn'))
+  if(item.priorFlow)box.append(node('p','差戻し理由　'+item.priorFlow.reason+'　／　再検査後は全員の再承認が必要です。','warn'))
   const inspected=checkNames(item);
   box.append(node('p','発言者の検査　発言 '+inspected.speeches+'件 ｜ 氏名を分離 '+inspected.named+'件'));
   if(speakerNotice(inspected))box.append(node('p',speakerNotice(inspected),'warn'));
@@ -356,7 +360,7 @@ function renderReview(){
   const tl=node('label','会議名'),dl=node('label','開催日');tl.append(title);dl.append(date);if(item.realTraining&&item.match){title.readOnly=true;date.readOnly=true;}box.append(tl,dl);if(item.realTraining&&item.url)box.append(link('公式原本を確認',item.url,true));box.append(errPanel(item));
   const remaining=unresolvedErrors(item);
   if(remaining.length){
-   const original=node('details');original.append(node('summary',item.realTraining?'練習用加工本文（意図的な誤記あり）':'読み込んだ原文（訂正前）'),node('pre',item.originalText));box.append(original,node('p','未確認のERR候補があるため、訂正済みWordの出力と試験登録はまだできません。','small-note'),button('取り消す',()=>{pending=pending.filter(x=>x!==item);if($('council').value==='47328')saveState('47328',deadline,meetings,pending);renderReview();},'secondary'));r.append(box);continue;
+   const original=node('details');original.append(node('summary',item.realTraining?'練習用加工本文（意図的な誤記あり）':'読み込んだ原文（訂正前）'),node('pre',item.originalText));box.append(original,node('p','未確認のERR候補があるため、訂正済みWordの出力と試験登録はまだできません。','small-note'),button('取り消す',()=>{pending=pending.filter(x=>x!==item);saveState(code,deadline,meetings,pending);renderReview();},'secondary'));r.append(box);continue;
   }
   const mismatch=trainingMismatch(item),final=node('section',null,'final-review'+(mismatch?' mismatch-final':''));final.append(node('h4','訂正後の本文を確認'));
   const body=trainingBody(item),detail=node('details');detail.open=true;detail.append(node('summary','訂正後の全文（'+item.text.length.toLocaleString()+'字）'),body.pre);
@@ -374,8 +378,8 @@ function renderReview(){
    mismatchCheck=node('input');mismatchCheck.type='checkbox';mismatchCheck.checked=!!item.mismatchConfirmed;mismatchCheck.onchange=()=>{item.mismatchConfirmed=mismatchCheck.checked;};
    const mc=node('label',null,'mismatch-confirm');mc.append(mismatchCheck,document.createTextNode(' 原文と異なる誤記入りの試験データとして登録することを確認しました'));final.append(mc);
   }
-  const route=naka&&!item.priorFlow?settings(final,item):null
-  final.append(button(naka?(item.priorFlow?'修正版を再回覧する':'担当者として回覧を開始'):mismatch?'誤記入りの本文で2026年に試験登録':'訂正済み本文で2026年に登録',async()=>{
+  const route=!item.priorFlow?settings(final,item):null
+  final.append(button(item.priorFlow?'修正版を再回覧する':mismatch?'誤記入りの試験原稿を回覧する':'担当者として回覧を開始',async()=>{
    try{
     const heading=text=>{
      if(item.sha!==nakaHash)return text
@@ -385,7 +389,7 @@ function renderReview(){
     }
     const auditDate=inspectDate({year:2026,date:date.value,title:title.value,text:heading(item.sourceText||item.originalText||item.text)});
     ensure(!auditDate.errors.length,auditDate.errors.join('。')+'。原本の開催日を確認してください。');
-    if(naka){
+    {
      const current=inspectDate({year:2026,date:date.value,title:title.value,text:heading(item.text)})
      ensure(!current.errors.length,current.errors.join('。'))
     }
@@ -402,19 +406,19 @@ function renderReview(){
     checkNames(item);
     item.layoutSummary=summary(item);
     makeWord(item.text);item.title=title.value.trim();item.date=date.value;item.registeredAt=Date.now();item.registeredMismatch=trainingMismatch(item);
-    if(naka){
+    {
      const flow=begin(item.priorFlow,item.priorFlow?.steps||route())
      persistReview(item,{...item,priorFlow:undefined,flow})
-    }else postMeeting(item)
+    }
    }catch(err){error.textContent=err.message;}
-  },mismatch?'test-register':undefined),button('取り消す',()=>{pending=pending.filter(x=>x!==item);if($('council').value==='47328')saveState('47328',deadline,meetings,pending);renderReview();},'secondary'),error);
+  },mismatch?'test-register':undefined),button('取り消す',()=>{pending=pending.filter(x=>x!==item);saveState(code,deadline,meetings,pending);renderReview();},'secondary'),error);
   box.append(final);r.append(box);
  }
 }
 function render(){
  mountSeatEditor($('seat-editor'));
  const council=$('council').value,years=$('years'),out=$('generated');years.replaceChildren();out.replaceChildren();
- for(let y=firstPublicYear(council);y<=2025;y++)years.append(link(y+'年（公開版）',councilURL(council,y+'/')));
+ if(!standalone(council))for(let y=firstPublicYear(council);y<=2025;y++)years.append(link(y+'年（公開版）',councilURL(council,y+'/')));
  if(!meetings.length)return;
  years.append(link('2026年（試験追加）',councilURL(council,'2026/')));
  out.append(node('h3','追加済み '+meetings.length+'件'),link('議会の年度別トップへ',councilURL(council)));
@@ -422,7 +426,9 @@ function render(){
   const card=node('div',null,'meeting');card.append(node('p',m.date+'　'+m.title),node('p',m.registeredMismatch?'誤記入り試験データ':'試験登録済み'),link('全文を閲覧',meetingURL(council,m.id)),button('試験登録を削除',()=>{try{const next=meetings.filter(x=>x.id!==m.id);saveState(council,deadline,next,pending);meetings=next;render();}catch(e){$('status').textContent=e.message;}},'secondary'));out.append(card);
  }
 }
-const requestedCouncil=new URLSearchParams(location.search).get('council');if(requestedCouncil&&Object.hasOwn(window.realSamples,requestedCouncil))$('council').value=requestedCouncil;
+const exampleText='【操作練習用・架空の会議録】\\n令和8年3月5日 第1回定例会\\n○議長（練習議長）　これより本会議を開きます。\\n○１番（練習議員）　図書館の開館時間について、委員員会での検討結果を伺います。\\n○町長（練習町長）　次の会議で報告します。'.replaceAll('\\n','\n');
+practiceFiles.add(await digest(new Uint8Array(await makeWord(exampleText).arrayBuffer())))
+const requestedCouncil=new URLSearchParams(location.search).get('council');if(requestedCouncil&&Object.hasOwn(COUNCILS,requestedCouncil))$('council').value=requestedCouncil;
 const saved=loadState();if(saved){deadline=saved.deadline;$('council').value=saved.council;meetings=saved.meetings;pending=saved.pending;epoch++;resumeControls();}
 sourceLinks();render();renderReview();
 $('seat-editor').addEventListener('seat-draft-changed',renderReview);

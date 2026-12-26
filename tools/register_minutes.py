@@ -368,6 +368,9 @@ def main():
   else:
    for name in ('assets','registered'):shutil.copytree(root/name,stage/name)
    shutil.copy(root/'index.html',stage/'index.html')
+   if (root/'DISTRIBUTION').exists():
+    for name in ('update-demo','years'):shutil.copytree(root/name,stage/name)
+    shutil.copy(root/'LICENSE',stage/'LICENSE')
    (stage/'tools').mkdir();shutil.copy(root/'tools/audit_tables.mjs',stage/'tools')
   changes=build(records,args.cache,stage)
   if args.export:

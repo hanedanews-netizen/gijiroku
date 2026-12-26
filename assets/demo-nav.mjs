@@ -7,13 +7,17 @@ import {loadCommitteeHistory} from './committee-context.mjs?v=20261226-seat4';
 import {readDraft,meetingContext} from './seat-draft.mjs?v=20261226-seat4';
 import {loadSeatAssignments} from './seat-context.mjs?v=20261226-seat4';
 import {mountReader} from './demo-reader.mjs?v=source3';
-import {firstPublicYear,COUNCILS,loadState,clearState,baseURL,councilURL,meetingURL} from './demo-state.mjs?v=c80';
+import {firstPublicYear,COUNCILS,loadState,clearState,baseURL,councilURL,meetingURL} from './demo-state.mjs?v=flow80';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
 const a=(text,href,cls)=>{const e=el('a',text,cls);e.href=href;return e;};
 const relative=location.pathname.startsWith(baseURL.pathname)?location.pathname.slice(baseURL.pathname.length):'';
-const parts=relative.replace(/index\.html$/,'').split('/').filter(Boolean),code=parts[0]||'',main=document.querySelector('main');
+const parts=relative.replace(/index\.html$/,'').split('/').filter(Boolean),code=relative==='update-demo/preview.html'?new URLSearchParams(location.search).get('council'):parts[0]||'',main=document.querySelector('main');
 const year=new URLSearchParams(location.search).get('year')||(/^202[3-6]$/.test(parts[1]||'')?parts[1]:(code==='47350'&&new URLSearchParams(location.search).get('from')===new URLSearchParams(location.search).get('to')&&/^202[3-5]$/.test(new URLSearchParams(location.search).get('from')||'')?new URLSearchParams(location.search).get('from'):''));
-const top=parts.length<=1&&!year&&!!COUNCILS[code];
+if(relative==='update-demo/preview.html'){
+ const title=document.querySelector('#preview-title')
+ if(title)title.textContent=(COUNCILS[code]||'議会')+'｜試験掲載'
+}
+const top=(parts.length<=1||relative==='update-demo/preview.html')&&!year&&!!COUNCILS[code];
 const format=n=>Number(n).toLocaleString('ja-JP');
 function stylesheet(){if(document.getElementById('hdi-demo-styles'))return;const s=el('link');s.id='hdi-demo-styles';s.rel='stylesheet';s.href=new URL('demo-session.css?v=20261224-reader',import.meta.url).href;document.head.append(s);}
 function nav(state){const n=el('nav',null,'hdi-demo-nav');n.id='hdi-demo-years';n.setAttribute('aria-label','掲載年切替・体験用');for(let y of [...publicYears(state.council).map(Number),2026]){const link=a(y+'年'+(y===2026?'（試験追加）':'（令和'+(y-2018)+'年）'),councilURL(state.council,additional[state.council]?.counts[y]?'search/?year='+y:y+'/'),y===2026?'demo-year':'');if(String(y)===year)link.setAttribute('aria-current','page');n.append(link);}return n;}

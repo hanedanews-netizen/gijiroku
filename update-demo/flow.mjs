@@ -45,7 +45,7 @@ function notify(f,note=''){
  for(const to of waiting(f))f.mail.unshift({to,from:f.role,subject:f.back?'修正依頼':phase(f)==='ホームページ掲載'?'最終決裁完了':phase(f)+'のお願い',note,v:f.v,index:f.index,read:false})
 }
 export function begin(old,steps){
- const f={steps,index:0,ok:[],role:owner,v:(old?.v||0)+1,mail:old?.mail||[],history:old?.history||[],back:false}
+ const f={steps,index:0,ok:[],role:owner,v:(old?.v||0)+1,mail:(old?.mail||[]).map(m=>({...m,read:true})),history:old?.history||[],back:false}
  stamp(f,old?'修正版を再回覧':'原稿確認・回覧開始');notify(f)
  return f
 }
@@ -112,7 +112,7 @@ export function draw(box,item,{button,save,revise,publish,preview}){
    })
   }),act('担当者に差し戻す',()=>{
    if(!notes.value.trim())throw Error('差戻し理由を入力してください。')
-   change(n=>{mark(n);n.reason=notes.value.trim();stamp(n,'差戻し',n.reason);n.back=true;n.ok=[];notify(n,n.reason)})
+   change(n=>{mark(n);n.reason=notes.value.trim();stamp(n,'差戻し',n.reason);n.back=true;n.ok=[];n.mail.forEach(m=>m.read=true);notify(n,n.reason)})
   },'secondary'))
  }
  const history=el('details');history.append(el('summary','回覧履歴（日本時間）'))
