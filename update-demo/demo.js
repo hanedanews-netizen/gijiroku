@@ -13,6 +13,10 @@ const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.
 const button=(label,fn,cls)=>{const b=node('button',label,cls);b.type='button';b.addEventListener('click',()=>{if(active())fn();});return b;};
 const link=(label,href,external=false)=>{const a=node('a',label);a.href=href;if(external){a.target='_blank';a.rel='noopener noreferrer';}return a;};
 Object.assign(window.realSamples,{"19365":{"page":"https://www.town.minobu.lg.jp/page/1455.html","files":[]},"22301":{"page":"https://www.town.higashiizu.lg.jp/soshiki/gikai_jimukyoku/1/2/588.html","files":[]},"29362":{"page":"https://www.town.miyake.lg.jp/site/gikai/8736.html","files":[]},"42321":{"page":"https://www.town.higashisonogi.lg.jp/gyoseijoho/gikai/796.html","files":[]},"43444":{"page":"https://www.town.kosa.lg.jp/q/aview/149/464.html","files":[]},"45361":{"page":"https://www.town.takaharu.lg.jp/site/gikai/296447.html","files":[]},"46490":{"page":"https://www.town.kinko.lg.jp/gikai-h/chose/gikai/kaigiroku/kaigiroku.html","files":[]},"46525":{"page":"https://www.town.setouchi.lg.jp/gikai/gikaikaigiroku.html","files":[]},"46527":{"page":"https://www.town.tatsugo.lg.jp/gikai/r402teirei.html","files":[]},"01520":{"page":"https://www.town.horonobe.lg.jp/www4/section/gikai/le009f0000008a13.html","files":[]},"03483":{"page":"https://www.town.iwaizumi.lg.jp/docs/2018091200016/","files":[]}});
+const nakaHash='4401d8ff9254fb2471db1d35b2e3a5903a19f1ab7fc9f2a25560e532735a394c';
+const nakaNotice='【注意】2026年分の原本が用意されていないので、AIが作成した偽の議事録です。 発言・日程・議案・採決は架空です。議員名と議席は2025年3月4日の会議録を参考にしています。';
+window.practiceSamples ??= {};
+window.practiceSamples[nakaHash]={date:'2026-03-03',title:'【AI作成・偽の議事録】令和8年第2回中城村議会定例会（第2日目）',practice:true};
 function sourceLinks(){
  const code=$('council').value,catalog=window.realSamples[code],s=$('sources'),opts=$('officialExamples');
  s.replaceChildren();opts.replaceChildren();
@@ -27,12 +31,22 @@ function sourceLinks(){
   return new File([bytes],name);
  })),false);};
  opts.append(trial,node('p','架空の資料で、二重線・セル結合・罫線のない表・新旧対照表の文字と罫線の重なりを検査します。誤記練習モードは解除されます。'));
- if(!catalog.files.length){
+ if(code==='47328'){
+  const file='examples/nakagusuku-ai-demo.docx',btn=node('button','中城村の架空の定例会を読み込む（2026年3月・Word）');
+  btn.type='button';
+  btn.onclick=()=>{ $('trainingMode').checked=false;return importFiles(async()=>{
+   const r=await fetch(file),bytes=await r.arrayBuffer();
+   if(!r.ok||await digest(bytes)!==nakaHash)throw Error('練習資料を確認できません。再読み込みしてください。');
+   return [new File([bytes],'中城村議会_AI作成_偽の議事録_20260303.docx')];
+  },false);};
+  const download=link('練習用Wordを保存（AI作成・偽の議事録）',file);download.download='中城村議会_AI作成_偽の議事録_20260303.docx';
+  opts.prepend(node('h3','中城村議会｜令和８年３月の一般質問・条例審議を体験'),node('p',nakaNotice,'warn'),btn,node('p','通学路・避難経路・観光案内に関する一般質問と、新旧対照表を収録。誤記練習モードは解除されます。'),download,node('hr'));
+ }else if(!catalog.files.length){
  const btn=node('button','架空のWordで追加・更新を体験');btn.type='button';btn.onclick=()=>importFiles(async()=>{
  const text='【操作練習用・架空の会議録】\\n令和8年3月5日 第1回定例会\\n○議長（練習議長）　これより本会議を開きます。\\n○１番（練習議員）　図書館の開館時間について、委員員会での検討結果を伺います。\\n○町長（練習町長）　次の会議で報告します。'.replaceAll('\\n','\n');
  return [new File([makeWord(text)],'令和8年第1回定例会.docx')]},false);opts.append(btn,node('p','架空の練習文書です。実際の会議録は下のファイル選択から読み込めます。'));
  }
- if(catalog.note)opts.append(node('p',catalog.note,'warn'));
+ if(catalog.note&&code!=='47328')opts.append(node('p',catalog.note,'warn'));
  for(const f of catalog.files){
   const row=node('div',null,'source-card');
   row.append(node('strong',f.title+'（'+f.kind+'）'),node('p',f.date+'｜公式原本から誤記を生成'));
@@ -252,7 +266,7 @@ function renderReview(){
  if(!busy&&/^確認待ち|^$/.test($('status').textContent))$('status').textContent=pending.length?'確認待ち '+pending.length+' 件。':'';
  for(const item of pending){
   const box=node('div',null,'review-card'+(item.practice?' practice':''));box.dataset.sha=item.sha;
-  if(item.realTraining)box.append(node('span','公式原本を使用した訂正練習｜誤記はシステムが意図的に追加','practice-label'));else if(item.practice)box.append(node('span','架空の練習データ・実在の議事録ではありません','practice-label'));
+  if(item.sha===nakaHash)box.append(node("p",nakaNotice,"warn"));else if(item.realTraining)box.append(node('span','公式原本を使用した訂正練習｜誤記はシステムが意図的に追加','practice-label'));else if(item.practice)box.append(node('span','架空の練習データ・実在の議事録ではありません','practice-label'));
   box.append(node('h3',item.file),node('p',item.realTraining?(item.match?'公式原本のSHA-256一致・練習誤記をブラウザ内で生成':'読み込んだ原文を基準に練習誤記を生成（公式原本かは利用者確認）'):item.practice?(item.reimported?'架空の練習データ・本文から会議情報を推定しました。':'練習用原本の照合済み・会議名と開催日を自動設定'):item.match?'公式原本のSHA-256一致・会議名と開催日を自動設定':'本文から会議情報を推定しました。',(item.match||item.practice)?'':'warn'),node('p','抽出文字数：'+item.originalText.length.toLocaleString()+'字'+(item.warnings.length?'｜読み込み時の注意：'+item.warnings.join('／'):'')));
   if(item.layoutReport){
    const view=node('details',null,'layout-preview'),desc=node('p',summary(item));
@@ -268,7 +282,7 @@ function renderReview(){
    if(item.registeredTables.length)box.append(node('p','表は読込原本の内容です。本文を訂正しても原本の表は書き換えません。位置を特定できない表はプレビューの一覧から開けます。','small-note'));
   }
   const pagePanel=pageReportPanel(item);if(pagePanel)box.append(pagePanel);
-  const title=node('input');title.type='text';title.value=item.title;title.maxLength=200;title.setAttribute('aria-label','会議名');title.oninput=()=>{item.title=title.value;item.confirmed=false;};
+  const title=node('input');title.type='text';title.value=item.title;if(item.sha===nakaHash)title.readOnly=true;title.maxLength=200;title.setAttribute('aria-label','会議名');title.oninput=()=>{item.title=title.value;item.confirmed=false;};
   const date=node('input');date.type='date';date.min='2026-01-01';date.max='2026-12-31';date.value=item.date;date.setAttribute('aria-label','開催日');date.oninput=()=>{item.date=date.value;item.confirmed=false;};
   const tl=node('label','会議名'),dl=node('label','開催日');tl.append(title);dl.append(date);if(item.realTraining&&item.match){title.readOnly=true;date.readOnly=true;}box.append(tl,dl);if(item.realTraining&&item.url)box.append(link('公式原本を確認',item.url,true));box.append(errPanel(item));
   const remaining=unresolvedErrors(item);
