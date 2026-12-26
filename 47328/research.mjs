@@ -1,17 +1,11 @@
+import {fold,describe,restore as decodeMeeting,hydrate,fetchMetadata,topics,signature} from '../assets/meeting-index.mjs'
+export {fold}
 import {word as makeWord} from './word.mjs'
 import outcomes from './decisions.mjs'
 import readings from './readings.mjs'
 import registry from '../assets/council-registry.mjs'
 import {manifestFor,documentFor} from '../assets/council-source.mjs'
 const uniq=a=>[...new Set(a.filter(Boolean))]
-const digits='〇一二三四五六七八九'
-function numeral(t){
- if(!/[十百千]/.test(t))return [...t].map(x=>digits.indexOf(x)).join('')
- let v=0,n=0
- for(let c of t){let k=({十:10,百:100,千:1000})[c];if(k){v+=(n||1)*k;n=0}else n=digits.indexOf(c)}
- return String(v+n)
-}
-export const fold=s=>s.normalize('NFKC').toLowerCase().replace(/\s+/g,'').replace(/髙/g,'高').replace(/﨑/g,'崎').replace(/舊/g,'旧').replace(/國/g,'国').replace(/取[り]?扱[い]?/g,'取扱').replace(/申[し]?込[み]?/g,'申込').replace(/空き家/g,'空家').replace(/[〇一二三四五六七八九十百千]+(?=[年度月日回人件号万円])/g,numeral)
 export function parse(s){
  let tokens=s.match(/"[^"]*"|[()]|[^\s()"]+/g)||[],i=0
  if(s.replace(/"[^"]*"/g,'').includes('"')||tokens.length>100)throw Error('引用符または式の長さを確認してください')
@@ -33,31 +27,45 @@ export async function mount({lab,rows,load,url,parts,ledger,add,button,link,fiel
  style.textContent+='#research{background:white;padding:12px;margin:10px 0;border-radius:10px;overflow-wrap:anywhere}#research summary{cursor:pointer;color:#114765;font-weight:700;padding:9px 0}#research details{border-top:1px solid #dbe7eb;padding:6px 0}#research article{border-left:4px solid #24786f;padding:12px;margin:12px 0;background:#f3f8fa}#research a{color:#005486;text-decoration:underline;margin-right:10px}#research pre{white-space:pre-wrap;font:inherit}#research mark{background:#ffdf80;color:#15283a}#research select[multiple]{height:9em}#research meter{width:42%}#research :focus-visible{outline:3px solid #c95900}#research button.go{background:#075951!important;color:white!important}'
  const box=(p,t)=>{let b=add(p,'details');add(b,'summary',t);return b}
  const grid=p=>{let x=add(p,'div');x.className='fields';return x}
- const msg=add(lab,'p','議事録を照合中…');msg.role='status'
- let docs=[],all=[],bad=[],days=Object.fromEntries(Object.entries(ledger.days).map(([d,id])=>[id,d]))
- for(let [i,r] of rows.entries()){
-  if(i%8===0){msg.textContent='資料を準備中 '+i+' / '+rows.length;await new Promise(f=>setTimeout(f,0))}
+ const msg=add(lab,'p','発言索引を読み込み中…');msg.role='status'
+ const code=rows[0]?.code||'47328',days=Object.fromEntries(Object.entries(ledger.days).map(([day,id])=>[id,day]))
+ let meta=await fetchMetadata(code).catch(()=>null),docs=[],bad=[],rebuilt=0
+ async function readDoc(r){
+  let d=await load(r)
+  if(d.continuous==null)d={...d,continuous:d.pages.map(p=>p.text).join('\n\n')}
+  return d
+ }
+ for(let r of rows){
   try{
-   let d=await load(r),toc=r.title.includes('目次'),bs=toc?[]:parts(r,d),cursor=0
-   let pp=d.pages.map(p=>{let t=p.text.trim(),start=t?d.continuous.indexOf(t,cursor):-1;if(start>=0)cursor=start+t.length;return {...p,start}})
-   let doc={r,pp,date:days[r.id]||String(r.year),toc,items:[]},chapter='開会・冒頭'
-   let source=toc?pp.map(p=>({body:p.text,pos:p.start,name:'目次・前付',role:'',page:p})):bs
-   for(let [idx,b] of source.entries()){
-    let text=trim(b.body),head=text.match(/日程第[０-９\d一二三四五六七八九十]+[^。]{0,48}/)?.[0]
-    if(head)chapter=head
-    let pg=b.page||pp.findLast(p=>p.start>=0&&p.start<=b.pos)
-    let cls=toc?'目次':/議長/.test(b.role)&&/許可|指名|休憩|再開|日程|採決|願います|ください|質疑あり|認めます/.test(text)?'議事進行':b.member&&/伺|質問|ですか|ますか|でしょうか/.test(text)?'質問候補':!b.member&&/答え|答弁|回答|お尋ね|ご質問|御質問/.test(text)?'答弁候補':b.role?'その他':'判定不明'
-    let x={...b,doc,idx,pg,chapter,head,cls,text,f:fold(text),id:r.id+'-'+r.sha256+'-'+idx}
-    doc.items.push(x);all.push(x)
-   }
-   docs.push(doc)
+   let record=meta?.records?.[r.id]
+   if(record?.sig===signature(r)){docs.push(decodeMeeting(r,record,days));continue}
+   msg.textContent='索引と異なる資料を本文から照合中 '+(++rebuilt)+'件'
+   let d=await readDoc(r),doc=decodeMeeting(r,describe(r,d,topics.map(fold)),days)
+   hydrate(doc,d);docs.push(doc)
   }catch{bad.push(r.title)}
  }
+ const all=docs.flatMap(d=>d.items)
+ const waiting=new Map()
+ async function ensure(group){
+  await Promise.all([...new Set(group)].filter(d=>!d.ready).map(doc=>{
+   if(!waiting.has(doc))waiting.set(doc,readDoc(doc.r).then(d=>hydrate(doc,d)).finally(()=>waiting.delete(doc)))
+   return waiting.get(doc)
+  }))
+ }
+ let generation=0,rendering=0
+ const err=add(lab,'p');err.role='alert'
+ async function need(group){
+  try{await ensure(group);err.textContent='';return true}
+  catch{err.textContent='本文を照合できません。再読み込みしてください。';return false}
+ }
+ const preview=x=>x.text?.slice(0,36)||x.chapter
+ const families=uniq(docs.filter(d=>!d.toc).map(d=>d.family))
+ const committeeList=uniq(docs.map(d=>d.committee)).sort()
  const main=all.filter(x=>!x.doc.toc),names=uniq(main.map(x=>x.name)).sort()
  const dates=uniq(docs.map(d=>d.r.year)).sort().reverse(),missing=Object.keys(days).filter(id=>rows.some(r=>r.id===id)&&!docs.some(d=>d.r.id===id&&d.items.length))
- msg.textContent=dates.slice().reverse().join('・')+'年 ｜ 本会議 '+docs.filter(d=>!d.toc).length+'日・'+main.length+'発言 ／ 目次・前付 '+docs.filter(d=>d.toc).length+'資料'
+ msg.textContent=dates.slice().reverse().join('・')+'年 ｜ 本会議 '+docs.filter(d=>!d.toc&&d.family==='plenary').length+'資料・委員会 '+docs.filter(d=>!d.toc&&d.family==='committee').length+'資料・'+main.length+'発言 ／ 目次・前付 '+docs.filter(d=>d.toc).length+'資料'+(bad.length?' ／ 読込失敗 '+bad.length+'件':'')+(rebuilt?' ／ 本文から再照合 '+rebuilt+'件':' ／ 索引使用')
  let coverage=box(lab,'収録状況・会議目次')
- add(coverage,'p','本会議・目次の収録開始 '+Math.min(...dates)+'年。委員会単独の会議録・付録・例規・事業評価・録画は未収録。日付は開催日。公開日は未確認。出席台帳との不足 '+missing.length+'件、読込失敗 '+bad.length+'件 '+bad.join('、')+'。未掲載会議の有無は別途確認が必要です。')
+ add(coverage,'p','本会議・目次の収録開始 '+Math.min(...dates)+'年。'+(committeeList.length?'委員会 '+committeeList.join('・')+'。':'委員会単独の会議録は未収録。')+'付録・例規・事業評価・録画は未収録。日付は開催日。公開日は未確認。出席台帳との不足 '+missing.length+'件、読込失敗 '+bad.length+'件 '+bad.join('、')+'。未掲載会議の有無は別途確認が必要です。')
  const source=(x,p=x.pg)=>x.doc.r.url.split('#')[0]+(p?'#page='+p.number:'')
  function dest(x){let u=new URL(url(x.doc.r),location.href);if(!x.doc.toc)u.searchParams.set('speech',x.pos);u.searchParams.set('rev',x.doc.r.sha256);return u.href}
  for(let d of [...docs].sort((a,b)=>b.date.localeCompare(a.date))){
@@ -76,7 +84,7 @@ export async function mount({lab,rows,load,url,parts,ledger,add,button,link,fiel
   let block=box(decisions,sessionTitle+'　'+records.length+'件')
   link(block,'公式結果PDF',href)
   for(let [numId,day,status,pg] of records){
-   let match=subset.filter(x=>x.f.includes(fold(numId))),addr=href+'#page='+pg
+   let match=subset.filter(x=>x.doc.family==='plenary'&&(x.doc.ready?x.f.includes(fold(numId)):x.doc.postings.get(fold(numId))?.has(x.idx))),addr=href+'#page='+pg
    let line=add(block,'p');link(line,numId+'　'+day+'　'+status,addr)
    if(match.length)button(line,'関連発言 '+match.length+'件',()=>{hits=match.slice().sort((a,b)=>a.doc.date.localeCompare(b.doc.date));label=sessionTitle+' '+numId;at=0;lastState=null;show();result.scrollIntoView()})
    else line.append('番号一致なし')
@@ -108,9 +116,10 @@ export async function mount({lab,rows,load,url,parts,ledger,add,button,link,fiel
  button(versions,'現在版を保存・前回と比較',async ev=>{
   report.replaceChildren();ev.target.disabled=true
   try{
+   if(!await need(docs))return
    let count=0,changed=0,now=new Date().toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo'})
    for(let d of docs){
-    let k=[d.r.year,d.r.title].join('|'),prev=await localDB('readonly',s=>s.get(k))
+    let k=[code,d.r.year,d.family,d.committeeKey,d.r.title].join('|'),prev=await localDB('readonly',s=>s.get(k))
     if(prev?.sha===d.r.sha256)continue
     let current={sha:d.r.sha256,date:now,pages:d.pp.map(p=>[p.number,p.text]),speech:d.items.map(x=>[x.role+x.name,x.body])}
     if(prev){
@@ -147,6 +156,10 @@ export async function mount({lab,rows,load,url,parts,ledger,add,button,link,fiel
  q.placeholder='例　(保育 OR 子育て) AND 予算 NOT 補正'
  let extra=box(lab,'人・会議・期間を組み合わせる'),g=grid(extra)
  const multi=(label,a)=>{let e=field(g,label,uniq(a).sort());e.multiple=true;e.selectedIndex=-1;return e}
+ const family=field(g,'会議の種類',['本会議・委員会など全て','本会議','委員会','分類未確認'])
+ const committee=multi('委員会名（複数選択可）',committeeList)
+ committee.parentElement.hidden=!committeeList.length
+ if(!committeeList.length)family.options[2].disabled=true
  const members=multi('議員（複数選択可）',main.filter(x=>x.member).map(x=>x.name)),officials=multi('理事者（複数選択可）',ledger.records.map(x=>x.name)),sections=multi('部署（兼務を含む）',ledger.records.flatMap(x=>units(x.role))),roles=multi('当時の役職',main.map(x=>x.role))
  let meeting=field(g,'会議名'),kind=field(g,'会議区分',['',...uniq(rows.map(r=>r.kind))]),start=field(g,'開始日',null,'date'),end=field(g,'終了日',null,'date'),cls=field(g,'区分',['','議事進行','質問候補','答弁候補','その他','判定不明']),person=field(g,'対象人物',['',...names]),how=field(g,'人物との関係',['本人','指名候補','他者の言及','出席記録のみ（理事者）']),a=field(g,'発言者 A',['',...names]),aw=field(g,'A の語句'),b=field(g,'発言者 B',['',...names]),bw=field(g,'B の語句')
  for(let o of members.options)if(readings[o.value])o.label='〇 '+o.value+'（'+readings[o.value]+'）'
@@ -160,10 +173,10 @@ export async function mount({lab,rows,load,url,parts,ledger,add,button,link,fiel
  q.oninput=dict.oninput=vocab
  button(extra,'辞書を保存',()=>put('dict',dict.value))
  let actions=add(lab,'div'),memory=box(lab,'保存条件・新着確認・履歴（この端末）'),cross=box(lab,'ほかの議会も検索'),result=add(lab,'div'),out=add(lab,'div')
- let controls=[q,type,docType,order,members,officials,sections,roles,meeting,kind,start,end,cls,person,how,a,aw,b,bw,dict]
+ let controls=[q,type,docType,order,members,officials,sections,roles,meeting,kind,start,end,cls,person,how,a,aw,b,bw,dict,family,committee]
  let selected=e=>Array.from(e.selectedOptions,o=>o.value)
  let state=()=>[controls.map(e=>e.multiple?selected(e):e.value),aliases.map(x=>x[2].checked)]
- function restore([values,flags]){controls.forEach((e,i)=>{if(e.multiple)for(let o of e.options)o.selected=values[i].includes(o.value);else e.value=values[i]});vocab();aliases.forEach((x,i)=>x[2].checked=!!flags[i])}
+ function restore([values,flags]){controls.forEach((e,i)=>{if(e.multiple)for(let o of e.options)o.selected=(values[i]||[]).includes(o.value);else e.value=values[i]??e.options?.[0]?.value??""});vocab();aliases.forEach((x,i)=>x[2].checked=!!flags[i])}
  let blank=state(),hits=[],at=0,marks=new Set(),label='',picked=new Set(),lastState
  for(let [t,e] of [['言葉',q],['人',members],['会議',meeting],['期間',start]])button(quick,t,()=>{if(e!==q)extra.open=true;e.focus()})
  let themes=add(lab,'div');quick.after(themes)
@@ -174,20 +187,35 @@ export async function mount({lab,rows,load,url,parts,ledger,add,button,link,fiel
  button(actions,'条件を解除',()=>{restore(blank);run()})
  q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();run()}}
  function track(k,value){if(!read('pause',false))put(k,[value,...read(k).filter(z=>z[0]!==value[0])].slice(0,20))}
- function run(save=true){
+ async function run(save=true){
+  let token=++generation;rendering++
   out.replaceChildren();result.replaceChildren();hits=[];at=0;lastState=null
   try{
    if(start.value&&end.value&&start.value>end.value)throw Error('開始日と終了日が逆です')
    if((aw.value&&!a.value)||(bw.value&&!b.value))throw Error('語句に対応する発言者を選んでください')
    let test=parse(q.value),who=[...selected(members),...selected(officials)],jobs=selected(roles),depts=selected(sections),method=type.selectedIndex
-   let pair=(d,e,w)=>!e.value||d.items.some(x=>x.name===e.value&&x.f.includes(fold(w.value)))
-   let eligible=docs.filter(d=>(docType.selectedIndex===2||d.toc===!!docType.selectedIndex)&&(!kind.value||d.r.kind===kind.value)&&fold(d.r.title).includes(fold(meeting.value))&&(!start.value||d.date>=start.value)&&(!end.value||d.date<=end.value)&&pair(d,a,aw)&&pair(d,b,bw))
+   let pair=(d,e,w)=>!e.value||d.items.some(x=>x.name===e.value&&(!w.value||x.f.includes(fold(w.value))))
+   const committees=selected(committee)
+   let eligible=docs.filter(d=>(!family.selectedIndex||d.family===['','plenary','committee','unknown'][family.selectedIndex])&&(!committees.length||committees.includes(d.committee))&&(docType.selectedIndex===2||d.toc===!!docType.selectedIndex)&&(!kind.value||d.r.kind===kind.value)&&fold(d.r.title).includes(fold(meeting.value))&&(!start.value||d.date>=start.value)&&(!end.value||d.date<=end.value))
+   let term=fold(q.value.trim()),fast=!aw.value&&!bw.value&&!(person.value&&how.selectedIndex>0)&&(!q.value.trim()||(!method&&!aliases.some(x=>x[2].checked)&&topics.map(fold).includes(term)&&!/[\s"()]/.test(q.value.trim())))
+   if(!fast){
+    let expected=JSON.stringify(state())
+    result.textContent='条件に該当する本文を照合中…'
+    if(!await need(eligible)||token!==generation||expected!==JSON.stringify(state())){if(token===generation)result.textContent='もう一度検索してください';return}
+   }
+   eligible=eligible.filter(d=>pair(d,a,aw)&&pair(d,b,bw))
    if(person.value&&how.selectedIndex===3){
     for(let d of eligible)for(let r of ledger.records)if(r.name===person.value&&r.dates.some(([date,n])=>date===d.date&&!n))link(add(out,'p'),d.date+' '+r.name+' '+r.role+' 発言記録なし',d.r.url)
     result.textContent=out.children.length+'件 ｜ 出席のみの照合では発言条件は適用しません';return
    }
    for(let d of eligible)for(let x of d.items){
     if(who.length&&!who.includes(x.name)||jobs.length&&!jobs.includes(x.role)||depts.length&&!units(x.role).some(y=>depts.includes(y))||cls.value&&x.cls!==cls.value)continue
+    if(fast){
+     if(person.value&&x.name!==person.value)continue
+     x.score=term?d.postings.get(term)?.get(x.idx):0
+     if(term&&!x.score)continue
+     x.matches=term?[term]:[];x.verbatim=false;hits.push(x);continue
+    }
     if(person.value){let call=x.text.includes(person.value)&&/指名|許し|許可|お願いします/.test(x.text)
      if(![x.name===person.value,call&&x.name!==person.value,!call&&x.name!==person.value&&x.text.includes(person.value)][how.selectedIndex])continue}
     let found=[],body=method===1?x.body:x.f
@@ -216,28 +244,35 @@ export async function mount({lab,rows,load,url,parts,ledger,add,button,link,fiel
  const key=x=>x.doc.r.id+'-'+x.idx
  let prior
  function show(){
+  generation++;rendering++
   result.replaceChildren();out.replaceChildren()
   if(prior)button(result,'前の調査結果に戻る',()=>{({hits,at,label,lastState}=prior);prior=null;show()})
   let info=add(result,'p',label+' ｜ '+hits.length+'件・'+new Set(hits.map(x=>x.doc)).size+'資料');info.role='status';info.id='nkCount'
   if(!hits.length)return
   const stats=box(result,'年別の発言量・発言者'),analysis=box(result,'議案・採決、金額、団体、質疑関係を調べる')
   for(let y of dates){
-   let h=hits.filter(x=>!x.doc.toc&&x.doc.r.year===y),n=main.filter(x=>x.doc.r.year===y).length,p=add(stats,'p',y+'年　'+h.length+' / '+n+'発言・'+h.reduce((s,x)=>s+x.text.length,0)+'字　')
+   let h=hits.filter(x=>!x.doc.toc&&x.doc.r.year===y),n=main.filter(x=>x.doc.r.year===y).length,p=add(stats,'p',y+'年　'+h.length+' / '+n+'発言・'+h.reduce((s,x)=>s+x.size,0)+'字　')
    let m=add(p,'meter');m.max=n||1;m.value=h.length
   }
   add(stats,'p','該当者　'+uniq(hits.map(x=>x.name)).join('、'))
   add(stats,'p','該当会議の全発言者　'+uniq([...new Set(hits.map(x=>x.doc))].flatMap(d=>d.items.map(x=>x.name))).join('、'))
   analyse(analysis)
-  button(result,'結果一覧を印刷',()=>printRows(hits.map(x=>[x,x.body.slice(0,150)])))
+  button(result,'結果一覧を印刷',async()=>{let w=window.open('','_blank'),batch=hits;if(!w)return;if(!await need(batch.map(x=>x.doc))||batch!==hits){w.close();return}printRows(batch.map(x=>[x,x.body.slice(0,150)]),w)})
   button(result,'選択を発言集へ',()=>{let ids=uniq([...read('collection'),...[...picked].map(x=>x.id)]);put('collection',ids);picked.clear();history();memory.open=true;paint();memory.scrollIntoView()})
   function move(i){if(i>=0&&i<hits.length){at=i;paint();out.scrollIntoView()}}
   for(let delta of [-1,1]){
    let t=delta<0?'前':'次'
    for(let [name,get] of [['発言',x=>x],['日程',x=>x.doc.r.id+x.chapter],['会議',x=>x.doc]])button(result,t+'の'+name,()=>{let i=at+delta;while(hits[i]&&get(hits[i])===get(hits[at]))i+=delta;move(i)})
   }
-  function paint(){
+  async function paint(){
+   let token=++rendering
    out.replaceChildren()
    const x=hits[at],d=x.doc
+   if(!d.ready){
+    out.textContent='該当発言を開いています…'
+    if(!await need([d])||token!==rendering){if(token===rendering)out.textContent='本文取得失敗';return}
+    out.replaceChildren()
+   }
    let nav=add(out,'div')
    if(at)button(nav,'← 戻る',()=>move(at-1))
    add(nav,'strong',' '+(at+1)+' / '+hits.length+' ')
@@ -246,7 +281,7 @@ export async function mount({lab,rows,load,url,parts,ledger,add,button,link,fiel
    if(base)button(page,'前の30件',()=>{move(base-30);out.querySelector('details').open=true})
    if(base+30<hits.length)button(page,'次の30件',()=>{move(base+30);out.querySelector('details').open=true})
    function check(p,y){let e=add(p,'input');e.type='checkbox';e.checked=picked.has(y);e.setAttribute('aria-label',caption(y)+'を選択');e.onchange=()=>{if(e.checked)picked.add(y);else picked.delete(y);for(let c of out.querySelectorAll('input[type=checkbox]'))if(c.item===y)c.checked=e.checked};e.item=y}
-   for(let [i,y] of hits.slice(base,base+30).entries()){let row=add(page,'div');check(row,y);button(row,caption(y)+' '+y.text.slice(0,32),()=>move(base+i))}
+   for(let [i,y] of hits.slice(base,base+30).entries()){let row=add(page,'div');check(row,y);button(row,caption(y)+' '+preview(y),()=>move(base+i))}
    let card=add(out,'article')
    add(card,'h3',d.r.title);check(card,x);add(card,'strong',caption(x)+'　'+x.cls);add(card,'p',x.chapter)
    ref(card,x)
@@ -259,12 +294,14 @@ export async function mount({lab,rows,load,url,parts,ledger,add,button,link,fiel
    function draw(group){
     body.replaceChildren();pos=-1
     for(let y of group){
-     let p=add(body,'p');add(p,'strong',y.role+' '+y.name+'　')
+     let p=add(body,'p')
+     if(group.length>1&&y===x){p.style.cssText='background:#fff4c7;color:#15283a;padding:12px;border-left:5px solid #915000';add(p,'strong','【該当発言】　')}
+     add(p,'strong',y.role+' '+y.name+'　')
      if(y!==x||!x.matches?.length){p.append(y.body);continue}
      let s=y.verbatim?y.body:y.f
      let indexes=[],ix=0
      if(s!==y.body)for(let m of y.body.matchAll(/取[り]?扱[い]?|申[し]?込[み]?|空き家|[〇一二三四五六七八九十百千]+(?=[年度月日回人件号万円])|[\s\S]/gu)){
-      let l=/^[〇一二三四五六七八九十百千]+$/.test(m[0])?numeral(m[0]).length:fold(m[0]).length
+      let l=/^[〇一二三四五六七八九十百千]+$/.test(m[0])?fold(m[0]+'年').length-1:fold(m[0]).length
       while(l--)indexes.push([m.index,m.index+m[0].length])
      }
      let cursor=0
@@ -282,13 +319,65 @@ export async function mount({lab,rows,load,url,parts,ledger,add,button,link,fiel
     }
    }
    draw([x])
-   for(let [t,f] of [['1発言',()=>[x]],['2発言',()=>d.items.slice(Math.min(x.idx,Math.max(0,d.items.length-2)),x.idx+2)],['この人のみ',()=>d.items.filter(y=>y.name===x.name)],['会議全体',()=>d.items]])button(tools,t,()=>draw(f()))
+   for(let [t,f] of [['1発言',()=>[x]],['前後表示',()=>d.items.slice(Math.max(0,x.idx-5),x.idx+6)],['この人のみ',()=>d.items.filter(y=>y.name===x.name)],['会議全体',()=>d.items]])button(tools,t,()=>{draw(f());for(let btn of tools.querySelectorAll('button[aria-pressed]'))btn.setAttribute('aria-pressed',String(btn.textContent===t))}).setAttribute('aria-pressed',String(t==='1発言'))
    let pdf=add(tools,'span')
    for(let i of [-1,1])button(tools,i<0?'前の一致':'次の一致',()=>{let m=body.querySelectorAll('mark');if(!m.length)return
     if(pos>=0)m[pos].style.outline='';pos=pos<0?(i>0?0:m.length-1):(pos+i+m.length)%m.length;m[pos].style.outline='3px solid #aa5800';m[pos].scrollIntoView({block:'center'});pdf.replaceChildren()
     if(m[pos].dataset.page)link(pdf,'一致 '+(pos+1)+' / '+m.length+'・PDF '+m[pos].dataset.page+'頁',source(x,{number:m[pos].dataset.page}))})
    button(card,'抜粋印刷',()=>printRows([[x,x.body]]))
-   if(x.pg)button(card,'前後各2ページを印刷',()=>printRows(d.pp.slice(Math.max(0,d.pp.indexOf(x.pg)-2),d.pp.indexOf(x.pg)+3).map(pg=>[{...x,pg,name:'',role:'PDF '+pg.number+'頁'},pg.text])))
+   if(x.pg){
+    const view=add(card,'section');view.hidden=true
+    const toggle=button(card,'2ページを表示',()=>{
+     view.hidden=!view.hidden;toggle.textContent=view.hidden?'2ページを表示':'ページ表示を閉じる';toggle.setAttribute('aria-expanded',String(!view.hidden))
+     if(view.hidden)return
+     const current=d.pp.indexOf(x.pg)
+     function pages(i){
+      view.replaceChildren()
+      const pair=d.pp.slice(i,i+2)
+      add(view,'h4','印刷プレビュー（A4縦）　'+pair.map(p=>p.number).join('・')+'頁')
+      add(view,'p','原本のページ単位で本文を表示します。図表・原本の配置は公式PDFで確認できます。')
+      if(i>0)button(view,'前のページへ',()=>pages(i-1))
+      if(i+2<d.pp.length)button(view,'次のページへ',()=>pages(i+1))
+      let printButton=button(view,'印刷',()=>frame.contentWindow.print())
+      printButton.disabled=true
+      const frame=add(view,'iframe')
+      frame.title='A4縦・印刷プレビュー';frame.style.cssText='border:0;display:block;width:100%;height:400px;max-width:100%;margin:10px auto'
+      frame.onload=()=>{
+       const w=frame.contentWindow,doc=w.document
+       if(!doc.querySelector('main'))return
+       const paper=doc.querySelector('main')
+       for(let pg of pair){
+        let page=add(paper,'section')
+        add(page,'header','中城村議会　｜　'+d.r.title)
+        let content=add(page,'div',pg.text.replace(/([^。！？：」』】\n])\s*\n(?![　○◎●◆〔【])/g,'$1')||'本文なし')
+        let footer=add(page,'footer')
+        let ref=link(footer,'公式PDF　'+pg.number+'頁 ↗',source(x,pg));ref.target='_blank';ref.rel='noopener noreferrer'
+        add(footer,'span','議事録検索　｜　抽出本文')
+        let lo=1,hi=17
+        for(let i=0;i<10;i++){
+         let mid=(lo+hi)/2;content.style.fontSize=mid+'px'
+         if(content.scrollHeight>content.clientHeight||content.scrollWidth>content.clientWidth)hi=mid;else lo=mid
+        }
+        content.style.fontSize=Math.max(1,lo-.15)+'px'
+       }
+       function resize(){
+        let z=Math.min(1,(doc.documentElement.clientWidth-16)/paper.offsetWidth)
+        if(z<=0)return
+        paper.style.transform='scale('+z+')'
+        frame.style.height=Math.ceil(paper.offsetHeight*z+20)+'px'
+       }
+       w.addEventListener('resize',resize);resize()
+       printButton.disabled=false
+      }
+      frame.srcdoc='<!doctype html><html lang="ja"><meta charset="utf-8"><title>中城村議会 会議録</title><style>*{box-sizing:border-box}body{margin:0;padding:8px 0;background:#dce3e9;overflow:hidden;font-family:"Yu Mincho","Noto Serif JP",serif}main{width:210mm;transform-origin:top left;margin:0 auto}section{display:grid;grid-template-rows:10mm minmax(0,1fr) 10mm;gap:4mm;background:white;color:#111;width:210mm;height:296.5mm;padding:14mm 16mm;box-shadow:0 2px 6px #24344042}section+section{margin-top:6mm;break-before:page}header,footer{font:14px/1.5 sans-serif;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #777}footer{border:0;border-top:1px solid #777}a{color:#184970}div{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.35;min-height:0;min-width:0}@page{size:A4 portrait;margin:0}@media screen and (max-width:810px){main{margin-left:8px}}@media print{body{background:white;padding:0;overflow:visible}main{margin:0;transform:none!important}section{box-shadow:none}section+section{margin:0}}</style><main></main></html>'
+      view.scrollIntoView({block:'start'})
+     }
+     const focus=Number(body.querySelectorAll('mark')[pos]?.dataset.page)
+     const active=d.pp.findIndex(p=>p.number===focus)
+     pages(Math.max(0,Math.min(active<0?current:active,d.pp.length-2)))
+    })
+    toggle.setAttribute('aria-expanded','false');view.before(toggle)
+   }
    let follow=box(card,'付箋・後日回答・履行の追跡'),form=grid(follow)
    let fs=['強調したい語','メモ','担当','期限','回答資料・後続証拠','確認状況'].map((n,i)=>field(form,n,i===5?['未確認','後日回答予定','回答資料確認','履行を確認','要再確認']:null,i===3?'date':'text'))
    let note=read('n'+x.id);fs.forEach((f,i)=>f.value=note[i]??f.value)
@@ -300,7 +389,7 @@ export async function mount({lab,rows,load,url,parts,ledger,add,button,link,fiel
    let choice=field(rel,'発言集から比較元を選択',[''])
    for(let id of read('collection')){
     let y=all.find(z=>z.id===id)
-    if(y&&y.id!==x.id)choice.add(new Option(caption(y)+' '+y.text.slice(0,28),id))
+    if(y&&y.id!==x.id)choice.add(new Option(caption(y)+' '+preview(y),id))
    }
    let why=field(rel,'関係',['引用','事業名変更','履行の根拠','答弁の変化候補','関連資料']),basis=field(rel,'根拠・確認箇所')
    button(rel,'関連付けを保存',()=>{
@@ -310,7 +399,7 @@ export async function mount({lab,rows,load,url,parts,ledger,add,button,link,fiel
    for(let [i,[a,b,t,m]] of relations.entries())if(a===x.id||b===x.id){
     let p=add(rel,'p',(a===x.id?'関連先':'関連元')+'（利用者の記録） '+t+' '+m)
     let y=all.find(z=>z.id===(x.id===a?b:a))
-    if(y){jump(p,y);ref(p,y);add(p,'span',y.body.slice(0,180))}else p.append('別版・範囲外')
+    if(y){jump(p,y);ref(p,y);add(p,'span',y.body?.slice(0,180)||y.chapter)}else p.append('別版・範囲外')
     button(p,'解除',()=>{relations.splice(i,1);put(tag,relations);paint()})
    }
    const chapters=box(card,'日程・章の一覧と見出しの修正')
@@ -319,7 +408,7 @@ export async function mount({lab,rows,load,url,parts,ledger,add,button,link,fiel
    }
    button(chapters,'この発言から章を追加・修正',()=>{let t=prompt('端末内の見出し。空欄で修正を解除',x.chapter);if(t!==null){if(t)put('heading'+x.id,t);else localStorage.removeItem('nakalab:heading'+x.id);paint()}})
    let cmp=box(card,'過去の類似発言・反復答弁を比較')
-   button(cmp,'過去の本文と比較',()=>{
+   button(cmp,'過去の本文と比較',async()=>{if(!await need(docs.filter(v=>v.date<d.date)))return;
     let plain=y=>y.f.replace(/ありがとうございます。|おはようございます。|お答えいたします。|よろしくお願いします。/g,'')
     let s=plain(x),g=grams(s)
     if(!g.size)return
@@ -336,17 +425,17 @@ export async function mount({lab,rows,load,url,parts,ledger,add,button,link,fiel
   }
   paint()
  }
- function printRows(entries){
-  let w=window.open('','_blank');if(!w)return alert('印刷画面を開けません')
+ function printRows(entries,w=window.open('','_blank')){
+  if(!w)return alert('印刷画面を開けません')
   let p=w.document.body;w.document.title='中城村議会　調査資料';add(p,'h2','中城村議会　'+entries.length+'件');add(p,'p',label)
-  for(let [x,t] of entries){add(p,'h3',x.doc.r.title+' '+caption(x));add(p,'p',t);add(p,'small',source(x)).style.overflowWrap='anywhere'}
+  for(let [x,t] of entries){let title=add(p,'h3',x.doc.r.title+' '+caption(x));if(x.role.startsWith('PDF ')&&x!==entries[0][0])title.style.breakBefore='page';add(p,'p',t).style.whiteSpace='pre-wrap';add(p,'small',source(x)).style.overflowWrap='anywhere'}
   w.print()
  }
  function analyse(el){
   let menu=field(el,'抽出対象',['議案・動議・採決','請願・陳情・意見書','実施表明・期限候補','後日回答候補','企業・団体の表記','金額','過去発言の引用候補','改称候補','質問 → 答弁候補'])
   let patterns=[/議案第|修正案|動議|採決|可決|否決|原案|起立多数|賛成多数/g,/請願|陳情|意見書|採択/g,/実施します|実施いたします|取り組んでまいります|予定しております|までに/g,/後日|改めて回答|持ち帰/g,/株式会社|有限会社|法人|協議会|組合|協会/g,money,/以前.*?答弁|前回.*?答弁|と発言|と述べ/g,/名称変更|改称|組織改編|名称を変更/g]
   let area=add(el,'div')
-  button(el,'候補を一覧にする',()=>{
+  button(el,'候補を一覧にする',async()=>{if(!await need(hits.map(x=>x.doc)))return;
    area.replaceChildren();let list=[]
    for(let x of hits){
     if(menu.selectedIndex===8){
@@ -373,7 +462,7 @@ export async function mount({lab,rows,load,url,parts,ledger,add,button,link,fiel
   button(memory,'検索条件を保存',()=>{if(!lastState)return alert('まず検索してください');let name=prompt('テーマ名');if(name){put('saved',[[name,lastState,hits.map(x=>x.id)],...read('saved').filter(x=>x[0]!==name)]);history()}})
   for(let [name,v,seen] of read('saved')){
    let p=add(memory,'p',name+'　');button(p,'再検索',()=>{restore(v);run()})
-   button(p,'新着を確認',()=>{restore(v);run(false);if(!lastState)return;let old=new Set(seen),ids=hits.map(x=>x.id);hits=hits.filter(x=>!old.has(x.id));show();put('saved',read('saved').map(x=>x[0]===name?[name,v,uniq([...seen,...ids])]:x))})
+   button(p,'新着を確認',async()=>{restore(v);await run(false);if(!lastState)return;let old=new Set(seen),ids=hits.map(x=>x.id);hits=hits.filter(x=>!old.has(x.id));show();put('saved',read('saved').map(x=>x[0]===name?[name,v,uniq([...seen,...ids])]:x))})
    button(p,'削除',()=>{put('saved',read('saved').filter(x=>x[0]!==name));history()})
   }
   button(memory,read('pause',false)?'履歴を再開':'履歴を停止',()=>{put('pause',!read('pause',false));history()})
@@ -384,11 +473,16 @@ export async function mount({lab,rows,load,url,parts,ledger,add,button,link,fiel
   let ids=read('collection'),data=ids.map(id=>all.find(x=>x.id===id)).filter(Boolean)
   add(memory,'h3','発言集　'+data.length+'件 ／ 別版・対象外 '+(ids.length-data.length)+'件')
   for(let x of data){
-   let i=ids.indexOf(x.id),p=add(memory,'p');jump(p,x);p.append(x.text.slice(0,36)+' '+read('n'+x.id).join(' '))
+   let i=ids.indexOf(x.id),p=add(memory,'p');jump(p,x);p.append(preview(x)+' '+read('n'+x.id).join(' '))
    for(let [t,j] of [['↑',i-1],['↓',i+1]])if(ids[j])button(p,t,()=>{[ids[i],ids[j]]=[ids[j],ids[i]];put('collection',ids);history()})
    button(p,'外す',()=>{put('collection',ids.filter(id=>id!==x.id));history()})
   }
   if(!data.length)return
+  if(data.some(x=>!x.doc.ready)){
+   const loading=add(memory,'p','発言集の本文を取得中…')
+   need(data.map(x=>x.doc)).then(ok=>{if(ok&&loading.isConnected)history()})
+   return
+  }
   button(memory,'CSV出力',()=>download([['会議','日付','発言者','役職','発言','出典','版','付箋','メモ','担当','期限','証拠','状態'],...data.map(x=>[x.doc.r.title,x.doc.date,x.name,x.role,x.body,source(x),x.doc.r.sha256,...read('n'+x.id)])]))
   for(let short of [true,false])button(memory,short?'重要文の抜粋（Word用）':'全文・メモ（Word用）',()=>{
    let doc=document.implementation.createHTMLDocument('中城村議会　調査資料')

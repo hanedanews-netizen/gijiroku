@@ -1,5 +1,5 @@
 """Regenerate the shared static council interface. Run from a reviewed checkout."""
-import gzip,base64
+import gzip,base64,subprocess
 import json,html,re,sys,collections
 from pathlib import Path
 from urllib.parse import quote
@@ -38,6 +38,10 @@ def generate(folder):
   source=next((x for x in links if reg['hosts'][c] in x),rows[0]['url'])
   put(folder/'catalogue.json',js(dict(council=c,name=name,records=rows)))
  assert rows and all(x['url'].startswith(('https://','http://')) for x in rows)
+ # The page generator runs before publication, including the first council import.
+ subprocess.run(['node',str(root/'tools/build-meeting-index.mjs'),c],cwd=root,check=True)
+ if mode in ('archive','hae'):
+  subprocess.run(['node',str(root/'tools/build-fulltext-index.mjs'),c],cwd=root,check=True)
  counts=collections.Counter(str(x['year'])for x in rows);years=sorted(counts);period=years[0]+'～'+years[-1]+'年';cnt=len(rows)
  def render(sub,title,body,archive=False):
   link='../' if sub else './';up='../../' if sub else '../';assets=up+'assets/'
@@ -58,7 +62,7 @@ def generate(folder):
  for sub in years+['search','reader']:
   yearly=sub in years;detail=sub=='reader';label=sub+'年' if yearly else '会議録本文' if detail else '全文検索'
   tabs='<nav class="yearnav" aria-label="掲載年切替">'+''.join(f'<a href="../{y}/"'+(' aria-current="page"'if sub==y else '')+f'>{y}年（令和{int(y)-2018}年）</a>'for y in years)+'</nav>'
-  main=tabs+(hero(' '+label,'')if not detail else '')+f'<section id="archive" data-council="{c}" data-storage="{mode}" data-mode="{"detail" if detail else "list"}" data-year="{sub if yearly else ""}" hidden></section><section id="archive-fallback"><p>会議録を読み込んでいます。</p></section>'
+  main=tabs+(hero(' '+label,'')if not detail else '')+f'<section id="archive" data-speech-index="1" data-council="{c}" data-storage="{mode}" data-mode="{"detail" if detail else "list"}" data-year="{sub if yearly else ""}" hidden></section><section id="archive-fallback"><p>会議録を読み込んでいます。</p></section>'
   if yearly and (folder/sub/'official-links.html').exists():main+='<p><a href="official-links.html">年度別公式資料案内</a></p>'
   if detail:main+='<p><a href="../search/">会議録検索へ</a></p>'
   render(sub,label,main+src,True)

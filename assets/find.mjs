@@ -1,3 +1,4 @@
+import {identity} from './meeting-index.mjs'
 import staff from './staff.mjs';
 import {splitSpeeches} from './demo-speakers.mjs?v=source3';
 import {exactMeetingDate} from './seat-context.mjs';
@@ -23,7 +24,7 @@ function parts(r,d){
  })
  index.set(d,rows);return rows
 }
-export function finder({host,code,rows,load,url,status,list,form,input,year,kind,category,standard,stop,local=false}){
+export function finder({indexes=new Map(),host,code,rows,load,url,status,list,form,input,year,kind,category,standard,stop,local=false}){
  const panel=make('section');panel.className='hdi-find';form.before(panel)
  const style=add(panel,'style');style.textContent=`
  .hdi-find{background:#f1f6fa;color:#152f44;border:1px solid #cedee9;border-radius:14px;margin:14px 0;padding:16px}
@@ -51,6 +52,9 @@ export function finder({host,code,rows,load,url,status,list,form,input,year,kind
  const hbody=add(hist,'div')
  panel.append(form)
  const tools=add(panel,'div'),report=add(panel,'p')
+ const committees=[...new Set(rows.map(r=>identity(r).committee).filter(Boolean))].sort()
+ let committee=field(adv,'委員会を複数指定',committees)
+ committee.multiple=true;committee.selectedIndex=-1;committee.parentElement.hidden=!committees.length
  let config=[input,member,mem,unit,logic,officer,exec,dept,rankSel,side,title,exclude,from,to,sort,mention,kind,year,also,more,dict,filter]
  const snapshot=()=>[mode,...config.map(x=>x.value)]
  const set=(v)=>{config.forEach((x,i)=>x.value=v[i+1]??'');change(v[0])}
@@ -112,7 +116,7 @@ export function finder({host,code,rows,load,url,status,list,form,input,year,kind
     people=a.rows;current=a.current||[];proof=a.proof
    }else{
     let map=new Map()
-    for(let r of rows)for(let b of parts(r,await load(r)))if(b.name&&b.name.length<=10){
+    for(let r of rows)for(let b of (indexes.get(r)?.items.map(([name,role,member])=>({name,role,member}))??parts(r,await load(r))))if(b.name&&b.name.length<=10){
      let k=b.member?'m':'o',id=[k,b.name,b.role].join('|')
      if(!map.has(id))map.set(id,[k,b.name,b.role,new Set(),r.id,[]])
      map.get(id)[3].add(r.id)
@@ -147,7 +151,7 @@ export function finder({host,code,rows,load,url,status,list,form,input,year,kind
   let detail=mode===2,ma=mode!==0&&trim(member.value||mem.value),of=detail&&trim(officer.value||exec.value),job=detail&&rankSel.value,group=detail&&norm(dept.value),type=detail&&side.value
   let scope=mode?unit.selectedIndex:0,op=mode?logic.selectedIndex:0
   let individual=ma||of||group||job||type||scope===1||detail&&mention.value
-  let extra=detail&&(also.selectedIndex||more.value||dict.value||title.value||exclude.value||from.value||to.value||sort.selectedIndex)
+  let extra=detail&&(committee.selectedOptions.length||also.selectedIndex||more.value||dict.value||title.value||exclude.value||from.value||to.value||sort.selectedIndex)
   if(input.value||ma||of||job||group){
    let snap=snapshot(),caption=[input.value,ma,of,job,group,year.value,kind.value].filter(Boolean).join(' ／ ')
    if(recentList.firstChild?.textContent!==caption){let saved=button(recentList,caption,()=>{set(snap);run()});recentList.prepend(saved);if(recentList.children.length>15)recentList.lastChild.remove()}
@@ -169,7 +173,8 @@ export function finder({host,code,rows,load,url,status,list,form,input,year,kind
    return variants.every(g=>g.some(v=>s.includes(v)))
   }
   let results=[],miss=0,noDate=0,failed=0
-  let pool=rows.filter(r=>(!mode||(!year.value||String(r.year)===year.value)&&(!kind.value||category(r)===kind.value))&&(!detail||norm(r.title).includes(norm(title.value))))
+  let picks=[...committee.selectedOptions].map(o=>o.value)
+  let pool=rows.filter(r=>(!detail||!picks.length||picks.includes(identity(r).committee))&&(!mode||(!year.value||String(r.year)===year.value)&&(!kind.value||category(r)===kind.value))&&(!detail||norm(r.title).includes(norm(title.value))))
   if(detail&&sort.selectedIndex)pool.sort((a,b)=>(sort.selectedIndex===1?-1:1)*(exactMeetingDate(a)||String(a.year)).localeCompare(exactMeetingDate(b)||String(b.year)))
   for(let [i,r]of pool.entries()){
    if(token!==ticket)return
@@ -180,7 +185,8 @@ export function finder({host,code,rows,load,url,status,list,form,input,year,kind
     if(individual&&(r.ocrPages||r.missingPages||r.status==='ocr')){miss++;continue}
     let d=await load(r)
     if(!individual){if(scope===2||match(r.title+' '+d.pages.map(p=>p.text).join('')))results.push({r});continue}
-    let bs=parts(r,d);if(!bs.length){miss++;continue}
+    let record=indexes.get(r)
+    let bs=record&&record.length===d.continuous?.length?record.items.map(([name,role,member,pos,start,len])=>({name,role,member:!!member,pos,body:d.continuous.slice(start,start+len)})):parts(r,d);if(!bs.length){miss++;continue}
     function named(b,n,exact){return !!b.name&&(exact?n===b.name:b.name.includes(n))}
     const inferred=b=>{
      if(!b.member)return false

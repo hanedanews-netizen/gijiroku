@@ -80,7 +80,7 @@ function coverage(r){
  if(r.status==='attention')return baseText+' 抽出順・文字化け・伏字等の確認が必要な箇所を含みます。';
  return baseText;
 }
-function searchView(){
+async function searchView(){
  const years=[...new Set(manifest.records.map(r=>String(r.year)))].sort();
  for(const r of manifest.records)r.code=code;const yearFixed=host.dataset.year||'',rows=manifest.records.filter(r=>!yearFixed||String(r.year)===yearFixed);
  let active=0;
@@ -111,7 +111,12 @@ function searchView(){
   const lookup=mode!=='archive'?null:await loadIndex(new URL('fulltext/',base),indexed.map(archiveKey),terms);
   if(runId!==active)return;
   const selected=lookup?new Set(lookup.positions.map(i=>indexed[i].id)):null;
-  const filtered=candidates.filter(r=>!r.available||!selected||selected.has(r.id));
+  if(indexes.size&&mode!=='archive'){
+   const [{possible},{grams}]=await Promise.all([import('./meeting-index.mjs'),import('./fulltext-index.mjs')])
+   const keys=terms.flatMap(t=>[...grams(t)])
+   for(let r of candidates)if(!terms.some(t=>norm(r.title+' '+r.year).includes(t))&&!possible(indexes.get(r),keys))r.skipToken=runId
+  }
+  const filtered=candidates.filter(r=>r.skipToken!==runId).filter(r=>!r.available||!selected||selected.has(r.id));
   const indexNote=lookup?' ｜ 索引で '+candidates.length+'件から '+filtered.length+'件に絞り込み・取得本文を照合':' ｜ 全文走査（索引未使用）';
   status.textContent='本文を照合しています（0/'+filtered.length+'件）…';let done=0,failed=0,unavailable=0;const result=[];
   for(let i=0;i<filtered.length;i+=8){
@@ -129,7 +134,15 @@ function searchView(){
   }
   if(runId===active)paint(result,failed,unavailable,true,indexNote);
  }
- finder({host,code,rows,load:loadDocument,url:readerURL,status,list,form,input,year:select,kind:kindSel,category:kind,standard:run,stop:()=>active++});run();
+ const indexes=new Map()
+ if(host.dataset.speechIndex==='1'&&code!=='47328'){
+  try{
+   const {fetchMetadata,signature}=await import('./meeting-index.mjs')
+   const metadata=await fetchMetadata(code)
+   for(let r of rows)if(metadata.records[r.id]?.sig===signature(r))indexes.set(r,metadata.records[r.id])
+  }catch{}
+ }
+ finder({indexes,host,code,rows,load:loadDocument,url:readerURL,status,list,form,input,year:select,kind:kindSel,category:kind,standard:run,stop:()=>active++});run();
 }
 async function detail(){
  const id=params.get('id'),r=manifest.records.find(x=>x.id===id||(mode==='direct'&&x.id.slice(0,16)===id));
@@ -162,6 +175,6 @@ async function detail(){
  }catch(err){status.textContent='本文を開けませんでした。'+err.message+' 公式原本をご確認ください。';}
 }
 if(host){
- try{manifest=await loadManifest();host.hidden=false;if(fallback)fallback.hidden=true;if(host.dataset.mode==='detail')await detail();else searchView();}
+ try{manifest=await loadManifest();host.hidden=false;if(fallback)fallback.hidden=true;if(host.dataset.mode==='detail')await detail();else await searchView();}
  catch(err){host.hidden=false;host.replaceChildren(e('p','本文検索機能を読み込めませんでした。'+err.message,'notice'));if(fallback)fallback.hidden=false;}
 }

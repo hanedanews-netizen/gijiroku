@@ -43,4 +43,4 @@ export function writeIndex(c,rows){
  }
  fs.writeFileSync(path.join(dir,'index-v1.json'),JSON.stringify(m));return {c,docs:rows.length,compressed:shards.reduce((s,x)=>s+x.bytes,0),groups:m.groups?.length||0};
 }
-if(process.argv[1]?.endsWith('build-fulltext-index.mjs'))for(const c of ['01432','01586','10523','12426','32202','40205','46468','47328','47350'])console.log(JSON.stringify(writeIndex(c,collect(c))));
+if(process.argv[1]?.endsWith('build-fulltext-index.mjs'))for(const c of process.argv.length>2?process.argv.slice(2):['01432','01586','10523','12426','32202','40205','46468','47328','47350'])console.log(JSON.stringify(writeIndex(c,collect(c))));

@@ -1,3 +1,5 @@
+import {fetchMetadata,signature,possible,identity} from './meeting-index.mjs'
+import {grams} from './fulltext-index.mjs'
 import {finder} from './find.mjs';
 import {mountReader} from './demo-reader.mjs?v=find1';
 import {normalizePdfPages} from './pdf-page-normalizer.mjs';
@@ -44,7 +46,14 @@ async function render(){
  const y=append(append(form,'label','掲載年'),'select',''),k=append(append(form,'label','会議種別'),'select','');
  for(let v of year?[year]:['',...new Set(rows.map(r=>String(r.year)))])y.add(new Option(v||'全年',v))
  for(let v of ['','定例会','臨時会','委員会'])k.add(new Option(v||'すべて',v))
- const category=r=>['委員会','臨時会','定例会'].find(x=>r.title.includes(x))||''
+ const indexes=new Map()
+ await Promise.all([...new Set(subset.map(r=>r.code))].map(async c=>{
+  try{let meta=await fetchMetadata(c,true)
+   for(let r of subset)if(r.code===c&&meta.records[r.id]?.sig===signature(r))indexes.set(r,meta.records[r.id])
+  }catch{}
+ }))
+ list.dataset.indexed=String(indexes.size)
+ const category=r=>identity(r).family==='committee'?'委員会':['委員会','臨時会','定例会'].find(x=>r.title.includes(x))||''
  append(form,'button','検索').type='submit';append(form,'button','解除').type='button'
  const results=append(list,'div','');let ticket=0;
  async function search(){
@@ -52,6 +61,7 @@ async function render(){
   results.replaceChildren();status.textContent='検索中…';
   for(const x of subset){
    if(y.value&&String(x.year)!==y.value||k.value&&category(x)!==k.value)continue;
+   if(term.length&&!possible(indexes.get(x),term.flatMap(t=>[...grams(t)])))continue
    if(term.length){let raw=(x.title+(await load(x)).pages.map(p=>p.text).join('')).normalize('NFKC').toLowerCase().replace(/\s/g,'');if(!term.every(t=>raw.includes(t)))continue}
    if(current!==ticket)return;
    const item=append(results,'article','');
@@ -61,7 +71,7 @@ async function render(){
  }
  const cache=new Map()
  async function getDoc(x){if(!cache.has(x.id))cache.set(x.id,load(x).then(d=>{x.sourceType=d.format==='pdf'?'pdf':'word';return {...d,continuous:d.format==='pdf'?normalizePdfPages(d.pages).text:d.pages.map(p=>p.text).join('\n\n')}}));return cache.get(x.id)}
- finder({host:list,code,rows:subset,load:getDoc,url:r=>'?code='+r.code+'&year='+r.year+'&id='+r.id,status,list:results,form,input,year:y,kind:k,category,standard:()=>search().catch(fail),stop:()=>ticket++,local:true})
+ finder({indexes,host:list,code,rows:subset,load:getDoc,url:r=>'?code='+r.code+'&year='+r.year+'&id='+r.id,status,list:results,form,input,year:y,kind:k,category,standard:()=>search().catch(fail),stop:()=>ticket++,local:true})
  await search();
 }
 function fail(e){status.textContent='会議録を表示できません。'+e.message}

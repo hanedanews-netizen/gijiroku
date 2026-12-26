@@ -268,6 +268,13 @@ def build(records,cache,stage):
    require(all(old[k]==row[k] for k in ['name','title','year','url','sha256']),'metadata conflict')
    require(sha((folder/(old['payload']+'.json')).read_bytes())==old['payload'],'damaged prior record')
    continue
+  # An amendment must identify the exact approved revision. Never replace by title alone.
+  if row.get('replaces'):
+   prior=next((x for x in catalog if x['id']==row['replaces'] and x['code']==code),None)
+   require(prior and prior['name']==row['name'] and prior['year']==year and prior['title']==row['title'] and prior['payload']==row.get('previousPayload'),'revision conflict')
+   require(sha((folder/(prior['payload']+'.json')).read_bytes())==prior['payload'],'old payload mismatch')
+   require(not any(x['id']==prior['id'] for x in changes),'multiple revisions in one batch')
+   catalog.remove(prior)
   for old in catalog:
    if old['code']==code:
     require(old['name']==row['name'],'council name conflict')
@@ -283,11 +290,20 @@ def build(records,cache,stage):
   (folder/(tag+'.json')).write_bytes(payload)
   meta={k:row[k] for k in ('code','year','title','name','url','sha256')}
   meta.update(id=key,payload=tag,first=first,last=data['pages'][-1]['number'],textHash=fingerprint,tables=len(data['tables']))
+  if row.get('replaces'):meta['previousId']=row['replaces']
+  for field in ['kind','committeeId','committeeName']:
+   if field in row:
+    require(isinstance(row[field],str) and re.fullmatch(r'[一-龥ぁ-んァ-ヶ０-９々ー0-9a-zA-Z_ ・（）-]{1,80}',row[field]),'invalid committee metadata')
+    meta[field]=row[field]
   changes.append(meta);catalog.append(meta)
   print('checked',code,year,key,len(data['pages']),len(data['tables']),flush=True)
  if changes:
   catalog.sort(key=lambda m:(m['code'],-m['year'],m['title']))
   (folder/'catalog.json').write_bytes(encode(catalog)+b'\n')
+  for code in sorted({r['code'] for r in changes}):
+   cmd=['node',str(root/'tools/build-meeting-index.mjs'),code,'--registered',str(stage)]
+   subprocess.run(cmd,check=True)
+   subprocess.run(cmd+['--check'],check=True)
   verify(stage,changes,cache)
  return changes
 
@@ -295,7 +311,7 @@ def git(where,*args):
  return subprocess.run(['git',*args],cwd=where,stdout=subprocess.PIPE,text=True,check=True).stdout.strip()
 
 def publish(stage,changes,remote,base):
- files=['registered/catalog.json']+['registered/'+x['payload']+'.json' for x in changes]
+ files=['registered/catalog.json']+['registered/'+c+'-meeting-index.gz' for c in sorted({r['code'] for r in changes})]+['registered/'+x['payload']+'.json' for x in changes]
  git(stage,'add','--',*files)
  require(set(git(stage,'diff','--cached','--name-only').splitlines())==set(files),'unexpected changes')
  git(stage,'-c','user.name=Council minutes publisher','-c','user.email=publisher@users.noreply.github.com','commit','-m','Publish verified minutes (%d)'%len(changes))

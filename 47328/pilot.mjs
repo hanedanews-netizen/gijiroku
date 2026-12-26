@@ -350,7 +350,7 @@ export function finder({host,code,rows,load,url,status,list,form,input,year,kind
     }
     show();button(card,'全文・抜粋',()=>{full=!full;show()})
     let around=add(card,'div');around.hidden=true
-    button(card,'前後の発言',()=>{around.hidden=!around.hidden;if(!around.childNodes.length)for(let i of [idx-1,idx+1])if(bs[i])add(around,'p',(i<idx?'前　':'後　')+bs[i].role+' '+bs[i].name+'　'+bs[i].body)})
+    button(card,'前後の発言',()=>{around.hidden=!around.hidden;if(!around.childNodes.length)for(let i=Math.max(0,idx-5);i<=Math.min(bs.length-1,idx+5);i++){let line=add(around,'p',(i===idx?'【該当発言】':i<idx?'前　':'後　')+bs[i].role+' '+bs[i].name+'　'+bs[i].body);if(i===idx)line.style.background='#fff4c7'}})
     button(card,'発言集へ',()=>{let note=prompt('個人メモ（空欄可）','');if(note!==null&&save('notes',[[r.title,b.role,b.name,b.body,r.url,note],...read('notes')])){redraw();basket.open=true}})
     button(card,'発言を印刷',()=>{let win=window.open('','_blank');if(win){win.document.title=r.title;let el=win.document.body;el.style.whiteSpace='pre-wrap';el.textContent=[r.title,b.role,b.name,b.body,r.url].join('\n');win.print()}})
    }
