@@ -1,3 +1,5 @@
+import {inspectDate} from '../assets/meeting-date.mjs'
+import corrections from '../assets/meeting-evidence.mjs'
 // Build the supplementary archive only from reviewed per-council manifests.
 import {readFileSync as read,writeFileSync as write,readdirSync,existsSync,rmSync} from 'node:fs'
 import {gunzipSync,gzipSync} from 'node:zlib'
@@ -34,6 +36,10 @@ for(let c of readdirSync(root).filter(x=>/^\d{5}$/.test(x)).sort()){
   }
   let pages=cache.get(r.pack)[r.id].map((text,i)=>({number:r.pageNumbers?.[i]??((r.first||1)+i),text,status:text.trim()?'text':'blank'}))
   assert.equal(pages.length,r.pages)
+  const check=inspectDate({year:r.year,title:corrections[r.id]?.corrected||r.title,text:pages.slice(0,5).map(p=>p.text).join('').slice(0,2000)})
+  if(check.errors.length&&!corrections[r.id]?.warning)throw Error('開催日要確認 '+r.id+' '+check.errors.join(' / '))
+  if(check.errors.length||check.status==='unknown')console.warn('開催日照合',r.id,check.status)
+
   let norm=r.sourceType==='html'?{text:pages.map(p=>p.text).join('\n\n'),pages}:normalizePdfPages(pages)
   let d={id:r.id,continuous:norm.text,pages:norm.pages,sourceSha:r.sha256}
   let ix=describe(r,d,topics.map(fold)),doc=restore(r,ix)

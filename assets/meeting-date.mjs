@@ -27,6 +27,7 @@ export function inspectDate({year,title='',text='',date=''}) {
  if(date&&labels.length===1&&date!==labels[0])errors.push('表題と開催日が異なります')
  if(target&&body.length&&target!==body[0]&&!(labels.length===1&&body.includes(target)))errors.push('原本冒頭の開催日候補 '+body[0]+' と登録日 '+target+' が異なります')
  if(!target&&body.length&&+body[0].slice(0,4)!==+year)errors.push('原本冒頭の年と登録年が異なります')
+ if(!target&&body.length)issues.push('表題に単一の開催日なし')
  if(!body.length)issues.push('原本冒頭に年月日の明記なし')
  if(body.length>1)issues.push('複数の日付を含む資料')
  return {errors,issues,labels,body,status:errors.length?'review':!body.length?'unknown':!target?'heading':body.length>1?'multiple':'match'}

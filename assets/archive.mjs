@@ -111,7 +111,7 @@ async function searchView(){
   if(!terms.length){paint(candidates.map(r=>({r,hits:null})),0,0,false);return;}
   status.textContent='検索索引を確認しています…';list.replaceChildren();
   const indexed=manifest.records.filter(r=>r.available&&!r.added);
-  const lookup=mode!=='archive'?null:await loadIndex(new URL('fulltext/',base),indexed.map(archiveKey),terms);
+  const lookup=mode!=='archive'?null:await loadIndex(new URL('fulltext/',base),indexed.map(r=>archiveKey(r.sourceTitle?{...r,title:r.sourceTitle}:r)),terms);
   if(runId!==active)return;
   const selected=lookup?new Set(lookup.positions.map(i=>indexed[i].id)):null;
   if(indexes.size){

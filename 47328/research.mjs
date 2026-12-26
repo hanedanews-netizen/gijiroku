@@ -156,10 +156,11 @@ export async function mount({lab,rows,load,url,parts,ledger,add,button,link,fiel
  q.placeholder='例　(保育 OR 子育て) AND 予算 NOT 補正'
  let extra=box(lab,'人・会議・期間を組み合わせる'),g=grid(extra)
  const multi=(label,a)=>{let e=field(g,label,uniq(a).sort());e.multiple=true;e.selectedIndex=-1;return e}
- const family=field(g,'会議の種類',['本会議・委員会など全て','本会議','委員会','分類未確認'])
+ const family=field(g,'会議の種類',['本会議・委員会など全て','本会議','委員会','分類未確認','全員協議会'])
  const committee=multi('委員会名（複数選択可）',committeeList)
  committee.parentElement.hidden=!committeeList.length
  if(!committeeList.length)family.options[2].disabled=true
+ if(!docs.some(d=>d.family==='conference'))family.options[4].disabled=true
  const members=multi('議員（複数選択可）',main.filter(x=>x.member).map(x=>x.name)),officials=multi('理事者（複数選択可）',[...ledger.records.map(x=>x.name),...main.filter(x=>x.doc.r.added&&!x.member&&x.role).map(x=>x.name)]),sections=multi('部署（兼務を含む）',[...ledger.records.flatMap(x=>units(x.role)),...main.filter(x=>x.doc.r.added&&!x.member&&x.role).flatMap(x=>units(x.role))]),roles=multi('当時の役職',main.map(x=>x.role))
  let meeting=field(g,'会議名'),kind=field(g,'会議区分',['',...uniq(rows.map(r=>r.kind))]),start=field(g,'開始日',null,'date'),end=field(g,'終了日',null,'date'),cls=field(g,'区分',['','議事進行','質問候補','答弁候補','その他','判定不明']),person=field(g,'対象人物',['',...names]),how=field(g,'人物との関係',['本人','指名候補','他者の言及','出席記録のみ（理事者）']),a=field(g,'発言者 A',['',...names]),aw=field(g,'A の語句'),b=field(g,'発言者 B',['',...names]),bw=field(g,'B の語句')
  for(let o of members.options)if(readings[o.value])o.label='〇 '+o.value+'（'+readings[o.value]+'）'
@@ -196,7 +197,7 @@ export async function mount({lab,rows,load,url,parts,ledger,add,button,link,fiel
    let test=parse(q.value),who=[...selected(members),...selected(officials)],jobs=selected(roles),depts=selected(sections),method=type.selectedIndex
    let pair=(d,e,w)=>!e.value||d.items.some(x=>x.name===e.value&&(!w.value||x.f.includes(fold(w.value))))
    const committees=selected(committee)
-   let eligible=docs.filter(d=>(!family.selectedIndex||d.family===['','plenary','committee','unknown'][family.selectedIndex])&&(!committees.length||committees.includes(d.committee))&&(docType.selectedIndex===2||d.toc===!!docType.selectedIndex)&&(!kind.value||d.r.kind===kind.value)&&fold(d.r.title).includes(fold(meeting.value))&&(!start.value||d.date>=start.value)&&(!end.value||d.date<=end.value))
+   let eligible=docs.filter(d=>(!family.selectedIndex||d.family===['','plenary','committee','unknown','conference'][family.selectedIndex])&&(!committees.length||committees.includes(d.committee))&&(docType.selectedIndex===2||d.toc===!!docType.selectedIndex)&&(!kind.value||d.r.kind===kind.value)&&fold(d.r.title).includes(fold(meeting.value))&&(!start.value||d.date>=start.value)&&(!end.value||d.date<=end.value))
    let term=fold(q.value.trim()),fast=!aw.value&&!bw.value&&!(person.value&&how.selectedIndex>0)&&(!q.value.trim()||(!method&&!aliases.some(x=>x[2].checked)&&topics.map(fold).includes(term)&&!/[\s"()]/.test(q.value.trim())))
    if(!fast){
     let expected=JSON.stringify(state())

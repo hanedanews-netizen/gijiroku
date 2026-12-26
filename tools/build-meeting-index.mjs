@@ -1,3 +1,5 @@
+import {inspectDate} from '../assets/meeting-date.mjs'
+import corrections from '../assets/meeting-evidence.mjs'
 // node tools/build-meeting-index.mjs 47328 [--check | --test] [--registered <staging directory>]
 import {readFileSync as read,writeFileSync,renameSync,existsSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
@@ -67,6 +69,10 @@ for(let r of manifest.records){
  assert.match(r.id,/^([a-f0-9]{16,64}|\d{4}-\d\d-\d\d-\d+)$/)
  assert.ok(!index.records[r.id])
  let d=unpack(r)
+  const check=inspectDate({year:r.year,title:corrections[r.id]?.corrected||r.title,text:d.pages.slice(0,5).map(p=>p.text).join('').slice(0,2000)})
+  if(check.errors.length&&!corrections[r.id]?.warning)throw Error('開催日要確認 '+r.id+' '+check.errors.join(' / '))
+  if(check.errors.length||check.status==='unknown')console.warn('開催日照合',r.id,check.status)
+
  let digest=sha(JSON.stringify(d)),prior=prev?.records[r.id]
  if(prior?.digest===digest&&prior.sig===signature(r)){
   index.records[r.id]=prior;reused++;continue
