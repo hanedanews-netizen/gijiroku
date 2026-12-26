@@ -36,14 +36,14 @@ async function loadDocument(r){
  if(!dataCache.has(r.id)){
   dataCache.set(r.id,(async()=>{
    let d;
-   if(mode!=='archive')d=await documentFor(base,manifest,mode,r);
+   if(r.added||mode!=='archive')d=await documentFor(base,manifest,mode,r);
    else if(r.bundle){
     if(!/^bundle-[a-f0-9]{20}\.json\.gz$/.test(r.bundle))throw Error('本文パックの形式が不正です。');
     if(!bundleCache.has(r.bundle))bundleCache.set(r.bundle,readCompressed('archive/'+r.bundle).catch(err=>{bundleCache.delete(r.bundle);throw err;}));
     const bundle=await bundleCache.get(r.bundle);d=bundle.documents?.find(x=>x.id===r.id);
    }else d=await readCompressed('archive/'+r.id+'.json.gz');
    if(!d||d.id!==r.id||d.sourceSha!==r.sha256||!Array.isArray(d.pages)||(mode!=="direct"&&d.pages.length!==r.pages)||d.pages.some(p=>typeof p.text!=='string'||!Number.isInteger(p.number)))throw Error('原本照合情報が一致しません。');
-   if(d.blocks||mode==='direct')d={...d,continuous:d.pages[0].text,pageProcessing:{removed:0,joined:0,uncertain:0,retained:0}};
+   if(d.blocks||mode==='direct'&&!r.added)d={...d,continuous:d.pages[0].text,pageProcessing:{removed:0,joined:0,uncertain:0,retained:0}};
    else if(continuousReader(r)){const normalized=normalizePdfPages(d.pages,{decisions:pageEvidence(r.id,r.sha256)});d={...d,pages:normalized.pages,continuous:normalized.text,pageProcessing:{removed:normalized.removed.length,joined:normalized.joined,uncertain:normalized.uncertain.length,retained:normalized.retained.length}};}
    return d;
   })().catch(err=>{dataCache.delete(r.id);throw err;}));
@@ -95,7 +95,7 @@ async function searchView(){
  form.append(labelQ,labelY,labelK,go,reset);
  const status=e('p',null,'archive-status');status.setAttribute('role','status');const list=e('div',null,'archive-list');
  const cover=e('p',null,'muted');const allAvailable=rows.filter(r=>r.available).length;cover.textContent='掲載 '+rows.length+'件 ｜ 本文検索対象 '+allAvailable+'件 ｜ 原本案内のみ '+(rows.length-allAvailable)+'件';
- host.append(notice,form,cover,status,list);
+ if(manifest.earlierFailure)host.append(e('p','追加年度を取得できません。時間をおいて再読み込みしてください。','notice'));host.append(notice,form,cover,status,list);
  function paint(results,failed,unavailable,term,indexNote=''){
   list.replaceChildren(...results.map(x=>row(x.r,x.hits)));
   if(!results.length)list.append(e('p','該当する会議録がありません。'));
@@ -107,16 +107,16 @@ async function searchView(){
   const url=new URL(location.href);if(q)url.searchParams.set('q',q);else url.searchParams.delete('q');if(!yearFixed&&select.value)url.searchParams.set('year',select.value);else url.searchParams.delete('year');history.replaceState(null,'',url.href);
   if(!terms.length){paint(candidates.map(r=>({r,hits:null})),0,0,false);return;}
   status.textContent='検索索引を確認しています…';list.replaceChildren();
-  const indexed=manifest.records.filter(r=>r.available);
+  const indexed=manifest.records.filter(r=>r.available&&!r.added);
   const lookup=mode!=='archive'?null:await loadIndex(new URL('fulltext/',base),indexed.map(archiveKey),terms);
   if(runId!==active)return;
   const selected=lookup?new Set(lookup.positions.map(i=>indexed[i].id)):null;
-  if(indexes.size&&mode!=='archive'){
+  if(indexes.size){
    const [{possible},{grams}]=await Promise.all([import('./meeting-index.mjs'),import('./fulltext-index.mjs')])
    const keys=terms.flatMap(t=>[...grams(t)])
    for(let r of candidates)if(!terms.some(t=>norm(r.title+' '+r.year).includes(t))&&!possible(indexes.get(r),keys))r.skipToken=runId
   }
-  const filtered=candidates.filter(r=>r.skipToken!==runId).filter(r=>!r.available||!selected||selected.has(r.id));
+  const filtered=candidates.filter(r=>r.skipToken!==runId).filter(r=>r.added||!r.available||!selected||selected.has(r.id));
   const indexNote=lookup?' ｜ 索引で '+candidates.length+'件から '+filtered.length+'件に絞り込み・取得本文を照合':' ｜ 全文走査（索引未使用）';
   status.textContent='本文を照合しています（0/'+filtered.length+'件）…';let done=0,failed=0,unavailable=0;const result=[];
   for(let i=0;i<filtered.length;i+=8){
@@ -134,7 +134,7 @@ async function searchView(){
   }
   if(runId===active)paint(result,failed,unavailable,true,indexNote);
  }
- const indexes=new Map()
+ const indexes=new Map(rows.filter(r=>r.speechIndex).map(r=>[r,r.speechIndex]))
  if(host.dataset.speechIndex==='1'&&code!=='47328'){
   try{
    const {fetchMetadata,signature}=await import('./meeting-index.mjs')
@@ -148,7 +148,7 @@ async function detail(){
  const id=params.get('id'),r=manifest.records.find(x=>x.id===id||(mode==='direct'&&x.id.slice(0,16)===id));
  if(!r){host.replaceChildren(e('h1','会議録を選択してください'),a('会議録検索に戻る',new URL('search/',base).href));return;}
  document.title=r.title+'｜'+manifest.name;
- host.replaceChildren(a('← '+r.year+'年の会議録一覧',new URL(r.year+'/',base).href),e('h1',r.title),e('p',manifest.name+' ｜ '+label(r)+(continuousReader(r)?'':' ｜ '+(r.pages||0)+(r.sourceType==='html'?'掲載区分':'ページ')),'hdi-demo-meta'),e('aside',coverage(r),'notice'),ext(sourceLabel(r)+'を見る ↗',originalURL(r)));
+ host.replaceChildren(a('← '+r.year+'年の会議録一覧',new URL(r.added?'search/?year='+r.year:r.year+'/',base).href),e('h1',r.title),e('p',manifest.name+' ｜ '+label(r)+(continuousReader(r)?'':' ｜ '+(r.pages||0)+(r.sourceType==='html'?'掲載区分':'ページ')),'hdi-demo-meta'),e('aside',coverage(r),'notice'),ext(sourceLabel(r)+'を見る ↗',originalURL(r)));
  if(!r.available){host.append(e('p','本文の掲載準備中です。公式原本からご覧ください。'));return;}
  const status=e('p','本文を読み込んでいます…');status.setAttribute('role','status');host.append(status);
  try{

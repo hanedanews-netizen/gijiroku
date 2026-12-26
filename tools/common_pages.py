@@ -42,7 +42,7 @@ def generate(folder):
  subprocess.run(['node',str(root/'tools/build-meeting-index.mjs'),c],cwd=root,check=True)
  if mode in ('archive','hae'):
   subprocess.run(['node',str(root/'tools/build-fulltext-index.mjs'),c],cwd=root,check=True)
- counts=collections.Counter(str(x['year'])for x in rows);years=sorted(counts);period=years[0]+'～'+years[-1]+'年';cnt=len(rows)
+ counts=collections.Counter(str(x['year'])for x in rows);coverage[c]=counts;years=sorted(counts);period=years[0]+'～'+years[-1]+'年';cnt=len(rows)
  def render(sub,title,body,archive=False):
   link='../' if sub else './';up='../../' if sub else '../';assets=up+'assets/'
   nav=''.join('<a href="'+link+(k+'/' if k else '')+'"'+(' aria-current="page"' if k==sub or not k and sub in years else '')+'>'+l+'</a>'for k,l in routes.items())
@@ -93,4 +93,8 @@ def generate(folder):
    body=body.replace('</section>',f'<p><a href="../../assets/{tag}-history.html?council={c}">{text}</a></p></section>',1)
   render(k,title,body+src)
  render('2026','追加・更新体験',f'<p role="status">このタブの試験登録を確認しています。</p><noscript><a href="../">{period}の公開会議録へ戻る</a></noscript>')
+coverage={}
 for f in sorted(root.glob('[0-9]'*5)):generate(f)
+if (root/'years').exists():
+ subprocess.run(['node',str(root/'tools/build-prior-years.mjs')],check=True)
+ put(root/'years/coverage.mjs','export default '+js(coverage)+'\n')

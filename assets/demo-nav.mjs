@@ -1,3 +1,6 @@
+import coverage from '../years/coverage.mjs'
+import additional from '../years/summary.mjs'
+const publicYears=c=>Object.keys({...coverage[c],...additional[c]?.counts}).sort()
 import {initRust} from './rust-search.mjs?v=1';
 import {createIndex,selectCandidates,normalizeDemo} from './fulltext-index.mjs?v=rust2';
 import {loadCommitteeHistory} from './committee-context.mjs?v=20261226-seat4';
@@ -13,7 +16,7 @@ const year=new URLSearchParams(location.search).get('year')||(/^202[3-6]$/.test(
 const top=parts.length<=1&&!year&&!!COUNCILS[code];
 const format=n=>Number(n).toLocaleString('ja-JP');
 function stylesheet(){if(document.getElementById('hdi-demo-styles'))return;const s=el('link');s.id='hdi-demo-styles';s.rel='stylesheet';s.href=new URL('demo-session.css?v=20261224-reader',import.meta.url).href;document.head.append(s);}
-function nav(state){const n=el('nav',null,'hdi-demo-nav');n.id='hdi-demo-years';n.setAttribute('aria-label','掲載年切替・体験用');for(let y=firstPublicYear(state.council);y<=2026;y++){const link=a(y+'年'+(y===2026?'（試験追加）':'（令和'+(y-2018)+'年）'),councilURL(state.council,y+'/'),y===2026?'demo-year':'');if(String(y)===year)link.setAttribute('aria-current','page');n.append(link);}return n;}
+function nav(state){const n=el('nav',null,'hdi-demo-nav');n.id='hdi-demo-years';n.setAttribute('aria-label','掲載年切替・体験用');for(let y of [...publicYears(state.council).map(Number),2026]){const link=a(y+'年'+(y===2026?'（試験追加）':'（令和'+(y-2018)+'年）'),councilURL(state.council,additional[state.council]?.counts[y]?'search/?year='+y:y+'/'),y===2026?'demo-year':'');if(String(y)===year)link.setAttribute('aria-current','page');n.append(link);}return n;}
 function banner(state){const b=el('aside',null,'hdi-demo-banner');b.id='hdi-demo-banner';b.append(el('strong','あなた専用の更新デモが有効です'),el('p','2026年に '+state.meetings.length+'件を試験登録済み。公開済みの議事録には影響しません。'));
  const controls=el('div',null,'hdi-demo-actions'),timer=el('span');timer.id='hdi-demo-countdown';timer.setAttribute('aria-live','off');controls.append(a('2026年の会議録を見る',councilURL(state.council,'2026/'),'hdi-demo-primary'),a('会議録を追加・更新する',new URL('update-demo/',baseURL).href),timer);const reset=el('button','デモ終了');reset.type='button';reset.onclick=()=>{clearState();location.replace(councilURL(state.council));};controls.append(reset);b.append(controls);return b;
 }
@@ -26,8 +29,8 @@ function augment(state){if(!main||!state?.meetings.length||code&&code!==state.co
  const b=banner(state);main.prepend(b);
  if(code===state.council){const existing=main.querySelector('.yearnav');if(existing){existing.hidden=true;existing.classList.add('hdi-demo-original-yearnav');}b.after(nav(state));if(top){const hero=main.querySelector('.hero');const section=topSection(state);(hero||b).after(section);
   const yearsHeading=Array.from(main.querySelectorAll('h2')).find(h=>h.textContent.startsWith('年から探す（'));
-  if(yearsHeading){yearsHeading.dataset.demoOriginalText=yearsHeading.textContent;yearsHeading.textContent='年から探す（'+firstPublicYear(code)+'～2026年）';const grid=yearsHeading.parentElement.querySelector('.grid');if(grid){const tile=a('',councilURL(state.council,'2026/'),'tile');tile.id='hdi-demo-year-tile';tile.append(el('span','試験追加','label'),el('strong','2026年'),el('span',state.meetings.length+'件の試験登録　→'));grid.prepend(tile);}}
-  if(code==='47350'){const guide=hero?.querySelector('p');if(guide){guide.dataset.demoOriginalText=guide.textContent;guide.textContent='収録期間：2023年〜2026年（公開3年分＋試験追加1年）。必要な期間や会議種別で絞り込めます。';}const count=Array.from(main.querySelectorAll('.kpi')).find(k=>k.querySelector('span')?.textContent==='収録年')?.querySelector('strong');if(count){count.dataset.demoOriginalText=count.textContent;count.textContent='4';}}
+  if(yearsHeading){yearsHeading.dataset.demoOriginalText=yearsHeading.textContent;yearsHeading.textContent='年から探す（'+publicYears(code).join('・')+'年＋2026年）';const grid=yearsHeading.parentElement.querySelector('.grid');if(grid){const tile=a('',councilURL(state.council,'2026/'),'tile');tile.id='hdi-demo-year-tile';tile.append(el('span','試験追加','label'),el('strong','2026年'),el('span',state.meetings.length+'件の試験登録　→'));grid.prepend(tile);}}
+  if(code==='47350'){const guide=hero?.querySelector('p');if(guide){guide.dataset.demoOriginalText=guide.textContent;guide.textContent='収録期間：2021年〜2026年（公開5年分＋試験追加1年）。必要な期間や会議種別で絞り込めます。';}const count=Array.from(main.querySelectorAll('.kpi')).find(k=>k.querySelector('span')?.textContent==='収録年')?.querySelector('strong');if(count){count.dataset.demoOriginalText=count.textContent;count.textContent='6';}}
  }}
 }
 const officialHosts={'47350':'www.town.haebaru.lg.jp','47328':'www.vill.nakagusuku.okinawa.jp','40205':'www.city.iizuka.lg.jp','32202':'www.city.hamada.shimane.jp','10523':'www.town.chiyoda.gunma.jp','12426':'www.town.nagara.chiba.jp','46468':'www.town.kagoshima-osaki.lg.jp','01432':'www.town.shintotsukawa.lg.jp','01586':'www.town.mukawa.lg.jp'};
@@ -49,7 +52,7 @@ const is2026=year==='2026'&&!!COUNCILS[code];
 function signature(s){return s?JSON.stringify([s.council,s.deadline,s.meetings.map(m=>[m.id,m.registeredAt])]):'';}
 function refresh(){
  const state=loadState(),sig=signature(state);
- if(is2026&&(!state||state.council!==code||!state.meetings.length)){if(main)main.replaceChildren(el('p','2026年の試験データはありません。公開済み3年分のページへ戻ります。'));location.replace(councilURL(code));return;}
+ if(is2026&&(!state||state.council!==code||!state.meetings.length)){if(main)main.replaceChildren(el('p','2026年の試験データはありません。公開済みの会議録のページへ戻ります。'));location.replace(councilURL(code));return;}
  if(sig!==renderedSignature){cleanup();renderedSignature=sig;current=state;if(is2026)page2026(state);else augment(state);}
  else if(!is2026&&state)augment(state);
  const timer=document.getElementById('hdi-demo-countdown');if(timer&&state){const sec=Math.max(0,Math.ceil((state.deadline-Date.now())/1000));timer.textContent='残り '+Math.floor(sec/60)+'分 '+String(sec%60).padStart(2,'0')+'秒';}

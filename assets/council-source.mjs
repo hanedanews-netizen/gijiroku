@@ -16,10 +16,12 @@ export async function manifestFor(base,code,mode){
  if(!r.ok)throw Error('会議録一覧がありません');
  let d=await r.json();
  if(mode==='batch')d={...d,council:d.code,records:d.items.map(m=>({...m,available:true,characters:m.size,status:'text'}))};
- if(d.council!==code||!Array.isArray(d.records)||d.records.some(m=>!/^202[2-5]$/.test(String(m.year))||!/^([0-9a-f]{16,64}|\d{4}-\d\d-\d\d-\d+)$/.test(m.id)||owners[m.sha256]!==code))throw Error('登録先と原本の照合に失敗しました');
- return d;
+ if(d.council!==code||!Array.isArray(d.records)||d.records.some(m=>!/^202[1-5]$/.test(String(m.year))||!/^([0-9a-f]{16,64}|\d{4}-\d\d-\d\d-\d+)$/.test(m.id)||owners[m.sha256]!==code))throw Error('登録先と原本の照合に失敗しました');
+ try{return await (await import('./earlier-years.mjs')).expand(d,code)}
+ catch(e){console.warn(e);return {...d,earlierFailure:true}}
 }
 export async function documentFor(base,manifest,mode,r){
+ if(r.added)return (await import('./earlier-years.mjs')).priorBody(r)
  let texts,blocks;
  if(mode==='batch'){
   const f=manifest.files.find(x=>x.year===r.year);

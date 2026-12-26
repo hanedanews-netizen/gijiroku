@@ -123,6 +123,7 @@ export function finder({indexes=new Map(),host,code,rows,load,url,status,list,fo
     }
     people=[...map.values()].map(a=>{a[3]=a[3].size;return a})
    }
+   if(rows.some(r=>r.added))(await import('../assets/earlier-years.mjs')).addPeople(people,rows)
    fill()
   }catch{note.textContent='人物候補を取得できません。氏名の入力で検索できます。'}
  }

@@ -1,5 +1,5 @@
 import readings from './readings.mjs'
-import ledger from './history.mjs';
+import attendance from './history.mjs';
 import staff from '../assets/staff.mjs';
 import {splitSpeeches} from '../assets/demo-speakers.mjs?v=source3';
 import {exactMeetingDate} from '../assets/seat-context.mjs';
@@ -26,6 +26,24 @@ function parts(r,d){
  index.set(d,rows);return rows
 }
 export function finder({host,code,rows,load,url,status,list,form,input,year,kind,category,standard,stop,local=false}){
+ const ledger=structuredClone(attendance)
+ const indexByRole=new Map(ledger.records.map(x=>[x.name+'/'+x.role,x]))
+ for(const r of rows){
+  if(!r.added||!r.speechIndex||r.kind==='目次')continue
+  const day=exactMeetingDate(r)
+  if(!day||ledger.days[day])continue
+  ledger.days[day]=r.id
+  for(const [name,role,member] of r.speechIndex.items){
+   if(member||!name||name.length<2||!role||rep(role))continue
+   const key=name+'/'+role
+   let row=indexByRole.get(key)
+   if(!row){row={name,role,dates:[]};ledger.records.push(row);indexByRole.set(key,row)}
+   let item=row.dates.find(a=>a[0]===day)
+   if(item)item[1]++;else row.dates.push([day,1])
+  }
+ }
+ for(const row of ledger.records)row.dates.sort(([a],[b])=>a.localeCompare(b))
+
  const panel=make('section');panel.className='hdi-find';form.before(panel)
  const style=add(panel,'style');style.textContent=`
  .hdi-find{background:#f1f6fa;color:#152f44;border:1px solid #cedee9;border-radius:14px;margin:14px 0;padding:16px}
@@ -82,9 +100,9 @@ export function finder({host,code,rows,load,url,status,list,form,input,year,kind
   resetJob();exec.value=n;exact.value=r;section.value=s
   historyView();run()
  }
- add(menu,'div','中城村議会　／　2023–2025').className='nk-head'
+ add(menu,'div','中城村議会　／　2021–2025').className='nk-head'
  add(menu,'h3','理事者の役職をたどる')
- add(menu,'p','会議録の出席者欄と発言見出しを照合しました。日付は掲載資料で確認した範囲です。就任日や退任日は示していません。')
+ add(menu,'p','2021・2022年は氏名のある発言見出し、2023～2025年は出席者欄と発言見出しを使用しています。同姓同名や役職の表記差は原本をご確認ください。日付は掲載資料で確認した範囲です。就任日や退任日は示していません。')
  button(menu,'歴代村長',()=>choose('','村長'))
  button(menu,'歴代副村長',()=>choose('','副村長'))
  button(menu,'総務課の歴代担当者',()=>choose('','','総務課'))
@@ -101,14 +119,14 @@ export function finder({host,code,rows,load,url,status,list,form,input,year,kind
   let group=ledger.records.filter(x=>(!n|| (exec.value?x.name===n:x.name.includes(n)))&&(!role||x.role===role)&&(!s||units(x.role).includes(s)))
   if(!n&&!role&&!s)return
   group=group.map(x=>({...x,dates:x.dates.filter(([day])=>sourceById.has(ledger.days[day])&&(!year.value||day.startsWith(year.value))&&(!from.value||day>=from.value)&&(!to.value||day<=to.value))})).filter(x=>x.dates.length).sort((a,b)=>a.dates[0][0].localeCompare(b.dates[0][0]))
-  add(cards,'p',group.length?'出席記録と発言数（年・日付のみ反映、語句で絞る前）':'この範囲に該当する出席記録はありません。')
+  add(cards,'p',group.length?'会議記録と発言数（年・日付のみ反映、語句で絞る前）':'この範囲に該当する会議記録はありません。')
   const grid=add(cards,'div');grid.className='nk-grid'
   for(let {name,role,dates}of group){
    const count=dates.reduce((v,x)=>v+x[1],0)
    const box=add(grid,'div');box.className='nk-role'
    add(box,'strong',name+'　'+role)
    add(box,'small',dates[0][0]+(dates.length>1?' ～ '+dates.at(-1)[0]:''))
-   add(box,'p','出席欄 '+dates.length+'日　｜　'+count+'発言')
+   add(box,'p','確認日数 '+dates.length+'日　｜　'+count+'発言')
    if(count)button(box,'この人・役職で検索',()=>choose(name,role))
    button(box,'同じ役職の全員',()=>choose('',role))
    const log=add(box,'details');add(log,'summary','日別の公式原本')
@@ -194,7 +212,7 @@ export function finder({host,code,rows,load,url,status,list,form,input,year,kind
     let r=await fetch(new URL('../'+code+'/people.json',import.meta.url));let a=await r.json()
     if(a.code!==code)throw Error()
     people=a.rows.filter(x=>x[0]==='m')
-    for(let x of ledger.records)people.push(['o',x.name,x.role,x.dates.length,ledger.days[x.dates[0][0]],[]]);current=a.current||[];proof=a.proof
+    for(let x of attendance.records)people.push(['o',x.name,x.role,x.dates.length,ledger.days[x.dates[0][0]],[]]);current=a.current||[];proof=a.proof
    }else{
     let map=new Map()
     for(let r of rows)for(let b of parts(r,await load(r)))if(b.name&&b.name.length<=10){
@@ -204,6 +222,7 @@ export function finder({host,code,rows,load,url,status,list,form,input,year,kind
     }
     people=[...map.values()].map(a=>{a[3]=a[3].size;return a})
    }
+   if(rows.some(r=>r.added))(await import('../assets/earlier-years.mjs')).addPeople(people,rows)
    fill()
   }catch{note.textContent='人物候補を取得できません。氏名の入力で検索できます。'}
  }

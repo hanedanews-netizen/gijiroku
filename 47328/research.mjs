@@ -37,7 +37,7 @@ export async function mount({lab,rows,load,url,parts,ledger,add,button,link,fiel
  }
  for(let r of rows){
   try{
-   let record=meta?.records?.[r.id]
+   let record=r.speechIndex||meta?.records?.[r.id]
    if(record?.sig===signature(r)){docs.push(decodeMeeting(r,record,days));continue}
    msg.textContent='索引と異なる資料を本文から照合中 '+(++rebuilt)+'件'
    let d=await readDoc(r),doc=decodeMeeting(r,describe(r,d,topics.map(fold)),days)
@@ -160,7 +160,7 @@ export async function mount({lab,rows,load,url,parts,ledger,add,button,link,fiel
  const committee=multi('委員会名（複数選択可）',committeeList)
  committee.parentElement.hidden=!committeeList.length
  if(!committeeList.length)family.options[2].disabled=true
- const members=multi('議員（複数選択可）',main.filter(x=>x.member).map(x=>x.name)),officials=multi('理事者（複数選択可）',ledger.records.map(x=>x.name)),sections=multi('部署（兼務を含む）',ledger.records.flatMap(x=>units(x.role))),roles=multi('当時の役職',main.map(x=>x.role))
+ const members=multi('議員（複数選択可）',main.filter(x=>x.member).map(x=>x.name)),officials=multi('理事者（複数選択可）',[...ledger.records.map(x=>x.name),...main.filter(x=>x.doc.r.added&&!x.member&&x.role).map(x=>x.name)]),sections=multi('部署（兼務を含む）',[...ledger.records.flatMap(x=>units(x.role)),...main.filter(x=>x.doc.r.added&&!x.member&&x.role).flatMap(x=>units(x.role))]),roles=multi('当時の役職',main.map(x=>x.role))
  let meeting=field(g,'会議名'),kind=field(g,'会議区分',['',...uniq(rows.map(r=>r.kind))]),start=field(g,'開始日',null,'date'),end=field(g,'終了日',null,'date'),cls=field(g,'区分',['','議事進行','質問候補','答弁候補','その他','判定不明']),person=field(g,'対象人物',['',...names]),how=field(g,'人物との関係',['本人','指名候補','他者の言及','出席記録のみ（理事者）']),a=field(g,'発言者 A',['',...names]),aw=field(g,'A の語句'),b=field(g,'発言者 B',['',...names]),bw=field(g,'B の語句')
  for(let o of members.options)if(readings[o.value])o.label='〇 '+o.value+'（'+readings[o.value]+'）'
  link(extra,'〇は2026年9月28日の村公式名簿と氏名一致。無印は未確認を含む','https://www.vill.nakagusuku.okinawa.jp/gikai/giin/')
@@ -525,7 +525,7 @@ export async function mount({lab,rows,load,url,parts,ledger,add,button,link,fiel
      live.textContent=pref+name+' 照合中 '+(++n)+'件'
      try{
       let d
-      if(storage==='archive'){
+      if(storage==='archive'&&!r.added){
        let path=r.bundle||r.id+'.json.gz'
        if(!cache.has(path)){let res=await fetch(new URL('archive/'+path,base));if(!res.ok)throw Error();cache.set(path,await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).json())}
        let pack=cache.get(path);d=r.bundle?pack.documents.find(x=>x.id===r.id):pack
