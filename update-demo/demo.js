@@ -1,3 +1,4 @@
+import {inspectDate} from '../assets/meeting-date.mjs';
 import {wordTables,inspectPage,review,summary} from './layout-check.mjs';
 import {inspectSpeakers,speakerNotice} from '../assets/demo-speakers.mjs?v=source3';
 import {identify} from '../assets/council-identity.mjs';
@@ -333,6 +334,8 @@ function renderReview(){
   }
   final.append(button(mismatch?'誤記入りの本文で2026年に試験登録':'訂正済み本文で2026年に登録',async()=>{
    try{
+    const auditDate=inspectDate({year:2026,date:date.value,title:title.value,text:item.sourceText||item.originalText||item.text});
+    ensure(!auditDate.errors.length,auditDate.errors.join('。')+'。原本の開催日を確認してください。');
     checkCouncil(item.sha,item.text,title.value);
     ensure(unresolvedErrors(item).length===0,'未確認のERR候補があります。');
     if(trainingMismatch(item))ensure(item.realTraining&&item.trainingTargets.length===0&&mismatchCheck?.checked&&item.mismatchConfirmed,'原本と異なる試験データとして登録する確認が必要です。');

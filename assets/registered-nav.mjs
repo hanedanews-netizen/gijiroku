@@ -50,6 +50,7 @@ if(original[code]){
     a.querySelector('strong').textContent=y+'年'
     a.querySelector('span:last-child').textContent=entries[y]+'件の本文検索 →'
    }
+   if(a.querySelector('span:last-child'))a.querySelector('span:last-child').textContent=entries[y]+'件の本文検索 →'
    grid.append(a)
   }
   for(let h of document.querySelectorAll('.hero p,h2,.year-actions a'))h.textContent=h.textContent.replace(/202.～202.年/,range).replace(/\d年分の全文検索/,years.length+'年分の全文検索')

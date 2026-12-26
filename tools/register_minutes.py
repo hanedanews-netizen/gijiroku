@@ -282,6 +282,10 @@ def build(records,cache,stage):
    if old['sha256']==h:
     require(old['code']==code and (old['last']<first or (last and last<old['first'])),'duplicate source range')
   data=extract(raw,first,last)
+  review=subprocess.run(['node',str(Path(__file__).with_name('inspect-date.mjs'))],input=json.dumps(dict(year=year,title=row['title'],date=row.get('date')or '',text=''.join(p['text']for p in data['pages'])[:2000]))+'\n',text=True,capture_output=True,check=True)
+  report=json.loads(review.stdout)
+  require(not report['errors'],'開催日要確認 '+str(report['errors']))
+  if report['issues']:print('開催日注記',key,report['issues'])
   identity(row,'\n'.join(p['text']for p in data['pages']))
   fingerprint=sha(compact(''.join(p['text']for p in data['pages'])).encode())
   require(not any(x['textHash']==fingerprint for x in catalog),'duplicate text')

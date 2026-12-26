@@ -1,3 +1,4 @@
+import {accepts,kindOptions} from './session-class.mjs'
 import {fetchMetadata,signature,possible,identity} from './meeting-index.mjs'
 import {grams} from './fulltext-index.mjs'
 import {finder} from './find.mjs';
@@ -45,7 +46,7 @@ async function render(){
  const input=append(append(form,'label','キーワード'),'input','');input.type='search';input.placeholder='会議名・本文を検索';input.setAttribute('aria-label',input.placeholder);
  const y=append(append(form,'label','掲載年'),'select',''),k=append(append(form,'label','会議種別'),'select','');
  for(let v of year?[year]:['',...new Set(rows.map(r=>String(r.year)))])y.add(new Option(v||'全年',v))
- for(let v of ['','定例会','臨時会','委員会'])k.add(new Option(v||'すべて',v))
+ kindOptions(k,subset)
  const indexes=new Map()
  await Promise.all([...new Set(subset.map(r=>r.code))].map(async c=>{
   try{let meta=await fetchMetadata(c,true)
@@ -60,7 +61,7 @@ async function render(){
   const current=++ticket,term=input.value.normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
   results.replaceChildren();status.textContent='検索中…';
   for(const x of subset){
-   if(y.value&&String(x.year)!==y.value||k.value&&category(x)!==k.value)continue;
+   if(y.value&&String(x.year)!==y.value||!accepts(x,k.value))continue;
    if(term.length&&!possible(indexes.get(x),term.flatMap(t=>[...grams(t)])))continue
    if(term.length){let raw=(x.title+(await load(x)).pages.map(p=>p.text).join('')).normalize('NFKC').toLowerCase().replace(/\s/g,'');if(!term.every(t=>raw.includes(t)))continue}
    if(current!==ticket)return;

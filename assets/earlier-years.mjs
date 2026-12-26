@@ -10,9 +10,10 @@ async function get(code,path,digest){
   if(!response.ok)throw Error('追加資料取得失敗')
   let bytes=await response.arrayBuffer()
   if(path==='catalog.bin'&&summary[code]?.split){
-   const rest=await fetch(new URL('rest.bin'+url.search,url))
+   for(let i=1;i<(summary[code].parts||2);i++){
+   const rest=await fetch(new URL((i===1?'rest':'rest'+i)+'.bin'+url.search,url))
    if(!rest.ok)throw Error('索引取得失敗')
-   bytes=await new Blob([bytes,await rest.arrayBuffer()]).arrayBuffer()
+   bytes=await new Blob([bytes,await rest.arrayBuffer()]).arrayBuffer()}
   }
   let id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('')
   if(id!==digest)throw Error('追加資料の版不一致')
@@ -28,7 +29,7 @@ export async function expand(manifest,code){
  const seen=new Set(manifest.records.map(r=>r.id))
  for(let r of extra.records){
   let u=new URL(r.url)
-  if(r.code!==code||u.protocol!=='https:'||u.hostname!==registry.hosts[code]||!/^202[1-5]$/.test(r.year)||!r.added||!/^([a-f0-9]{24})$/.test(r.id)||seen.has(r.id)||extra.documents[r.id]?.sig!==signature(r))throw Error('追加会議の照合失敗')
+  if(r.code!==code||u.protocol!=='https:'||!(u.hostname===registry.hosts[code]||code==='32202'&&r.sourceType==='html'&&u.hostname==='ssp.kaigiroku.net'&&u.pathname==='/tenant/hamada/MinuteView.html'&&u.searchParams.get('tenant_id')==='262')||!/^202[1-5]$/.test(r.year)||!r.added||!/^([a-f0-9]{24})$/.test(r.id)||seen.has(r.id)||extra.documents[r.id]?.sig!==signature(r))throw Error('追加会議の照合失敗')
   seen.add(r.id);r.speechIndex=extra.documents[r.id]
  }
  return {...manifest,records:[...manifest.records,...extra.records]}
@@ -36,7 +37,7 @@ export async function expand(manifest,code){
 export async function priorBody(r){
  let data=await get(r.code,r.pack.slice(0,20)+'.bin',r.pack)
  if(data[r.id]?.length!==r.pages)throw Error('追加本文のページ不一致')
- return {id:r.id,sourceSha:r.sha256,pages:data[r.id].map((text,i)=>({number:(r.first||1)+i,text,status:text.trim()?'text':'blank'}))}
+ return {id:r.id,sourceSha:r.sha256,tables:data[r.id+'-tables'],pages:data[r.id].map((text,i)=>({number:r.pageNumbers?.[i]??((r.first||1)+i),text,status:text.trim()?'text':'blank'}))}
 }
 export function addPeople(people,rows){
  let map=new Map()

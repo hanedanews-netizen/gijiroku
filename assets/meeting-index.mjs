@@ -1,14 +1,15 @@
+import {committeeName,category} from './session-class.mjs'
 import {splitSpeeches} from './demo-speakers.mjs?v=source3'
 import {exactMeetingDate,meetingKind} from './seat-context.mjs'
 export const schema='meeting-speech-1'
 export const topics=['子育て','学校給食','防災','上下水道','公共交通','ふるさと納税','予算','補正予算','学校','議案','請願','陳情','福祉','教育','給食','保育','農業','介護','観光','道路','財政','少子化','人口','空き家','避難','条例']
 export function identity(r){
- const label=r.committeeName||r.committee||'',kind=r.kind||''
- const family=label||/委員会|協議会|審査会/.test(kind)?'committee':/本会議|定例会|臨時会/.test(kind)?'plenary':meetingKind(r)
- const name=family==='committee'?(label||r.title.normalize('NFKC').replace(/^.*?(?:年\s*\d+月\s*\d+日|第\d+回(?:定例会議?|臨時会議?)?)\s*/,'').match(/^.*?(?:委員会|協議会|審査会)/)?.[0]||'名称未確認'):''
+ const label=committeeName(r),kind=category(r)
+ const family=kind==='全員協議会'?'conference':label||/委員会|審査会/.test(kind)?'committee':/本会議|定例会|臨時会/.test(kind)?'plenary':meetingKind(r)
+ const name=family==='committee'?(label||'名称未確認'):''
  return {family,committee:name,committeeKey:name?(r.committeeId||name):'',scope:[r.code,r.id,family,r.committeeId||name].join('/')}
 }
-export const signature=r=>JSON.stringify([r.id,r.sha256,r.bundle,r.title,r.year,r.pages,r.kind,r.sourceType,r.committeeName,r.committeeId,r.committee,r.available,r.payload,r.textHash])
+export const signature=r=>JSON.stringify([r.id,r.sha256,r.bundle,r.sourceTitle||r.title,r.year,r.pages,r.kind,r.sourceType,r.committeeName,r.committeeId,r.committee,r.available,r.payload,r.textHash])
 const digits='〇一二三四五六七八九'
 function numeral(t){
  if(!/[十百千]/.test(t))return [...t].map(x=>digits.indexOf(x)).join('')

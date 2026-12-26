@@ -1,3 +1,4 @@
+import {accepts} from '../assets/session-class.mjs'
 import readings from './readings.mjs'
 import attendance from './history.mjs';
 import staff from '../assets/staff.mjs';
@@ -275,7 +276,7 @@ export function finder({host,code,rows,load,url,status,list,form,input,year,kind
    return variants.every(g=>g.some(v=>s.includes(v)))
   }
   let results=[],miss=0,noDate=0,failed=0
-  let pool=rows.filter(r=>(!mode||(!year.value||String(r.year)===year.value)&&(!kind.value||category(r)===kind.value))&&(!detail||norm(r.title).includes(norm(title.value))))
+  let pool=rows.filter(r=>(!mode||(!year.value||String(r.year)===year.value)&&accepts(r,kind.value))&&(!detail||norm(r.title).includes(norm(title.value))))
   if(detail&&sort.selectedIndex)pool.sort((a,b)=>(sort.selectedIndex===1?-1:1)*(exactMeetingDate(a)||String(a.year)).localeCompare(exactMeetingDate(b)||String(b.year)))
   for(let [i,r]of pool.entries()){
    if(token!==ticket)return

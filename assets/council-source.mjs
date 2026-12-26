@@ -1,3 +1,4 @@
+import {revise} from './session-class.mjs'
 import owners from './source-owners.mjs';
 const bytes=async u=>{const res=await fetch(u);if(!res.ok)throw Error('本文の読み込みに失敗しました');return new Uint8Array(await res.arrayBuffer())};
 async function checked(b,expected){
@@ -17,8 +18,9 @@ export async function manifestFor(base,code,mode){
  let d=await r.json();
  if(mode==='batch')d={...d,council:d.code,records:d.items.map(m=>({...m,available:true,characters:m.size,status:'text'}))};
  if(d.council!==code||!Array.isArray(d.records)||d.records.some(m=>!/^202[1-5]$/.test(String(m.year))||!/^([0-9a-f]{16,64}|\d{4}-\d\d-\d\d-\d+)$/.test(m.id)||owners[m.sha256]!==code))throw Error('登録先と原本の照合に失敗しました');
- try{return await (await import('./earlier-years.mjs')).expand(d,code)}
- catch(e){console.warn(e);return {...d,earlierFailure:true}}
+ try{d=await (await import('./earlier-years.mjs')).expand(d,code)}
+ catch(e){console.warn(e);d={...d,earlierFailure:true}}
+ d.records.forEach(revise);return d
 }
 export async function documentFor(base,manifest,mode,r){
  if(r.added)return (await import('./earlier-years.mjs')).priorBody(r)
