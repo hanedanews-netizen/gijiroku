@@ -1,10 +1,17 @@
 """Package the offline registration CLI and reader, excluding meeting data."""
-import zipfile,sys
+import zipfile,sys,json
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 with zipfile.ZipFile(sys.argv[1],'x',zipfile.ZIP_DEFLATED) as z:
  for d in ('assets','tools'):
   for f in (root/d).iterdir():
+   if f.name=='staff.mjs':
+    db=json.loads(f.read_text().removeprefix('export default ').strip().rstrip(';'))
+    for fp in root.glob('[0-9]'*5+'/people.json'):
+     data=json.loads(fp.read_text())
+     db.setdefault(data['code'],{})['roles']=[[n,r] for k,n,r,*_ in data['rows'] if k=='o']
+    z.writestr('assets/staff.mjs','export default '+json.dumps(db,ensure_ascii=False,separators=(',',':'))+';')
+    continue
    if f.name in ("table-index.mjs","extra-tables.mjs","source-borders.mjs"):
     z.writestr(str(f.relative_to(root)),f.read_text().split("=")[0]+"={};\n")
     continue

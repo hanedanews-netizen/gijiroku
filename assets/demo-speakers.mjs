@@ -116,6 +116,8 @@ function structured(line,council,tail,started){
  return null;
 }
 function marker(line,council,tail='',started=false){
+ const spaced=line.match(/^[\t 　]*[○〇◯●◆◎][\t 　]*((?:副[\t 　]*)?[町市村議][\t 　]+長)[\t 　]*$/u)
+ if(spaced){const role=tight(spaced[1]);return {role,name:'',speaker:role,side:side(role),headerLength:line.trimEnd().length}}
  const extra=structured(line,council,tail,started);
  if(extra)return extra;
  const p=line.match(/^[\t 　]*[○〇◯●◆◎][\t 　]*/u);if(!p)return null;

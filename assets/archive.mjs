@@ -1,8 +1,9 @@
+import {finder} from './find.mjs';
 import {manifestFor,documentFor} from './council-source.mjs';
 import {loadIndex,archiveKey} from './fulltext-index.mjs?v=rust2';
 import {loadCommitteeHistory,committeeContext} from './committee-context.mjs?v=20261226-seat4';
 import {exactMeetingDate,meetingKind,loadSeatAssignments} from './seat-context.mjs?v=20261226-seat4';
-import {mountReader} from './demo-reader.mjs?v=uniform1';
+import {mountReader} from './demo-reader.mjs?v=find1';
 import {normalizePdfPages} from './pdf-page-normalizer.mjs?v=20261224-cross1';
 import {pageEvidence} from './page-evidence.mjs?v=20261224-cross1';
 const host=document.querySelector('#archive'), fallback=document.querySelector('#archive-fallback');
@@ -81,7 +82,7 @@ function coverage(r){
 }
 function searchView(){
  const years=[...new Set(manifest.records.map(r=>String(r.year)))].sort();
- const yearFixed=host.dataset.year||'',rows=manifest.records.filter(r=>!yearFixed||String(r.year)===yearFixed);
+ for(const r of manifest.records)r.code=code;const yearFixed=host.dataset.year||'',rows=manifest.records.filter(r=>!yearFixed||String(r.year)===yearFixed);
  let active=0;
  host.replaceChildren(e('h2',yearFixed?'会議録一覧・全文検索':years.length+'年分の会議録・全文検索'));
  const notice=e('p','会議名や本文を検索できます。画像PDFのOCR本文・一部未収録の資料は区別して表示します。正確な内容は公式原本でご確認ください。','muted');
@@ -128,7 +129,7 @@ function searchView(){
   }
   if(runId===active)paint(result,failed,unavailable,true,indexNote);
  }
- form.onsubmit=ev=>{ev.preventDefault();run();};select.onchange=run;kindSel.onchange=run;run();
+ finder({host,code,rows,load:loadDocument,url:readerURL,status,list,form,input,year:select,kind:kindSel,category:kind,standard:run,stop:()=>active++});run();
 }
 async function detail(){
  const id=params.get('id'),r=manifest.records.find(x=>x.id===id||(mode==='direct'&&x.id.slice(0,16)===id));

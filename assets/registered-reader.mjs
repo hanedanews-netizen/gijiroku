@@ -1,4 +1,5 @@
-import {mountReader} from './demo-reader.mjs?v=source3';
+import {finder} from './find.mjs';
+import {mountReader} from './demo-reader.mjs?v=find1';
 import {normalizePdfPages} from './pdf-page-normalizer.mjs';
 const q=new URLSearchParams(location.search),code=q.get('code'),year=q.get('year'),id=q.get('id');
 const get=id=>document.getElementById(id),status=get('status'),list=get('list');
@@ -38,21 +39,29 @@ async function render(){
   status.textContent=x.year+'年 ｜ '+text.length.toLocaleString('ja-JP')+'字 ｜ 機械抽出。正確な内容は公式原本をご確認ください。';
   return;
  }
- const input=append(list,'input','');input.type='search';input.placeholder='会議名・本文を検索';input.setAttribute('aria-label',input.placeholder);
+ const form=append(list,'form','')
+ const input=append(append(form,'label','キーワード'),'input','');input.type='search';input.placeholder='会議名・本文を検索';input.setAttribute('aria-label',input.placeholder);
+ const y=append(append(form,'label','掲載年'),'select',''),k=append(append(form,'label','会議種別'),'select','');
+ for(let v of year?[year]:['',...new Set(rows.map(r=>String(r.year)))])y.add(new Option(v||'全年',v))
+ for(let v of ['','定例会','臨時会','委員会'])k.add(new Option(v||'すべて',v))
+ const category=r=>['委員会','臨時会','定例会'].find(x=>r.title.includes(x))||''
+ append(form,'button','検索').type='submit';append(form,'button','解除').type='button'
  const results=append(list,'div','');let ticket=0;
  async function search(){
-  const current=++ticket,term=input.value.normalize('NFKC').replace(/\s/g,'');
+  const current=++ticket,term=input.value.normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
   results.replaceChildren();status.textContent='検索中…';
   for(const x of subset){
-   if(term&&!x.title.normalize('NFKC').replace(/\s/g,'').includes(term)&&
-     !(await load(x)).pages.some(p=>p.text.normalize('NFKC').replace(/\s/g,'').includes(term)))continue;
+   if(y.value&&String(x.year)!==y.value||k.value&&category(x)!==k.value)continue;
+   if(term.length){let raw=(x.title+(await load(x)).pages.map(p=>p.text).join('')).normalize('NFKC').toLowerCase().replace(/\s/g,'');if(!term.every(t=>raw.includes(t)))continue}
    if(current!==ticket)return;
    const item=append(results,'article','');
    append(append(item,'h2',''),'a',x.name+'　'+x.year+'年　'+x.title,'?code='+x.code+'&year='+x.year+'&id='+x.id);
   }
   if(current===ticket)status.textContent=results.children.length+'件';
  }
- let timer;input.oninput=()=>{++ticket;clearTimeout(timer);timer=setTimeout(()=>search().catch(fail),280)};
+ const cache=new Map()
+ async function getDoc(x){if(!cache.has(x.id))cache.set(x.id,load(x).then(d=>{x.sourceType=d.format==='pdf'?'pdf':'word';return {...d,continuous:d.format==='pdf'?normalizePdfPages(d.pages).text:d.pages.map(p=>p.text).join('\n\n')}}));return cache.get(x.id)}
+ finder({host:list,code,rows:subset,load:getDoc,url:r=>'?code='+r.code+'&year='+r.year+'&id='+r.id,status,list:results,form,input,year:y,kind:k,category,standard:()=>search().catch(fail),stop:()=>ticket++,local:true})
  await search();
 }
 function fail(e){status.textContent='会議録を表示できません。'+e.message}

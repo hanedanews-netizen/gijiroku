@@ -100,13 +100,40 @@ export function mountReader(m,body,controls){
    return slot(node);
   };
   const tag=x=>x.type==='speech'?((mode==='standard'||mode==='line')&&x.roleOriginal&&(x.name||x.personName||x.seatNumber||x.roleResolved)?slot(el('span',x.roleOriginal,'recordtag')):'')+'<span class="recordtag">'+(x.side==='executive'?'執行部側':x.side==='assembly'?'議会側':'役職・発言者候補')+'</span>':'';
-  transcript.innerHTML=renderViews(mode,rows,{meta:()=>'',src:()=>'',tag,h:x=>x.type==='speech'?'<h3>'+head(x)+'</h3>':'',p:x=>'<div class="recordtext">'+content(x)+'</div>',jumpAttr:x=>' data-block-type="'+x.type+'"',content,label:head,date:()=> '—'});
+  transcript.innerHTML=renderViews(mode,rows,{meta:()=>'',src:()=>'',tag,h:x=>x.type==='speech'?'<h3>'+head(x)+'</h3>':'',p:x=>'<div class="recordtext">'+content(x)+'</div>',jumpAttr:x=>' data-origin="'+x.start+'" data-block-type="'+x.type+'"',content,label:head,date:()=> '—'});
+  if(params.has('speech')&&/^\d+$/.test(params.get('speech'))){
+   const target=transcript.querySelector('[data-origin="'+params.get('speech')+'"]');
+   if(target){target.style.outline='3px solid #008174';requestAnimationFrame(()=>target.scrollIntoView({block:'center'}))}
+   else note.textContent+=' 該当発言の位置が変わりました。原本をご確認ください。';
+  }
   for(const placeholder of transcript.querySelectorAll('[data-hdv-slot]'))placeholder.replaceWith(slots[Number(placeholder.dataset.hdvSlot)]);
 
  }
  if(m.registeredMismatch){
   const warn=el('aside',null,'hdi-demo-warning');warn.append(el('strong','誤記を含む試験データ｜公式原本とは異なります'),el('p','あなたが選んだ訂正内容を意図的に残しています。公式議事録の誤りを示すものではありません。'));const list=el('ol');
   for(const [i,d] of (m.trainingDiffs||[]).entries()){const li=el('li','原文：'+d.expected+' → 試験本文：'+(d.actual||'（削除）'));if(validDiffs.some(f=>f.index===i)){const btn=el('button','本文の該当箇所を表示');btn.type='button';btn.onclick=()=>{const mark=marks.get(i);if(mark){const fold=mark.closest('details');if(fold)fold.open=true;mark.scrollIntoView({block:'center'});}};li.append(btn);}list.append(li);}warn.append(list);body.append(warn);
+ }
+ if(parsed.speechCount){
+  const jump=el('input');jump.type='search';jump.placeholder='本文内を検索';jump.setAttribute('aria-label','本文内を検索')
+  const counter=el('span','');counter.setAttribute('role','status')
+  let last=-1
+  function move(direction){
+   let nodes=Array.from(transcript.querySelectorAll('[data-origin]'))
+   let word=jump.value.trim()
+   let hits=nodes.filter(n=>word?n.textContent.includes(word):n.dataset.blockType==='speech')
+   if(!hits.length){counter.textContent='該当なし';return}
+   let i=hits.findIndex(x=>+x.dataset.origin===last)
+   const next=i<0?(direction>0?0:hits.length-1):(i+direction+hits.length)%hits.length
+   nodes.forEach(n=>n.style.outline='')
+   let x=hits[next];x.style.outline='3px solid #087668';last=+x.dataset.origin;x.scrollIntoView({block:'center'})
+   counter.textContent=(next+1)+' / '+hits.length
+   let u=new URL(location.href);u.searchParams.set('speech',last);params.set('speech',last);history.replaceState(null,'',u.href)
+  }
+  let before=el('button','前の発言'),after=el('button','次の発言')
+  before.type=after.type='button';before.onclick=()=>move(-1);after.onclick=()=>move(1)
+  jump.oninput=()=>{last=-1;counter.textContent=''}
+  jump.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();move(1)}}
+  toolbar.append(jump,before,after,counter)
  }
  body.append(controls,root);render();
 }

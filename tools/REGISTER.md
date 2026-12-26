@@ -54,3 +54,6 @@ node tools/audit-speakers.mjs --source | python tools/verify_speeches.py "$PRIVA
 Node.js 22 以降も用意する。公式サイトで取得先を独立に確認し、自治体コードと専用ホスト名を照合する。申告URLの真正性や原本の取得自体は担当者が確認する。未設定の町村は管理者が python tools/allow_council.py 自治体コード 都道府県 町村名 専用ホスト名 で設定。共有サービス、新設・改称自治体、未収録の市区はマスターと契約先の別途確認が必要。同名町村は既照合原本以外では冒頭に都道府県付きの名称が必要。判定保留や不一致のときは登録しない。体験画面は選択したファイルの本文と配布見本の照合を行い、配布元URLは検証できない。
 無償版作成は python tools/build_free_package.py 出力.zip 。配布版は上記 --publish の代わりに --export 新規出力先 を指定。毎回全件分の承認済み一覧を渡し、出力先を別途配備する。配布版から開発元へは公開できない。
 既存公開サイトの共通画面生成後には python tools/check_navigation.py を実行する。
+
+## 人物検索
+全国版は node tools/audit-speakers.mjs --source | python tools/people.py で議会別 people.json を生成。登録版は登録済み原本の発言見出しからブラウザで抽出。配布物には公式資料の照合用役職候補と一部の名簿基準日を同梱し、議事録本文は同梱しない。assets/staff.mjs の current は proof の日付の名簿と一致した氏名のみ。links は同名がある資料の候補、moves は発令日・氏名・新職・旧職・根拠URLの順。新しい異動は原本で同一性を照合してから追加する。氏名や役職だけで本人を断定しない。
