@@ -1,3 +1,5 @@
+import {wordTables,inspectPage,review,summary} from './layout-check.mjs';
+import {mountReader} from '../assets/demo-reader.mjs?layout=26';
 import {verifyWordBody} from '../assets/word-integrity.mjs?v=20261225-rusttext2';
 import {initTextRust} from '../assets/rust-text.mjs?v=2';
 import {mountSeatEditor,showSeatReview} from '../assets/seat-editor.mjs?v=20261225-seat3';
@@ -16,6 +18,15 @@ function sourceLinks(){
  s.replaceChildren();opts.replaceChildren();
  s.append(link('公式の会議録掲載ページ',catalog.page,true));
  if(catalog.search)s.append(node('p'),link('公式会議録検索システム',catalog.search,true));
+ const trial=node('button','表の自動検査・修正を体験（Word＋PDF）');
+ trial.type='button';
+ trial.onclick=()=>{ $('trainingMode').checked=false;return importFiles(async()=>Promise.all([["layout-word.docx", "dc8552dc40dc74150f11aba676f29bf1b6511464c687b6ba9bb6684ed1e21889"], ["layout-pdf.pdf", "0d45cb848aca1a067dcf64f3d3e7c87628aa2460926bb783d0af0fa75fc08dd5"]].map(async ([name,hash])=>{
+  const r=await fetch('examples/'+name);
+  const bytes=await r.arrayBuffer();
+  if(!r.ok||await digest(bytes)!==hash)throw Error('練習用原本を確認できません。再読み込みしてください。');
+  return new File([bytes],name);
+ })),false);};
+ opts.append(trial,node('p','架空の資料で、二重線・セル結合・罫線のない表・新旧対照表の文字と罫線の重なりを検査します。誤記練習モードは解除されます。'));
  if(!catalog.files.length){
  const btn=node('button','架空のWordで追加・更新を体験');btn.type='button';btn.onclick=()=>importFiles(async()=>{
  const text='【操作練習用・架空の会議録】\\n令和8年3月5日 第1回定例会\\n○議長（練習議長）　これより本会議を開きます。\\n○１番（練習議員）　図書館の開館時間について、委員員会での検討結果を伺います。\\n○町長（練習町長）　次の会議で報告します。'.replaceAll('\\n','\n');
@@ -81,8 +92,8 @@ for(let j=0;j<paragraphs.length;j++){
  const sect=Array.from(p.getElementsByTagNameNS(NS,'sectPr')).find(n=>n.parentNode?.localName==='pPr');
  if(sect&&j<paragraphs.length-1&&!['continuous','nextColumn'].includes(sect.getElementsByTagNameNS(NS,'type')[0]?.getAttributeNS(NS,'val')))newPage(true);
 }
-return explicitBreaks?{...normalizePdfPages(pages,{word:true}),wordPageBreaks:explicitBreaks}:{text:pages[0].text,removed:[],joined:0,uncertain:[],wordPageBreaks:0};}
-async function pdf(bytes,e){ensure(bytes[0]===37&&bytes[1]===80&&bytes[2]===68&&bytes[3]===70,'PDF形式が確認できません。');const lib=await import('./vendor/pdf.min.mjs');alive(e);lib.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.mjs',import.meta.url).href;const {LocalCMapFactory}=await import('./vendor/cmaps/index.mjs?v=20261224-cross1');alive(e);const job=lib.getDocument({data:bytes,isEvalSupported:false,useWasm:false,disableFontFace:true,stopAtErrors:true,useWorkerFetch:false,cMapPacked:true,BinaryDataFactory:LocalCMapFactory});pdfTask=job;try{const doc=await job.promise;ensure(doc.numPages<=500,'500ページを超えるPDFは対象外です。');const parts=[];let n=0;for(let i=1;i<=doc.numPages;i++){alive(e);const page=await doc.getPage(i),text=await page.getTextContent();const part=pdfItemsToPage(i,text.items,page.getViewport({scale:1}));ensure(part.text.trim().length>0,'文字情報がないページがあります。OCR済み原本を用意してください。');n+=part.text.length;ensure(n<=3000000,'抽出文字数が上限を超えています。');parts.push(part);page.cleanup();}return normalizePdfPages(parts);}finally{if(pdfTask===job)pdfTask=null;await job.destroy().catch(()=>{});}}
+return {tables:wordTables(root),...(explicitBreaks?{...normalizePdfPages(pages,{word:true}),wordPageBreaks:explicitBreaks}:{text:pages[0].text,removed:[],joined:0,uncertain:[],wordPageBreaks:0})};}
+async function pdf(bytes,e){ensure(bytes[0]===37&&bytes[1]===80&&bytes[2]===68&&bytes[3]===70,'PDF形式が確認できません。');const lib=await import('./vendor/pdf.min.mjs');alive(e);lib.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.mjs',import.meta.url).href;const {LocalCMapFactory}=await import('./vendor/cmaps/index.mjs?v=20261224-cross1');alive(e);const job=lib.getDocument({data:bytes,isEvalSupported:false,useWasm:false,disableFontFace:true,stopAtErrors:true,useWorkerFetch:false,cMapPacked:true,BinaryDataFactory:LocalCMapFactory});pdfTask=job;try{const doc=await job.promise;ensure(doc.numPages<=500,'500ページを超えるPDFは対象外です。');const parts=[],tables=[];let n=0;for(let i=1;i<=doc.numPages;i++){alive(e);const page=await doc.getPage(i),text=await page.getTextContent();const part=pdfItemsToPage(i,text.items,page.getViewport({scale:1}));ensure(part.text.trim().length>0,'文字情報がないページがあります。OCR済み原本を用意してください。');n+=part.text.length;ensure(n<=3000000,'抽出文字数が上限を超えています。');$('status').textContent='本文と表を検査中 '+i+' / '+doc.numPages+'ページ';tables.push(...await inspectPage(page,text.items,lib));alive(e);parts.push(part);page.cleanup();}return {...normalizePdfPages(parts),tables};}finally{if(pdfTask===job)pdfTask=null;await job.destroy().catch(()=>{});}}
 function infer(text,file,sha){const source=window.realSamples[$('council').value]?.files.find(f=>f.sha===sha);if(source)return {...source,match:true};const practice=window.practiceSamples?.[sha];if(practice)return {...practice,match:false};const official=$('council').value==='47350'&&window.officialSamples[sha];if(official)return {...official,match:true};const t=(file+'\n'+text.slice(0,3500)).normalize('NFKC');const m=t.match(/(?:令和\s*8\s*年|2026\s*年)[度\s]*(?:第\s*(\d+)\s*回)?[^\n]{0,30}?(定例会|臨時会|本会議)/);const y=t.match(/(?:令和\s*8\s*年|2026\s*年)\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/)||t.match(/2026[-/.](\d{1,2})[-/.](\d{1,2})/);const date=y?'2026-'+y[1].padStart(2,'0')+'-'+y[2].padStart(2,'0'):'';return {title:m?'令和8年'+(m[1]?'第'+m[1]+'回':'')+m[2]:'',date,match:false,practice:text.trimStart().startsWith('【操作練習用・架空の会議録】'),reimported:true};}
 async function importFiles(getFiles,training=false,expected=null){
  if(!active()||busy)return;
@@ -101,6 +112,7 @@ async function importFiles(getFiles,training=false,expected=null){
     ensure(![...pending,...meetings].some(x=>x.sha===sha),'同じファイルはすでに読み込まれています。');
     const extracted=ext==='docx'?await docx(bytes):await pdf(bytes,e);const text=extracted.text;alive(e);
     ensure(text.trim().length>=30&&text.length<=3000000,'抽出本文が少なすぎるか多すぎます。');
+    const registeredTables=extracted.tables||[],layoutReport=await review(registeredTables,text);alive(e);
     const meta=infer(text,file.name,sha);const warnings=[];
     const pageReport={version:'20261224-cross1',sourceSha:sha,file:file.name,format:ext,removed:extracted.removed.length,joined:extracted.joined,retained:extracted.retained?.length||0,pending:extracted.uncertain.map(x=>({page:x.page,line:x.line,style:x.style,raw:String(x.raw??'').slice(0,100),signature:x.signature||null,reason:x.reason||'insufficient-evidence',layout:x.layout||null}))};
     if(training&&meta.practice)throw Error('架空の練習文書はこのモードでは利用できません。2026年の公式原本をご用意ください。');
@@ -111,8 +123,8 @@ async function importFiles(getFiles,training=false,expected=null){
     if(/(.)\1{15,}/u.test(text))warnings.push('同一文字の長い連続があります（罫線等を含む）。');
     if(training){
      const seed=seedOfficialTraining(text);warnings.push('加工した文字は練習用です。元の会議録に誤記があったという意味ではありません。');
-     pending.push({sha,file:file.name,text:seed.text,originalText:seed.text,sourceText:text,realTraining:true,trainingTargets:seed.targets,trainingDiffs:[],sourceTitle:meta.match?meta.title:null,sourceDate:meta.match?meta.date:null,ext,...meta,warnings,pageReport,ack:[],changes:[],initialErrors:seed.targets.length,confirmed:false});
-    }else pending.push({sha,file:file.name,text,originalText:text,ext,...meta,warnings,pageReport,ack:[],changes:[],initialErrors:detectErrors(text).length,confirmed:false});
+     pending.push({sha,file:file.name,text:seed.text,originalText:seed.text,sourceText:text,realTraining:true,trainingTargets:seed.targets,trainingDiffs:[],sourceTitle:meta.match?meta.title:null,sourceDate:meta.match?meta.date:null,ext,...meta,registeredTables,layoutReport,warnings,pageReport,ack:[],changes:[],initialErrors:seed.targets.length,confirmed:false});
+    }else pending.push({sha,file:file.name,text,originalText:text,ext,...meta,registeredTables,layoutReport,warnings,pageReport,ack:[],changes:[],initialErrors:detectErrors(text).length,confirmed:false});
    }catch(err){if(e===epoch)errors.push(file.name+'：'+err.message);}
   }
  }catch(err){if(e===epoch)errors.push(err.message);}
@@ -242,6 +254,19 @@ function renderReview(){
   const box=node('div',null,'review-card'+(item.practice?' practice':''));box.dataset.sha=item.sha;
   if(item.realTraining)box.append(node('span','公式原本を使用した訂正練習｜誤記はシステムが意図的に追加','practice-label'));else if(item.practice)box.append(node('span','架空の練習データ・実在の議事録ではありません','practice-label'));
   box.append(node('h3',item.file),node('p',item.realTraining?(item.match?'公式原本のSHA-256一致・練習誤記をブラウザ内で生成':'読み込んだ原文を基準に練習誤記を生成（公式原本かは利用者確認）'):item.practice?(item.reimported?'架空の練習データ・本文から会議情報を推定しました。':'練習用原本の照合済み・会議名と開催日を自動設定'):item.match?'公式原本のSHA-256一致・会議名と開催日を自動設定':'本文から会議情報を推定しました。',(item.match||item.practice)?'':'warn'),node('p','抽出文字数：'+item.originalText.length.toLocaleString()+'字'+(item.warnings.length?'｜読み込み時の注意：'+item.warnings.join('／'):'')));
+  if(item.layoutReport){
+   const view=node('details',null,'layout-preview'),desc=node('p',summary(item));
+   view.append(node('summary','表の検査結果と全文プレビューを開く'));
+   const pane=node('div');view.append(pane);
+   view.ontoggle=()=>{if(view.open&&!pane.children.length)mountReader({...item},pane,node('div'));};
+   const outcome=node('p');outcome.setAttribute('role','status');
+   const rerun=button('訂正後の表示を再検査',async()=>{
+    try{item.layoutReport=await review(item.registeredTables,item.text);desc.textContent=summary(item);outcome.textContent='再検査しました。'}catch(e){outcome.textContent=e.message}
+   },'secondary');
+   if(item.layoutReport.verify||item.layoutReport.after)desc.className='warn';
+   box.append(desc,rerun,outcome,view);
+   if(item.registeredTables.length)box.append(node('p','表は読込原本の内容です。本文を訂正しても原本の表は書き換えません。位置を特定できない表はプレビューの一覧から開けます。','small-note'));
+  }
   const pagePanel=pageReportPanel(item);if(pagePanel)box.append(pagePanel);
   const title=node('input');title.type='text';title.value=item.title;title.maxLength=200;title.setAttribute('aria-label','会議名');title.oninput=()=>{item.title=title.value;item.confirmed=false;};
   const date=node('input');date.type='date';date.min='2026-01-01';date.max='2026-12-31';date.value=item.date;date.setAttribute('aria-label','開催日');date.oninput=()=>{item.date=date.value;item.confirmed=false;};
@@ -259,20 +284,25 @@ function renderReview(){
   else final.append(node('p','訂正後の本文を新しいWord文書に出力します。元のWordの書式・表の配置・図表は保持しません。ダウンロードした文書は端末に残ります。','small-note'),button('訂正済みWordをダウンロード',()=>downloadWord(item,error)));
   const check=node('input');check.type='checkbox';check.checked=item.confirmed;check.onchange=()=>{item.confirmed=check.checked;};
   title.oninput=()=>{item.title=title.value;item.confirmed=false;check.checked=false;updateSeats();};date.oninput=()=>{item.date=date.value;item.confirmed=false;check.checked=false;updateSeats();};
-  const cl=node('label');cl.append(check,document.createTextNode(' 会議名・開催日・訂正後の全文を確認しました'));
+  const cl=node('label');cl.append(check,document.createTextNode(' 会議名・開催日・訂正後の全文と表の検査結果を確認しました'));
   final.append(cl);
   let mismatchCheck=null;
   if(mismatch){
    mismatchCheck=node('input');mismatchCheck.type='checkbox';mismatchCheck.checked=!!item.mismatchConfirmed;mismatchCheck.onchange=()=>{item.mismatchConfirmed=mismatchCheck.checked;};
    const mc=node('label',null,'mismatch-confirm');mc.append(mismatchCheck,document.createTextNode(' 原文と異なる誤記入りの試験データとして登録することを確認しました'));final.append(mc);
   }
-  final.append(button(mismatch?'誤記入りの本文で2026年に試験登録':'訂正済み本文で2026年に登録',()=>{
+  final.append(button(mismatch?'誤記入りの本文で2026年に試験登録':'訂正済み本文で2026年に登録',async()=>{
    try{
     ensure(unresolvedErrors(item).length===0,'未確認のERR候補があります。');
     if(trainingMismatch(item))ensure(item.realTraining&&item.trainingTargets.length===0&&mismatchCheck?.checked&&item.mismatchConfirmed,'原本と異なる試験データとして登録する確認が必要です。');
     else ensure(exactTrainingMatch(item),'原文との照合が完了していません。');
     ensure(check.checked&&item.confirmed&&title.value.trim()&&/^2026-\d\d-\d\d$/.test(date.value)&&date.validity.valid,'会議名・2026年の開催日・最終確認チェックが必要です。');
     ensure(!meetings.some(m=>m.date===date.value&&m.title===title.value.trim()),'同名・同日会議がすでに追加されています。');
+    const version=epoch,currentText=item.text;
+    item.registeredTables??=[];
+    item.layoutReport=await review(item.registeredTables,currentText);alive(version);
+    ensure(pending.includes(item)&&item.text===currentText&&item.confirmed&&check.checked,'変更されました。もう一度確認してください。');
+    item.layoutSummary=summary(item);
     makeWord(item.text);item.title=title.value.trim();item.date=date.value;item.registeredAt=Date.now();item.registeredMismatch=trainingMismatch(item);
     const record=compactMeeting(item),nextMeetings=[...meetings,record],nextPending=pending.filter(x=>x!==item);
     saveState($('council').value,deadline,nextMeetings,nextPending);

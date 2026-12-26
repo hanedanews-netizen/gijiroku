@@ -33,6 +33,10 @@ export function webTable(x){
     cell.style.textAlign=({c:'center',r:'right',l:'left'})[code.toLowerCase()]||'left';
     if(code===code.toUpperCase())cell.style.whiteSpace='pre';
    }
+   if(x.edges?.[offset-1])x.edges[offset-1].forEach((style,n)=>{
+    const value=({d:'3px double #475663',s:'1px solid #657684',n:'none'})[style];
+    if(value)cell.style['border'+['Top','Right','Bottom','Left'][n]]=value;
+   });
    cell.rowSpan=rs;cell.colSpan=cs;tr.append(cell);
   }
  }
@@ -51,14 +55,14 @@ export function locate(text,items){
  // Use occurrence order only if both sources have exactly the same ordered titles.
  const titles=/改正後改正前|改正前改正後|現行改正案|改正案現行/g;
  const headings=[...compact.matchAll(titles)],changes=items.filter(x=>x.k==='compare');
- const ordered=headings.length===changes.length&&changes.every((x,i)=>x.t.includes(headings[i][0]));
+ const ordered=headings.length===changes.length&&changes.every((x,i)=>(x.t||'').includes(headings[i][0]));
  let cursor=0;
  for(const x of items){
   const full=x.body||clean((x.s||[]).map(s=>s[4]).join(''));
   if(full.length<6)continue;
   let pos=compact.indexOf(full,cursor),exact=pos>=0;
   if(!exact){
-   if(x.rows||x.k==='aligned'||x.k==='continuation')continue;
+   if(x.localTable||x.rows||x.k==='aligned'||x.k==='continuation')continue;
    if(ordered&&x.k==='compare'){
     const at=headings[changes.indexOf(x)].index;
     if(at>=cursor){x.start=x.end=map[at];cursor=at+6;continue}
@@ -211,7 +215,8 @@ function figure(x,url){
   };
   head.append(note,toggle);
  }
- head.append(caption,zoom,link);wrap.append(head,scroller);
+ head.append(caption,zoom);if(url)head.append(link);else head.append(elem('small','読込原本の表'));
+ if(x.uncertain||x.after)head.append(elem('strong','要確認：原本と照合してください'));wrap.append(head,scroller);
  function paint(){
   if(scroller.firstChild)return;
   const result=draw(x,name(x));
@@ -230,11 +235,11 @@ export function setupTables(m,root,transcript,refresh){
  const inline=m.registeredTables?.length?m.registeredTables:null;
  const ext=extra[m.layoutKey],sup=supplement[m.layoutKey];
  const verified=sup&&sup[1]===m.layoutHash;
- const info=layouts[m.layoutKey];if(!m.pdfUrl||(!inline&&!verified&&!(ext&&ext[1]===m.layoutHash)&&!(info&&info[2]===m.layoutHash)))return null;
- if(!document.querySelector('link[data-mt]')){const css=elem('link');css.dataset.mt='1';css.rel='stylesheet';css.href=new URL('./table-layout.css?source=2',import.meta.url);document.head.append(css)}
+ const info=layouts[m.layoutKey];if((!m.pdfUrl&&!inline)||(!inline&&!verified&&!(ext&&ext[1]===m.layoutHash)&&!(info&&info[2]===m.layoutHash)))return null;
+ if(!document.querySelector('link[data-mt]')){const css=elem('link');css.dataset.mt='1';css.rel='stylesheet';css.href=new URL('./table-layout.css?source=26',import.meta.url);document.head.append(css)}
  const panel=elem('div');panel.className='mt-panel';root.insertBefore(panel,transcript);
  panel.textContent='表を準備中…';
- const state={spans:[],url:m.pdfUrl};
+ const state={spans:[],url:m.pdfUrl||''};
  (async()=>{
   const [primary,more,patch]=await Promise.allSettled([
    info&&info[2]===m.layoutHash?loadData('layout',info[0]):[],
@@ -242,7 +247,7 @@ export function setupTables(m,root,transcript,refresh){
    verified?loadData('layout3',sup[0]):{}
   ]);
   if(!root.isConnected)return;
-  const old=primary.value||[],added=inline||more.value?.[m.layoutKey]||[];
+  const old=primary.value||[],added=inline?.map(x=>({...x,start:undefined,end:undefined,localTable:true}))||more.value?.[m.layoutKey]||[];
   const delta=patch.value?.[m.layoutKey];
   if(delta){
    for(const fix of delta.fix){
@@ -256,11 +261,11 @@ export function setupTables(m,root,transcript,refresh){
   const incomplete=patch.status==='rejected'||primary.status==='rejected'||more.status==='rejected';
   if(!restored.length&&!old.length&&!added.length){if(incomplete)throw Error();panel.remove();return}
   const web=m.webPages||[];
-  const items=[...old,...restored,...added.filter(x=>!x.rows||web.some(page=>page.number===x.p))].sort((a,b)=>a.p-b.p);
+  const items=[...old,...restored,...added.filter(x=>!x.rows||m.layoutReport||web.some(page=>page.number===x.p))].sort((a,b)=>a.p-b.p);
   if(!items.length){panel.remove();return}
   // Keep old source locations independent of the newly detected column regions.
   locate(m.text,old);
-  locate(m.text,added.filter(x=>!x.rows));
+  locate(m.text,added.filter(x=>!x.rows||m.layoutReport));
   // Never suppress transcript content on an approximate match.
   locate(m.text,restored.slice().sort((a,b)=>a.p-b.p));
   let offset=0;
@@ -274,7 +279,7 @@ export function setupTables(m,root,transcript,refresh){
   const pick=elem('select'),preview=elem('div'),toggle=elem('button','表示');toggle.type='button';pick.setAttribute('aria-label','表を選択');
   items.forEach((x,i)=>pick.add(new Option((i+1)+'. '+name(x),String(i))));
   pick.selectedIndex=Math.max(0,items.findIndex(x=>x.k==='compare'));
-  function show(){preview.replaceChildren(figure(items[pick.selectedIndex],m.pdfUrl));toggle.textContent='閉じる'}
+  function show(){preview.replaceChildren(figure(items[pick.selectedIndex],state.url));toggle.textContent='閉じる'}
   pick.onchange=show;toggle.onclick=()=>{if(preview.childNodes.length){preview.replaceChildren();toggle.textContent='表示'}else show()};
   panel.replaceChildren(elem('strong','表・新旧対照（'+items.length+'件）'),pick,toggle,elem('small',incomplete?'一部の表を読み込めませんでした。公式原本をご確認ください。':web.length?'公式Web本文の行・列とセル結合を反映しています。':'原本の配置を再現。位置を特定できた表は本文にも表示します。横にスクロールできます。'),preview);
   refresh();

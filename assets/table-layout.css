@@ -25,3 +25,5 @@
 /* The transcript summary's fixed column widths clip municipal NOWRAP cells. */
 .mt-scroll table.mt-web.mt-original{table-layout:auto}
 .mt-scroll table.mt-web.mt-original th:nth-child(n){width:auto}
+
+.layout-measure{position:fixed;top:0;left:-20000px;visibility:hidden;pointer-events:none}
