@@ -11,7 +11,8 @@ from original_text import decode
 def norm(s):return ''.join(unicodedata.normalize('NFKC',s).split())
 number=re.compile(r'^[○〇◯●◎◆◇△▲※]*第?([0-9]{1,3})番')
 marker=re.compile(r'(?m)^[ \t　]*[○〇◯●◎◆][^。、\n]{1,24}(?:議長|委員|議員|番|課長|町長|村長|市長)[ （(【]+[一-龥々髙﨑 　]{2,10}[）)】]')
-edge=re.compile(r'^[―—–ー−-]*[0-9]{1,4}[―—–ー−-]*$')
+edge=re.compile(r'^(?:[─━―—–ー−-]*[0-9]{1,4}[─━―—–ー−-]*|\([0-9]{1,4}\))$')
+running=re.compile(r'^令和\d+年\d+月\d+日_浜田市議会_[^。、]{1,55}$')
 def compare(pages,parts):
  spans=[];buf=[];pos=0
  for part in parts:
@@ -20,12 +21,22 @@ def compare(pages,parts):
   pos+=len(head)+len(body)
  text=''.join(buf)
  src=[];allowed=set();n=0
- for page in pages:
-  lines=[s for s in map(norm,page.splitlines()) if s]
+ page_lines=[[s for s in map(norm,page.splitlines()) if s] for page in pages]
+ repeats=Counter(lines[0] for lines in page_lines if lines and running.fullmatch(lines[0]))
+ for lines in page_lines:
   for k,s in enumerate(lines):
-   if k in (0,len(lines)-1) and edge.fullmatch(s):allowed.add((n,len(s)))
+   if (k in (0,len(lines)-1) and edge.fullmatch(s)) or (k==0 and repeats[s]>=2):
+    allowed.add((n,len(s)))
    src.append(s);n+=len(s)
  raw=''.join(src)
+ # Repeated running titles can contain the same digits as seat labels.
+ # Use the stripped candidate only if every remaining character matches.
+ if allowed:
+  pos=0;stripped=[]
+  for start,size in sorted(allowed):
+   stripped.append(raw[pos:start]);pos=start+size
+  stripped.append(raw[pos:])
+  if ''.join(stripped)==text:raw=text
  a=b=0;bad=[]
  for op,size in diff(text,raw,timelimit=0.2,checklines=False):
   if op=='-' :bad.append((a,a+size))
