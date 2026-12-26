@@ -1,3 +1,4 @@
+import {borders} from './source-borders.mjs';
 import {extra} from './extra-tables.mjs';
 async function loadData(dir,hash){
  const r=await fetch(new URL('../'+dir+'/'+hash+'.txt',import.meta.url));
@@ -9,6 +10,16 @@ async function loadData(dir,hash){
 }
 export function webTable(x){
  const table=elem('table');table.className='mt-web';
+ const style=x.sourceStyle;
+ let offset=0;
+ if(style){
+  const [border,gap,pad]=style;
+  table.classList.add('mt-original');
+  table.setAttribute('border',String(border));
+  table.style.borderSpacing=gap+'px';
+  table.style.setProperty('--mt-pad',pad+'px');
+  table.style.borderWidth=border+'px';
+ }
  const pairs=/^件名$/.test(clean(x.rows[0][0][0]));
  for(const [i,cells] of x.rows.entries()){
   const tr=table.insertRow();
@@ -16,6 +27,11 @@ export function webTable(x){
    const title=pairs?j===0:i===0;
    const cell=elem(title?'th':'td',value);
    if(title)cell.scope=pairs?'row':'col';
+   if(style){
+    const code=style[3][offset++]||'n';
+    cell.style.textAlign=({c:'center',r:'right',l:'left'})[code.toLowerCase()]||'left';
+    if(code===code.toUpperCase())cell.style.whiteSpace='pre';
+   }
    cell.rowSpan=rs;cell.colSpan=cs;tr.append(cell);
   }
  }
@@ -93,7 +109,7 @@ function figure(x,url){
 export function setupTables(m,root,transcript,refresh){
  const ext=extra[m.layoutKey];
  const info=layouts[m.layoutKey];if(!m.pdfUrl||(!(ext&&ext[1]===m.layoutHash)&&!(info&&info[2]===m.layoutHash)))return null;
- if(!document.querySelector('link[data-mt]')){const css=elem('link');css.dataset.mt='1';css.rel='stylesheet';css.href=new URL('./table-layout.css',import.meta.url);document.head.append(css)}
+ if(!document.querySelector('link[data-mt]')){const css=elem('link');css.dataset.mt='1';css.rel='stylesheet';css.href=new URL('./table-layout.css?source=1',import.meta.url);document.head.append(css)}
  const panel=elem('div');panel.className='mt-panel';root.insertBefore(panel,transcript);
  panel.textContent='表を準備中…';
  const state={spans:[],url:m.pdfUrl};
@@ -104,6 +120,8 @@ export function setupTables(m,root,transcript,refresh){
   ]);
   if(!root.isConnected)return;
   const old=primary.value||[],added=more.value?.[m.layoutKey]||[];
+  const styles=borders[m.layoutHash], tables=added.filter(x=>x.rows);
+  if(styles?.length===tables.length)tables.forEach((x,i)=>x.sourceStyle=styles[i]);
   const incomplete=primary.status==='rejected'||more.status==='rejected';
   if(!old.length&&!added.length){if(incomplete)throw Error();panel.remove();return}
   const web=m.webPages||[];

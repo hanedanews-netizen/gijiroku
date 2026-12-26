@@ -1,4 +1,4 @@
-import {setupTables,insertTables} from './table-layout.mjs';
+import {setupTables,insertTables} from './table-layout.mjs?source=1';
 import {readingFlow} from './reading-flow.mjs?v=1';
 import './seat-identity.js?v=20261225-seat3';
 import './transcript-views.js?v=20261225-bubble';
@@ -7,7 +7,7 @@ const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.te
 const {minutes:modes,normalize,render:renderViews}=globalThis.HDITranscriptViews;
 const format=n=>Number(n).toLocaleString('ja-JP');
 export function mountReader(m,body,controls){
- if(!document.querySelector('link[data-hdv]')){const css=el('link');css.rel='stylesheet';css.href=new URL('transcript-views.css?v=20261225-bubble',import.meta.url).href;css.dataset.hdv='1';document.head.append(css);}
+ if(!document.querySelector('link[data-hdv]')){const css=el('link');css.rel='stylesheet';css.href=new URL('transcript-views.css?v=20261226-contrast',import.meta.url).href;css.dataset.hdv='1';document.head.append(css);}
  const text=m.text,parsed=m.unverified?{speechCount:0,blocks:[]}:splitSpeeches(text,{pdf:m.ext==='pdf'||/\.pdf$/i.test(m.file||'')});
  // Keep uncertain records in source order. Paragraphs are not attributed to speakers.
  if(!parsed.speechCount){
@@ -78,7 +78,7 @@ export function mountReader(m,body,controls){
   const slots=[];
   const slot=node=>'<span data-hdv-slot="'+(slots.push(node)-1)+'"></span>';
   const rows=parsed.blocks.map(b=>({...b,roleOriginal:b.role,role:b.type==='procedure'?'procedure':b.type==='speech'?(b.side==='executive'?'official':b.side==='assembly'?'member':'unknown'):'unknown'}));
-  const head=x=>{if(x.type!=='speech')return x.type==='procedure'?'進行記録':'本文';const structured=mode==='standard'||mode==='line';const knownName=x.personName||x.name; if(!x.seatNumber&&!x.roleResolved&&!(structured&&knownName))return slot(range(x.start,x.headerEnd));const box=el('span',null,structured?'hdv-speaker-detail':'');box.append(el('strong',structured&&knownName?knownName:x.displaySpeaker));const source=el('small','（原文：','hdi-demo-meta');source.append(range(x.start,x.headerEnd),document.createTextNode('）'));box.append(source);if(x.identityStatus==='role-verified')box.append(el('small',' 当日の公式委員会資料で照合','hdi-demo-meta'));if(x.identityStatus==='demo-reviewed')box.append(el('small',' 試験割当による氏名表示（公式未確認）','hdi-demo-meta'));if(x.identityStatus==='same-day-candidate')box.append(el('small',' 同日原本の氏名併記から照合した候補','hdi-demo-meta'));if(x.identityStatus==='conflict')box.append(el('small',' 番号・氏名の不一致あり','hdi-demo-meta'));return slot(box);};
+  const head=x=>{if(x.type!=='speech')return x.type==='procedure'?'進行記録':'本文';const structured=mode==='standard'||mode==='line';const knownName=x.personName||x.name; if(!x.seatNumber&&!x.roleResolved&&!(structured&&knownName)){const plain=el('span',null,'hdv-name');plain.append(range(x.start,x.headerEnd));return slot(plain);}const box=el('span',null,structured?'hdv-name hdv-speaker-detail':'hdv-name');box.append(el('strong',structured&&knownName?knownName:x.displaySpeaker));const source=el('small','（原文：','hdi-demo-meta');source.append(range(x.start,x.headerEnd),document.createTextNode('）'));box.append(source);if(x.identityStatus==='role-verified')box.append(el('small',' 当日の公式委員会資料で照合','hdi-demo-meta'));if(x.identityStatus==='demo-reviewed')box.append(el('small',' 試験割当による氏名表示（公式未確認）','hdi-demo-meta'));if(x.identityStatus==='same-day-candidate')box.append(el('small',' 同日原本の氏名併記から照合した候補','hdi-demo-meta'));if(x.identityStatus==='conflict')box.append(el('small',' 番号・氏名の不一致あり','hdi-demo-meta'));return slot(box);};
   const content=x=>{
    const node=range(x.type==='speech'?x.headerEnd:x.start,x.end,x.type);
    if(x.type==='procedure'&&hide){const d=el('details',null,'hdi-reader-procedure');d.append(el('summary','進行記録（開く）'),node);return slot(d);}

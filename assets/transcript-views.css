@@ -64,3 +64,14 @@
 .hdi-common-view .casechat .chatitem .hdv-speaker,.hdi-common-view .casechat .hdv-speaker :is(strong,a){color:#102f46;background:transparent;font-weight:750}
 .hdi-common-view .casechat .hdv-speaker small,.hdi-common-view .casechat .hdv-role{color:#344e60}
 .hdi-common-view .casechat .hdv-role :is(.chip,.recordtag){background:#e7eff4;color:#17364a}
+
+/* Isolate transcript names from site-wide header, heading and table themes. */
+.hdi-reader .hdi-common-view header.hdv-speech-header{
+ position:static;background:#fff;color:#102f46;padding:6px 10px;border-radius:8px;box-sizing:border-box;max-width:100%
+}
+.hdi-reader .hdi-common-view :is(.hdv-speaker,[data-block-type="speech"] h3,tr[data-block-type="speech"]>td:nth-child(2),.hdv-name){
+ background:#fff;color:#102f46;font-weight:750
+}
+.hdi-reader .hdi-common-view :is(.hdv-speaker,.hdv-name) :is(strong,a){color:#102f46}
+.hdi-reader .hdi-common-view :is(.hdv-role,.hdv-name small,.hdv-speaker small){color:#344e60}
+.hdi-reader .hdi-common-view .hdv-role .recordtag{background:#e7eff4;color:#17364a}

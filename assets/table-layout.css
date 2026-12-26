@@ -17,3 +17,7 @@
 .mt-scroll .mt-web :is(th,td){padding:8px;border:1px solid #7894a5;color:#142431;vertical-align:top;min-width:6em}
 .mt-scroll .mt-web th{background:#e4eef3}
 .mt-scroll.mt-zoom .mt-web{font-size:135%;min-width:950px}
+
+.mt-scroll table.mt-web.mt-original{border-collapse:separate;border-style:outset;border-color:gray;background:white;line-height:1.25}
+.mt-scroll table.mt-web.mt-original :is(th,td){border:1px inset gray;padding:var(--mt-pad);vertical-align:middle;background:white;font-weight:normal;min-width:0}
+.mt-scroll table.mt-web.mt-original[border="0"],.mt-scroll table.mt-web.mt-original[border="0"] :is(th,td){border:none}
