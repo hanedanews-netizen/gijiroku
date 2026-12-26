@@ -179,6 +179,10 @@ export function finder({host,code,rows,load,url,status,list,form,input,year,kind
   note.textContent='議員候補 '+members.size+'名・理事者候補 '+names.size+'名。'+(current.length?'〇 は公式名簿掲載名との一致。':'現職未確認。')+'無印は歴代・現職未確認を含みます。会議録からの自動抽出で、姓のみ・同名・誤読・未収録があります。'
   if(proof)link(note,' 参照名簿 '+proof.label,proof.url)
   panel.dataset.ready='1'
+  window.addEventListener('hashchange',()=>{
+   if(location.hash==='#staff'){lab.open=false;change(2);run();panel.scrollIntoView()}
+   if(location.hash==='#research'){lab.open=true;lab.scrollIntoView()}
+  })
   if(location.hash==='#staff'){
    change(2);run()
    requestAnimationFrame(()=>panel.scrollIntoView({block:'start'}))
