@@ -71,17 +71,114 @@ export function locate(text,items){
   cursor=pos+(exact?full.length:1);
  }
 }
-function draw(x,label){
+// Keep PDF text inside the local ruled region. Only use dividers spanning
+// the current row, so a merged heading retains its full available width.
+function boundaries(grid){
+ const vertical=[],horizontal=[];
+ for(const [a,b,c,d,k] of grid){
+  const l=Math.min(a,c),r=Math.max(a,c),t=Math.min(b,d),u=Math.max(b,d);
+  if(u-t>3 && (r-l<3 || !k)){
+   if(k===1)vertical.push([l,r,t,u]);
+   else for(const x of new Set([l,r]))vertical.push([x-.28,x+.28,t,u]);
+  }
+  if(r-l>3 && (u-t<3 || !k)){
+   if(k===1)horizontal.push([t,u,l,r]);
+   else for(const y of new Set([t,u]))horizontal.push([y-.28,y+.28,l,r]);
+  }
+ }
+ return {vertical,horizontal};
+}
+function fitRuns(x){
+ const {vertical,horizontal}=boundaries(x.g);
+ const runs=[];
+ for(const run of x.s){
+  const [a,b,w,size,text,origins]=run;
+  if(origins){
+   // Preserve individually positioned glyphs, leaving clearance above underlines.
+   let baseline=b;
+   for(const [top,,l,r] of horizontal){
+    if(top>=b&&top<b+size*.28&&r>a&&l<a+w)baseline=Math.min(baseline,top-size*.28);
+   }
+   runs.push([a,baseline,w,size,text,origins]);continue;
+  }
+  if(!text.trim()){runs.push(run);continue}
+  const mid=b-.38*size;
+  const walls=vertical.filter(([, ,t,u])=>t<mid&&u>mid);
+  const width=t=>[...t].reduce((v,c)=>v+(c.charCodeAt(0)<128 ? .52 : 1),0);
+  const unit=Math.min(w/width(text),size*1.08);
+  const span=unit*width(text);
+  const crosses=walls.some(([l,r])=>r>a-.9&&l<a+span+.9);
+  const bars=horizontal.filter(([t,u,l,r])=>u>b-size-1&&t<b+size*.24+1&&l<a+span&&r>a);
+  if(!crosses&&!bars.length){runs.push(run);continue}
+  // Prefer whitespace at a divider. PDFs also join adjacent labels without spaces.
+  const splits=new Set([0,text.length]);
+  for(const [l,r] of walls){
+   if(l<=a+size*.4||r>=a+span-size*.4)continue;
+   let best=size*1.1,cut=0;
+   for(const m of text.matchAll(/\s+/gu)){
+    const gap=a+unit*width(text.slice(0,m.index));
+    const distance=Math.max(0,gap-r,l-gap-unit*width(m[0]));
+    if(distance<best){
+     best=distance;
+     cut=m.index+Math.max(0,Math.min(m[0].length,Math.round(((l+r)/2-gap)/(unit*width(m[0][0])))));
+    }
+   }
+   if(!cut && Math.min(l-a,a+span-r)>size*1.35){
+    let offset=a,index=0;
+    for(const ch of text){
+     offset+=width(ch)*unit;index+=ch.length;
+     const distance=Math.abs(offset-(l+r)/2);
+     if(distance<best){best=distance;cut=index}
+    }
+   }
+   if(cut)splits.add(cut);
+  }
+  let start=0;
+  for(const end of [...splits].sort((a,b)=>a-b).slice(1)){
+   const t=text.slice(start,end),left=a+width(text.slice(0,start))*unit;
+   start=end;
+   let len=width(t)*unit,center=left+len/2;
+   let lo=-Infinity,hi=Infinity;
+   for(const [l,r] of walls){
+    if((l+r)/2<center)lo=Math.max(lo,r+.95);
+    else hi=Math.min(hi,l-.95);
+   }
+   if(hi-lo<size*.45){runs.push([left,b,len,size,t]);continue}
+   const pos=Math.max(lo,Math.min(left,hi-len));
+   len=Math.min(len,hi-pos);
+   let top=-Infinity,bottom=Infinity;
+   for(const [t,u,l,r] of bars){
+    if(l>=pos+len||r<=pos)continue;
+    if((t+u)/2<mid)top=Math.max(top,u+.85);
+    else bottom=Math.min(bottom,t-.85);
+   }
+   const fs=Math.min(size,(bottom-top)/1.23);
+   const base=Math.max(top+fs*.97,Math.min(bottom-fs*.26,b));
+   runs.push([pos,base,len,fs,t]);
+  }
+ }
+ return runs;
+}
+
+export function draw(x,label){
  if(x.rows)return webTable(x);
  if(x.img){const img=elem('img');img.alt=label+'（公式PDFの該当部分）';img.loading='lazy';img.src='data:image/png;base64,'+x.img;return img}
- const pic=svg('svg',{viewBox:'0 0 '+x.w+' '+x.h,role:'img','aria-label':label});
+ const runs=fitRuns(x);
+ let left=0,top=0,right=x.w,bottom=x.h;
+ for(const [a,b,w,size,t,origins] of runs){
+  if(!t.trim())continue;
+  left=Math.min(left,a-1);top=Math.min(top,b-size-1);
+  right=Math.max(right,a+w+1,origins?.length?origins.at(-1)+size+1:0);
+  bottom=Math.max(bottom,b+size*.3+1);
+ }
+ const pic=svg('svg',{viewBox:[left,top,right-left,bottom-top].join(' '),role:'img','aria-label':label});
  const g=svg('g',{stroke:'#283743','stroke-width':0.55,fill:'none'});
  for(const [a,b,c,d,k] of x.g){
   if(k===2)g.append(svg('line',{x1:a,y1:b,x2:c,y2:d}));
   else g.append(svg('rect',{x:a,y:b,width:Math.max(.4,c-a),height:Math.max(.4,d-b),fill:k?'#283743':'none',stroke:k?'none':'#283743'}))
  }
  pic.append(g);
- for(const [a,b,w,size,t,origins] of x.s){
+ for(const [a,b,w,size,t,origins] of runs){
   if(origins){
    const n=svg('text',{x:origins.join(' '),y:b,'font-size':size,fill:'#142431','font-family':'serif','xml:space':'preserve'});
    n.style.whiteSpace='pre';n.style.fontVariantLigatures='none';n.textContent=t;pic.append(n);continue;
@@ -100,7 +197,15 @@ function figure(x,url){
  const scroller=elem('span');scroller.className='mt-scroll';scroller.tabIndex=0;
  const zoom=elem('button','拡大');zoom.type='button';zoom.onclick=()=>{zoom.textContent=scroller.classList.toggle('mt-zoom')?'元の倍率':'拡大'};
  head.append(caption,zoom,link);wrap.append(head,scroller);
- function paint(){if(!scroller.firstChild)scroller.append(draw(x,name(x)))}
+ function paint(){
+  if(scroller.firstChild)return;
+  const result=draw(x,name(x));
+  scroller.append(result);
+  if(result.viewBox){
+   const box=result.viewBox.baseVal;
+   scroller.style.setProperty('--mt-ratio',box.width+'/'+box.height);
+  }
+ }
  if(x.rows||x.img||typeof IntersectionObserver!=='function')paint();
  else {const obs=new IntersectionObserver(es=>{if(!scroller.isConnected){obs.disconnect();return}if(es.some(e=>e.isIntersecting)){paint();obs.disconnect()}},{rootMargin:'500px'});obs.observe(scroller)}
  scroller.style.setProperty('--mt-width',Math.ceil(x.w*1.6)+'px');scroller.style.setProperty('--mt-ratio',x.w+'/'+x.h);
