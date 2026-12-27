@@ -6,7 +6,7 @@ const number=n=>n.toLocaleString('ja');
 let serial=0,results=[],terms=[],offset=0,marks=[],current=0;
 $('#total').textContent='収録 '+number(catalog.reduce((s,r)=>s+r.slice(4).reduce((a,b)=>a+b,0),0))+' 資料　｜　一部の年・会議は未収録です';
 const covered=catalog.reduce((s,r)=>s+r.slice(4).filter(Boolean).length,0);
-$('#span').textContent='2021～2025年の600区分中、'+covered+'区分に本文あり。未収録は'+(600-covered)+'区分です。各年の収録範囲は下の一覧をご覧ください。';
+$('#span').textContent='2021～2025年の1,000区分中、'+covered+'区分に本文あり。未収録は'+(catalog.length*5-covered)+'区分です。各年の収録範囲は下の一覧をご覧ください。';
 for(const [code,pref,name,url,...counts] of catalog){
  $('#c').add(new Option(pref+' '+name,code));
  const tr=el('tr',''),b=el('button',name),td=el('td',''),a=el('a','公式');

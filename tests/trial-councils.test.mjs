@@ -13,9 +13,9 @@ const home=read('index.html').split('id="trial-councils"')[1];
 test('議会コード、ホスト、選択欄に重複がない',()=>{
  assert.equal(options.length,new Set(options).size);
  assert.equal(new Set(Object.values(registry.hosts)).size,Object.keys(registry.hosts).length);
- assert.ok(options.length>=120);
+ assert.equal(options.length,200);
  for(const code of options)assert.ok(COUNCILS[code]);
- assert.equal(Object.keys(links).length,40);
+ assert.equal(Object.keys(links).length,120);
 });
 for(const [code,url] of Object.entries(links)){
  const [pref,name]=registry.areas[code];
