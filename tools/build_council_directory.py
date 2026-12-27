@@ -20,6 +20,9 @@ STYLE = """
 #test-councils .prefecture{font-size:14px;color:#07685f;font-weight:bold}
 #test-councils strong{font-size:21px;line-height:1.4;margin:0;color:#153849}
 #test-councils .coverage{font-size:14px;margin:0 0 5px;color:#49616e}
+#test-councils .meeting-kinds{display:grid;gap:3px;line-height:1.55;font-size:14px;color:#243e4b;margin-bottom:8px}
+#test-councils .meeting-kinds b,#test-councils .coverage b{color:#00665f}
+#test-councils .meeting-kinds span{overflow-wrap:anywhere}
 .dir-links{display:flex;gap:6px 15px;flex-wrap:wrap;font-size:14px;border-top:1px solid #e1ebe8;padding-top:11px;margin-top:auto}
 .dir-links a:first-child{font-weight:bold}
 """
@@ -32,7 +35,7 @@ SCRIPT = """
   const key=fold(q.value);let count=0;
   for(const card of cards){
    const area=card.querySelector('.prefecture').textContent;
-   card.hidden=!!((pref.value&&pref.value!==area)||!fold(area+card.querySelector('strong').textContent+card.dataset.council).includes(key));
+   card.hidden=!!((pref.value&&pref.value!==area)||!fold(area+card.querySelector('strong').textContent+card.dataset.council+(card.querySelector('.meeting-kinds')?.textContent||'')).includes(key));
    if(!card.hidden)count++;
   }
   for(const group of root.querySelectorAll('[data-region]')){
@@ -58,14 +61,21 @@ def directory(mode):
     if sorted(r[0] for r in rows)!=codes:
         raise ValueError('収録一覧と登録台帳が一致しません')
     rows.sort(key=lambda r:(int(r[0][:2]),int(r[0][2:])))
+    kinds=json.loads((ROOT/'archive120/会議種別.json').read_text())
+    if sorted(kinds)!=codes or any(not v or len(v)!=len(set(v)) for v in kinds.values()):
+        raise ValueError('掲載議会と会議種別が一致しません')
     sizes=Counter(r[1] for r in rows)
     areas=list(sizes)
     options=''.join(f'<option>{escape(p)}</option>' for p in areas)
     intro={'demo':'各議会の更新体験と公式サイトを開けます。この無償配布版には会議録本文を含みません。',
            'list':'各議会の公式サイトを開けます。資料数は2021～2025年の収録分です。一部の会議は未収録です。'}.get(mode,
            '2021～2025年の収録年と資料数を表示しています。一部の会議は未収録です。<a href="archive120/index.html">全議会の本文を横断検索</a>')
+    if mode!='demo':
+        intro+=' 掲載期間は本文がある年です。会議種別は資料名や本文で確認できたものを示し、すべての年に各種別がそろうとは限りません。'
     lines=[f'<section class="demo-section" id="test-councils" aria-labelledby="demo-title"><div id="trial-councils"><h2 id="demo-title">掲載議会一覧（全{len(codes)}議会）</h2>',
            f'<p>{intro}</p><p>都道府県コード順・各都道府県内は自治体コード順</p><div class="dir-tools"><input type="search" aria-label="議会名・都道府県・自治体コード" placeholder="議会名・都道府県・自治体コード"><select aria-label="都道府県"><option value="">全都道府県</option>{options}</select><button type="button">すべて表示</button><output aria-live="polite">{len(codes)} / {len(codes)}議会</output></div>']
+    if mode!='demo':
+        lines[-1]=lines[-1].replace('議会名・都道府県・自治体コード','議会名・都道府県・自治体コード・会議種別')
     current=None
     for code,pref,name,url,*counts in rows:
         if current!=pref:
@@ -79,7 +89,11 @@ def directory(mode):
         span='・'.join(map(str,years))
         if len(years)>1 and years[-1]-years[0]+1==len(years):
             span=f'{years[0]}～{years[-1]}'
-        info='' if mode=='demo' else f'<span class="coverage">{span}年　{sum(map(int,counts)):,}資料</span>'
+        info=''
+        if mode!='demo':
+            labels=''.join(f'<span>{escape(kind)}</span>' for kind in kinds[code])
+            info=(f'<div class="coverage"><b>掲載期間</b> {span}年<br>計 {sum(map(int,counts)):,} 資料</div>'
+                  f'<div class="meeting-kinds"><b>掲載内容</b>{labels}</div>')
         links=[]
         if mode in ('site','archive'):
             links.append(f'<a href="archive120/index.html?council={code}">会議録を検索</a>')

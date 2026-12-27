@@ -50,3 +50,17 @@ test('掲載議会一覧は都道府県コード順・自治体コード順で�
  }
  assert.deepEqual(listed,expected);
 });
+
+test('全議会の掲載期間と会議種別を収録台帳に照合する',()=>{
+ const kinds=JSON.parse(read('archive120/会議種別.json'));
+ const rows=JSON.parse(read('archive120/catalog.js').split(';\nconst directory=')[0].slice('const catalog='.length));
+ assert.deepEqual(Object.keys(kinds).sort(),rows.map(r=>r[0]));
+ for(const [code,pref,name,url,...counts] of rows){
+  const card=home.split('data-council="'+code+'">')[1].split('</article>')[0];
+  const years=counts.flatMap((n,i)=>n?[2021+i]:[]);
+  const span=years.length>1&&years.at(-1)-years[0]+1===years.length?years[0]+'～'+years.at(-1):years.join('・');
+  assert.ok(card.includes('掲載期間</b> '+span+'年'),code);
+  assert.ok(card.includes('掲載内容</b>')&&kinds[code].length);
+  for(const kind of kinds[code])assert.ok(card.includes('<span>'+kind+'</span>'),code);
+ }
+});
