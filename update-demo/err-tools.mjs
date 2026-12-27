@@ -1,4 +1,4 @@
-import {rustLiterals,rustSymbolLiterals,rustCrc,textRustStatus} from '../assets/rust-text.mjs?v=2';
+import {calendarEngine,rustLiterals,rustSymbolLiterals,rustCrc,textRustStatus} from '../assets/rust-text.mjs?v=3';
 // Browser-local subset of MIN-ERR mechanical screening concepts. Candidates require human review.
 // E02 repeat, E03 conversion, E08 dates, E09 number notation, E10 symbols; selected V4 literal rules.
 const literal=[
@@ -65,30 +65,72 @@ function symbolCandidates(text,mode){
  const use=r!==null&&JSON.stringify(r)===JSON.stringify(j)&&rms<jms*.8;
  symbolChoice.set(bucket,use?'rust':'javascript');return finish(use?r:j,use?'rust-wasm':'javascript');
 }
-export function detectErrors(text,{engine='auto'}={}){
- const found=[];
- const add=(rule,type,start,original,suggestion,reason)=>{if(original.length&&original!==suggestion)found.push({rule,type,start,end:start+original.length,original,suggestion,reason});};
- for(const [id,at] of literalHits(text,literalRules,engine)){const r=literalRules[id];add(r.rule,r.type,at,r.bad,r.good,r.reason);}
+const jsCalendar={
+ weekday(y,month,day){
+  const dt=new Date(Date.UTC(y,month-1,day));
+  if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==month-1||dt.getUTCDate()!==day)return 7;
+  return dt.getUTCDay();
+ },
+ numberCheck(a){
+  if((a.match(/\./g)||[]).length>1||a.includes(',')&&!/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(a))return /^\d+(?:,\d+)+$/.test(a)?2:1;
+  return 0;
+ }
+};
+function checkCalendar(text,validator){
+ const rows=[];
+ const add=(...row)=>rows.push(row);
  // Full-width digits are normalized for validation; replacement changes only the weekday.
  const num=x=>Number(x.normalize('NFKC'));
  const rx=/(?:(令和|平成|昭和)(元|[0-9０-９]{1,2})年|([12１２][0-9０-９]{3})年)?([0-9０-９]{1,2})月([0-9０-９]{1,2})日(?:[（(]([月火水木金土日])(?:曜(?:日)?)?[）)])?/g;
  for(const m of text.matchAll(rx)){
   const year=m[1]?({令和:2018,平成:1988,昭和:1925}[m[1]]+(m[2]==='元'?1:num(m[2]))):m[3]?num(m[3]):null;
-  const month=num(m[4]),day=num(m[5]), y=year??2000,dt=new Date(Date.UTC(y,month-1,day));
-  if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==month-1||dt.getUTCDate()!==day){add('E08-001','存在しない日付',m.index,m[0],null,'暦上に存在しない日付です。正しい日付を資料で確認して入力してください。');continue;}
-  if(year&&m[6]&&weekdays[dt.getUTCDay()]!==m[6]){
-   const correct=weekdays[dt.getUTCDay()];
+  const month=num(m[4]),day=num(m[5]), y=year??2000,weekday=validator.weekday(y,month,day);
+  if(weekday===7){add('E08-001','存在しない日付',m.index,m[0],null,'暦上に存在しない日付です。正しい日付を資料で確認して入力してください。');continue;}
+  if(year&&m[6]&&weekdays[weekday]!==m[6]){
+   const correct=weekdays[weekday];
    add('E08-002','日付と曜日の不一致',m.index,m[0],m[0].replace(/([（(])[月火水木金土日]((?:曜(?:日)?)?[）)])$/, '$1'+correct+'$2'),'記載された年月日を暦で計算すると'+correct+'曜日です。日付自体が正しいか確認してください。');
   }
  }
  for(const m of text.matchAll(/(?<![0-9０-９])([0-9０-９]+(?:[,.，．][0-9０-９]+){2,})(?=円|人|件|％|%|平方メートル)/g)){
   const a=m[0].normalize('NFKC');
-  if((a.match(/\./g)||[]).length>1||a.includes(',')&&!/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(a)){
+  const issue=validator.numberCheck(a);
+  if(issue){
    // Grouping only; never guess a different numerical value.
-   const suggestion=/^\d+(?:,\d+)+$/.test(a)?a.replace(/,/g,'').replace(/\B(?=(\d{3})+(?!\d))/g,','):null;
+   const suggestion=issue===2?a.replace(/,/g,'').replace(/\B(?=(\d{3})+(?!\d))/g,','):null;
    add('E09-001','数値の桁区切り・小数点',m.index,m[0],suggestion,'数字と桁区切りが不自然です。金額・人数などの数値そのものは必ず資料で照合してください。');
   }
  }
+ return rows;
+}
+const calendarChoice=new Map();
+function calendarCandidates(text,mode){
+ const finish=(rows,name)=>{
+  if(typeof document!=='undefined')document.documentElement.dataset.hdiErrCalendar=name;
+  return rows;
+ };
+ const js=()=>checkCalendar(text,jsCalendar);
+ const wasm=calendarEngine();
+ const bucket=Math.floor(Math.log2(Math.max(1,text.length))/2);
+ const choice=calendarChoice.get(bucket);
+ if(!wasm||mode==='javascript'||(mode==='auto'&&(text.length<256||choice===false)))
+  return finish(js(),'javascript');
+ try{
+  if(mode==='rust'||choice===true)return finish(checkCalendar(text,wasm),'rust-wasm');
+  const start=performance.now(),baseline=js(),mid=performance.now();
+  const result=checkCalendar(text,wasm),elapsed=performance.now()-mid;
+  const use=elapsed<(mid-start)*0.8&&JSON.stringify(result)===JSON.stringify(baseline);
+  calendarChoice.set(bucket,use);
+  return use?finish(result,'rust-wasm'):finish(baseline,'javascript');
+ }catch{
+  calendarChoice.set(bucket,false);
+  return finish(js(),'javascript');
+ }
+}
+export function detectErrors(text,{engine='auto'}={}){
+ const found=[];
+ const add=(rule,type,start,original,suggestion,reason)=>{if(original.length&&original!==suggestion)found.push({rule,type,start,end:start+original.length,original,suggestion,reason});};
+ for(const [id,at] of literalHits(text,literalRules,engine)){const r=literalRules[id];add(r.rule,r.type,at,r.bad,r.good,r.reason);}
+ for(const q of calendarCandidates(text,engine))add(...q);
  for(const q of symbolCandidates(text,engine))add(q.rule,q.type,q.start,q.original,q.suggestion,q.reason);
  // Stable document order; overlapping candidates are re-evaluated after each decision.
  const out=[];

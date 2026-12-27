@@ -62,3 +62,49 @@ fn bounds_ok(b:&[u32],n:usize)->bool{b.first()==Some(&0)&&b.last().copied()==Som
  let mut tab=[0u32;256];for (i,v) in tab.iter_mut().enumerate(){let mut x=i as u32;for _ in 0..8{x=if x&1!=0{0xedb88320^(x>>1)}else{x>>1}}*v=x}
  let mut c=0xffffffffu32;for &b in slice::from_raw_parts(p,n){c=tab[((c^(b as u32))&255)as usize]^(c>>8)}c^0xffffffff
 }
+
+// Gregorian calendar. JS supplies 2000 for a yearless date to allow Feb 29.
+// 0..6 = Sunday..Saturday, 7 = impossible date.
+#[no_mangle]
+pub extern "C" fn hdi_weekday(year: u32, month: u32, day: u32) -> u32 {
+    if !(1..=9999).contains(&year) || !(1..=12).contains(&month) { return 7; }
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let days = match month {
+        2 => 28 + leap as u32,
+        4 | 6 | 9 | 11 => 30,
+        _ => 31,
+    };
+    if day == 0 || day > days { return 7; }
+    let prior = year - 1;
+    let before = [0,31,59,90,120,151,181,212,243,273,304,334][month as usize - 1];
+    (prior + prior/4 - prior/100 + prior/400 + before
+        + (leap && month > 2) as u32 + day) % 7
+}
+
+// Only normalized digit/separator tokens from E09. No floating point conversion.
+// 0 = valid, 1 = manual review, 2 = can suggest regrouping without changing digits.
+// Safety: p references n initialized bytes allocated by the caller in WASM memory.
+#[no_mangle]
+pub unsafe extern "C" fn hdi_number_check(p: *const u8, n: usize) -> u32 {
+    if p.is_null() || n == 0 || n > LIMIT { return 1; }
+    let mut width = 0;
+    let mut comma = false;
+    let mut decimal = false;
+    let mut bad = false;
+    for &b in slice::from_raw_parts(p, n) {
+        match b {
+            b'0'..=b'9' => width += 1,
+            b',' | b'.' if width > 0 && !decimal => {
+                bad |= if comma { width != 3 } else { b == b',' && width > 3 };
+                comma |= b == b',';
+                decimal = b == b'.';
+                width = 0;
+            }
+            _ => return 1,
+        }
+    }
+    if width == 0 { return 1; }
+    if bad || (comma && !decimal && width != 3) {
+        if decimal { 1 } else { 2 }
+    } else { 0 }
+}

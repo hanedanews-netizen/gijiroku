@@ -51,4 +51,5 @@ with zipfile.ZipFile(sys.argv[1],'x',zipfile.ZIP_DEFLATED) as z:
 新規議会は公式サイトの照合後、tools/REGISTER.md の allow_council.py に従って追加し、ページを再読込してください。配布版の承認済み会議録の登録・閲覧は同文書に従います。試験掲載とは分離しています。
 プログラムは Apache License 2.0。第三者のライセンスは update-demo/THIRD-PARTY-NOTICES.txt と同梱の各ライセンスを参照してください。
 ''')
- z.writestr('index.html','<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>会議録</title><link rel="stylesheet" href="update-demo/style.css"><main class="wrap"><h1>会議録</h1><section class="panel"><a href="./registered/">会議録一覧</a></section><section class="panel"><a href="./update-demo/">2026年の追加・更新体験｜回覧・決裁</a><p>模擬メール、差戻し、再承認、最終決裁、試験掲載をこのタブ内で体験できます。</p></section></main><script type="module" src="assets/registered-nav.mjs"></script></html>')
+ from build_council_directory import home
+ z.writestr('index.html',home('demo'))

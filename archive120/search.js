@@ -1,0 +1,135 @@
+'use strict';
+const $=s=>document.querySelector(s),el=(tag,text)=>{const a=document.createElement(tag);a.textContent=text;return a};
+const cache=new Map(),dialog=$('dialog');
+const fold=s=>s.normalize('NFKC').replace(/[\s\u200b]+/g,'').toLowerCase();
+const number=n=>n.toLocaleString('ja');
+let serial=0,results=[],terms=[],offset=0,marks=[],current=0;
+$('#total').textContent='収録 '+number(catalog.reduce((s,r)=>s+r.slice(4).reduce((a,b)=>a+b,0),0))+' 資料　｜　一部の年・会議は未収録です';
+const covered=catalog.reduce((s,r)=>s+r.slice(4).filter(Boolean).length,0);
+$('#span').textContent='2021～2025年の600区分中、'+covered+'区分に本文あり。未収録は'+(600-covered)+'区分です。各年の収録範囲は下の一覧をご覧ください。';
+for(const [code,pref,name,url,...counts] of catalog){
+ $('#c').add(new Option(pref+' '+name,code));
+ const tr=el('tr',''),b=el('button',name),td=el('td',''),a=el('a','公式');
+ a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+ b.onclick=()=>{$('#c').value=code;$('#coverage').open=false;search()};
+ td.append(b);tr.append(td,...counts.map(n=>el('td',n||'—')));
+ const last=el('td','');last.append(a);tr.append(last);$('tbody').append(tr);
+}
+async function loadPack(code){
+ const response=await fetch(code+'.bin');
+ if(!response.ok)throw Error(code);
+ const body=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text();
+ return JSON.parse(body).map(([year,title,kind,url,body])=>({year,title,kind,url,body}));
+}
+function load(code){
+ if(!cache.has(code)){
+  const promise=loadPack(code);
+  cache.set(code,promise);
+  while(cache.size>2)cache.delete(cache.keys().next().value);
+  promise.catch(()=>{if(cache.get(code)===promise)cache.delete(code)});
+ }
+ return cache.get(code);
+}
+function highlight(container,text,words){
+ if(!words.length){container.textContent=text;return}
+ const escaped=words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+ const re=new RegExp(escaped.join('|'),'giu');
+ let pos=0;
+ for(const m of text.matchAll(re)){
+  container.append(text.slice(pos,m.index),el('mark',m[0]));pos=m.index+m[0].length;
+ }
+ container.append(text.slice(pos));
+}
+function move(step){
+ if(!marks.length)return;
+ if(marks[current])marks[current].className='';
+ current=(current+step+marks.length)%marks.length;
+ marks[current].className='on';marks[current].scrollIntoView({block:'center'});
+ $('#pos').textContent=(current+1)+' / '+marks.length;
+}
+function openDoc(d){
+ $('#meta').textContent=d.label+'　'+d.title;$('#source').href=d.url;
+ const body=$('#body');body.replaceChildren();
+ if(terms.length){
+  // Keep the line breaks in the source while mapping normalized matches back to it.
+  let line='',starts=[],ends=[];
+  for(let j=0;j<d.body.length;){
+   const ch=String.fromCodePoint(d.body.codePointAt(j)),part=fold(ch);
+   for(let k=0;k<part.length;k++){starts.push(j);ends.push(j+ch.length)}
+   line+=part;j+=ch.length;
+  }
+  if(line===d.flat){
+   let at=0;const spans=[];
+   for(const w of terms){
+    for(let z=line.indexOf(w);z>=0;z=line.indexOf(w,z+w.length))spans.push([starts[z],ends[z+w.length-1]]);
+   }
+   for(const [l,r] of spans.sort((a,b)=>a[0]-b[0]||b[1]-a[1])){
+    if(l<at)continue;
+    body.append(d.body.slice(at,l),el('mark',d.body.slice(l,r)));at=r;
+   }
+   body.append(d.body.slice(at));
+  }else highlight(body,d.flat,terms);
+ }else body.textContent=d.body;
+ marks=[...body.querySelectorAll('mark')];current=0;
+ $('#prev').hidden=$('#next').hidden=!marks.length;$('#pos').textContent='';
+ dialog.showModal();dialog.scrollTop=0;move(0);
+}
+function show(){
+ for(const d of results.slice(offset,offset+25)){
+  const a=el('article',''),b=el('button',d.title),p=el('p','');
+  b.onclick=async()=>{
+   const token=serial;b.disabled=true;
+   try{const doc=(await load(d.code))[d.idx];
+    if(token===serial)openDoc({...doc,flat:terms.length?fold(doc.body):'',label:d.label});
+   }catch(e){$('#status').textContent='本文を読めません。再読み込みしてお試しください。'}
+   finally{b.disabled=false}
+  };
+  const z=d.z;
+  if(terms.length)highlight(p,(z?'…':'')+d.preview+'…',terms);
+  else p.textContent=d.preview+'…';
+  a.append(el('small',d.label+'　'+number(d.len)+'文字'),el('br',''),b,p);$('#results').append(a);
+ }
+ offset+=25;$('#more').hidden=offset>=results.length;
+}
+async function search(){
+ const id=++serial,code=$('#c').value,y=Number($('#y').value),bar=$('progress');
+ const list=catalog.filter(r=>!code||r[0]===code);
+ terms=[...new Set($('#q').value.split(/\s+/).map(fold).filter(Boolean))];
+ results=[];offset=0;$('#results').replaceChildren();$('#more').hidden=true;
+ bar.max=list.length;bar.value=0;bar.hidden=false;
+ const failures=[];
+ for(const [c,p,n] of list){
+  $('#status').textContent=(bar.value+1)+' / '+list.length+'　'+n+'を読み込み中…';
+  try{
+   const listRows=directory[c];
+   if(!terms.length){
+    listRows.forEach(([year,title,kind,len,preview],idx)=>{
+     if(!y||year===y)results.push({code:c,idx,year,title,len,preview,label:n+'　'+year+'年　'+kind});
+    });
+   }else if(!y||listRows.some(r=>r[0]===y)){
+    const docs=await load(c);if(id!==serial)return;
+    if(docs.length!==listRows.length)throw Error('資料数の不一致');
+    for(const [idx,d] of docs.entries()){
+     if(y&&d.year!==y)continue;
+     const flat=fold(d.body);
+     if(!terms.every(w=>flat.includes(w)))continue;
+     const z=Math.max(0,flat.indexOf(terms[0])-48);
+     results.push({code:c,idx,year:d.year,title:d.title,label:n+'　'+d.year+'年　'+d.kind,len:d.body.length,z,preview:(' '+flat.slice(z,z+160)).slice(1).split('').join('')});
+    }
+   }
+  }catch(e){failures.push(n)}
+  if(id!==serial)return;
+  bar.value++;if(terms.length&&bar.value%4===0)await new Promise(resolve=>setTimeout(resolve,0));
+  if(id!==serial)return;
+ }
+ bar.hidden=true;
+ $('#status').textContent=number(results.length)+' 資料'+(failures.length?'　読込失敗：'+failures.join('、')+'。再読み込みしてお試しください。':!results.length?'　該当なし。収録状況もご確認ください。':'');
+ show();
+}
+$('form').onsubmit=e=>{e.preventDefault();search()};
+$('#c').onchange=$('#y').onchange=search;
+$('#more').onclick=show;$('#next').onclick=()=>move(1);$('#prev').onclick=()=>move(-1);$('#close').onclick=()=>dialog.close();
+dialog.onclose=()=>{$('#body').replaceChildren();marks=[]};
+const initial=new URLSearchParams(location.search).get('council');
+if(catalog.some(r=>r[0]===initial)){$('#c').value=initial;search()}
+else $('#status').textContent='検索語を入力するか、議会・年を選択してください。';

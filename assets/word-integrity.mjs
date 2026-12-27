@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import {rustInputCrc} from './rust-text.mjs?v=2';
+import {rustInputCrc} from './rust-text.mjs?v=3';
 const table=new Uint32Array(256);
 for(let i=0;i<256;i++){let x=i;for(let k=0;k<8;k++)x=x&1?0xedb88320^(x>>>1):x>>>1;table[i]=x>>>0;}
 export function inputCrc32(bytes){

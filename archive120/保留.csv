@@ -1,0 +1,43 @@
+﻿コード,都道府県,議会,年,資料数,文字数,OCR資料数,判定,留意点,確認元,公式サイト
+01571,北海道,豊浦町議会,2021,0,0,0,未収録,対象年の議事録本文を確認できず,既存の本文台帳・年別データ,https://www.town.toyoura.hokkaido.jp/hotnews/detail/00006367.html
+20304,長野県,川上村議会,2021,0,0,0,未収録,対象年の議事録本文を確認できず,既存の本文台帳・年別データ,https://www.vill.kawakami.nagano.jp/www/contents/1748241653956/index.html
+20304,長野県,川上村議会,2022,0,0,0,未収録,対象年の議事録本文を確認できず,既存の本文台帳・年別データ,https://www.vill.kawakami.nagano.jp/www/contents/1748241653956/index.html
+43364,熊本県,玉東町議会,2021,0,0,0,未収録,対象年の議事録本文を確認できず,公式掲載・保存した検索結果,https://www.town.gyokuto.kumamoto.jp/kiji0031765/index.html
+43364,熊本県,玉東町議会,2022,0,0,0,未収録,対象年の議事録本文を確認できず,公式掲載・保存した検索結果,https://www.town.gyokuto.kumamoto.jp/kiji0031765/index.html
+43364,熊本県,玉東町議会,2023,7,362185,0,要確認,3月第1回定例会の本文未確認,公式掲載・保存した検索結果,https://www.town.gyokuto.kumamoto.jp/kiji0031765/index.html
+43404,熊本県,菊陽町議会,2021,6,894438,0,要確認,直接確認できた会議ページから収録。過去一覧の網羅性未確認,公式掲載・保存した検索結果,https://www.town.kikuyo.lg.jp/gikai/list00327.html
+43404,熊本県,菊陽町議会,2022,6,978254,0,要確認,直接確認できた会議ページから収録。過去一覧の網羅性未確認,公式掲載・保存した検索結果,https://www.town.kikuyo.lg.jp/gikai/list00327.html
+43404,熊本県,菊陽町議会,2025,7,1221598,0,要確認,4月臨時会は収録済み。案内の再取得時に503 公式一覧と直接照合できない保存資料あり,公式掲載・保存した検索結果,https://www.town.kikuyo.lg.jp/gikai/list00327.html
+43442,熊本県,嘉島町議会,2021,0,0,0,未収録,対象年の議事録本文を確認できず,公式掲載・保存した検索結果,https://www.town.kumamoto-kashima.lg.jp/q/list/282.html
+43442,熊本県,嘉島町議会,2022,0,0,0,未収録,対象年の議事録本文を確認できず,公式掲載・保存した検索結果,https://www.town.kumamoto-kashima.lg.jp/q/list/282.html
+43442,熊本県,嘉島町議会,2023,3,107356,0,要確認,第1回定例会の本文未確認,公式掲載・保存した検索結果,https://www.town.kumamoto-kashima.lg.jp/q/list/282.html
+43442,熊本県,嘉島町議会,2025,6,300543,0,要確認,第4回定例会は旧取得本文あり。再確認時にリンク切れあり,公式掲載・保存した検索結果,https://www.town.kumamoto-kashima.lg.jp/q/list/282.html
+43510,熊本県,相良村議会,2021,0,0,0,未収録,対象年の議事録本文を確認できず,公式掲載・保存した検索結果,https://www.vill.sagara.lg.jp/q/aview/57/1988.html
+43510,熊本県,相良村議会,2022,0,0,0,未収録,対象年の議事録本文を確認できず,公式掲載・保存した検索結果,https://www.vill.sagara.lg.jp/q/aview/57/1988.html
+43510,熊本県,相良村議会,2025,16,449958,0,要確認,第8回定例会第3号は旧取得本文あり。再確認時にリンク切れあり,公式掲載・保存した検索結果,https://www.vill.sagara.lg.jp/q/aview/57/1988.html
+43511,熊本県,五木村議会,2021,0,0,0,未収録,対象年の議事録本文を確認できず,公式掲載・保存した検索結果,https://www.vill.itsuki.lg.jp/kiji0032244/
+43511,熊本県,五木村議会,2022,0,0,0,未収録,対象年の議事録本文を確認できず,公式掲載・保存した検索結果,https://www.vill.itsuki.lg.jp/kiji0032244/
+43511,熊本県,五木村議会,2023,0,0,0,未収録,対象年の会議録原本を確認できず。議会だよりは除外,公式掲載・保存した検索結果,https://www.vill.itsuki.lg.jp/kiji0032244/
+43511,熊本県,五木村議会,2024,4,503803,0,要確認, 公式一覧と直接照合できない保存資料あり,公式掲載・保存した検索結果,https://www.vill.itsuki.lg.jp/kiji0032244/
+43511,熊本県,五木村議会,2025,4,542768,0,要確認,第4回定例会の本文要確認 公式一覧と直接照合できない保存資料あり,公式掲載・保存した検索結果,https://www.vill.itsuki.lg.jp/kiji0032244/
+45361,宮崎県,高原町議会,2025,0,0,0,未収録,対象年の議事録本文を確認できず,既存の本文台帳・年別データ,https://www.town.takaharu.lg.jp/site/gikai/296447.html
+45403,宮崎県,西米良村議会,2022,0,0,0,未収録,対象年の議事録本文を確認できず,公式掲載・保存した検索結果,https://www.vill.nishimera.lg.jp/village/category/c-00-admininfo/c-03/c-03-02
+45403,宮崎県,西米良村議会,2025,13,148259,0,要確認,一般質問抜粋8件を含む。第2回以後の定例会全体は未確認,公式掲載・保存した検索結果,https://www.vill.nishimera.lg.jp/village/category/c-00-admininfo/c-03/c-03-02
+45431,宮崎県,美郷町議会,2024,6,496939,0,要確認,第1回臨時会の本文要確認,公式掲載・保存した検索結果,https://www.town.miyazaki-misato.lg.jp/gikai/kiji0031287/index.html
+46527,鹿児島県,龍郷町議会,2021,0,0,0,未収録,対象年の議事録本文を確認できず,既存の本文台帳・年別データ,https://www.town.tatsugo.lg.jp/gikai/r402teirei.html
+46533,鹿児島県,和泊町議会,2021,38,577278,0,要確認,日別・一般質問別など掲載単位で収録。重複の可能性あり,公式掲載・保存した検索結果,https://www.town.wadomari.lg.jp/gikai/wadomaricho/gikai/kaigiroku.html
+46533,鹿児島県,和泊町議会,2022,18,418546,2,要確認,日別・一般質問別など掲載単位で収録。重複の可能性あり,公式掲載・保存した検索結果,https://www.town.wadomari.lg.jp/gikai/wadomaricho/gikai/kaigiroku.html
+46533,鹿児島県,和泊町議会,2025,58,718690,0,要確認,第1回臨時会の見出しのみで本文未確認,公式掲載・保存した検索結果,https://www.town.wadomari.lg.jp/gikai/wadomaricho/gikai/kaigiroku.html
+47301,沖縄県,国頭村議会,2021,0,0,0,未収録,会議録一覧は2025年から。対象年の本文未確認,公式掲載・保存した検索結果,https://www.vill.kunigami.okinawa.jp/kaigiroku/
+47301,沖縄県,国頭村議会,2022,0,0,0,未収録,会議録一覧は2025年から。対象年の本文未確認,公式掲載・保存した検索結果,https://www.vill.kunigami.okinawa.jp/kaigiroku/
+47301,沖縄県,国頭村議会,2023,0,0,0,未収録,会議録一覧は2025年から。対象年の本文未確認,公式掲載・保存した検索結果,https://www.vill.kunigami.okinawa.jp/kaigiroku/
+47301,沖縄県,国頭村議会,2024,0,0,0,未収録,会議録一覧は2025年から。対象年の本文未確認,公式掲載・保存した検索結果,https://www.vill.kunigami.okinawa.jp/kaigiroku/
+47306,沖縄県,今帰仁村議会,2025,0,0,0,未収録,議事録一覧の掲載は令和6年まで。令和7年の会期日程は除外,公式掲載・保存した検索結果,https://www.nakijin.jp/pagtop/kakuka/gikai/2/2/2/gijiroku/index.html
+47314,沖縄県,金武町議会,2021,24,1408041,0,要確認,検索で特定した収録日数24、末尾確認済24。会議別CSV参照,公式掲載・保存した検索結果,https://www.town.kin.okinawa.jp/gyoseijoho/gikai/1301.html
+47314,沖縄県,金武町議会,2022,23,1233331,0,要確認,検索で特定した収録日数23、末尾確認済22。会議別CSV参照。1月26日は公式一覧で44番欠番,公式掲載・保存した検索結果,https://www.town.kin.okinawa.jp/gyoseijoho/gikai/1301.html
+47314,沖縄県,金武町議会,2023,24,1438939,0,要確認,検索で特定した収録日数24、末尾確認済24。会議別CSV参照,公式掲載・保存した検索結果,https://www.town.kin.okinawa.jp/gyoseijoho/gikai/1301.html
+47314,沖縄県,金武町議会,2024,6,309168,0,要確認,検索で特定した収録日数6、末尾確認済5。会議別CSV参照。3月19日末尾が質問で途切れ、それ以降未収録,公式掲載・保存した検索結果,https://www.town.kin.okinawa.jp/gyoseijoho/gikai/1301.html
+47314,沖縄県,金武町議会,2025,0,0,0,未収録,公式検索で対象年の会議を確認できず,公式掲載・保存した検索結果,https://www.town.kin.okinawa.jp/gyoseijoho/gikai/1301.html
+47353,沖縄県,渡嘉敷村議会,2024,4,262211,0,要確認, 公式一覧と直接照合できない保存資料あり,公式掲載・保存した検索結果,https://www.vill.tokashiki.okinawa.jp/gyoseijoho/tokashikisongikai/1/reiwa7/3148.html
+47354,沖縄県,座間味村議会,2025,7,426765,0,要確認,9月3日第2回臨時会・12月第4回定例会の原典PDFは404,公式掲載・保存した検索結果,https://www.vill.zamami.okinawa.jp/sonsei/songikai/kaigiroku/
+47360,沖縄県,伊是名村議会,2021,6,392105,0,要確認,第4回定例会の公式PDFが404,公式掲載・保存した検索結果,https://vill.izena.okinawa.jp/soshiki/gikai/kaigiroku/

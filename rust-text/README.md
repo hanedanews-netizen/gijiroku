@@ -22,3 +22,16 @@ SHA-256: 85d161d193ed7209576704be5dd28c72b1341cca5adc25955348000e969bdb2e
 
 ## 第3段階（2026-12-25）
 既存のSHA検証済みWASMを再利用し、ERRのHTML実体参照（ASCII大小文字を区別せずUTF-16位置維持）と異常・不可視文字にも対応。定型語処理と別の速度選択・診断 data-hdi-err-symbol を設け、出力一致かつ20%以上短縮の場合のみ自動選択する。新たにWordを読み込む際、中央ディレクトリ記載のCRC32と展開した本文XMLを照合する。Rust利用不可時はJSで検査し、不一致の原本は登録せずエラーにする。診断は data-hdi-word-input-crc。ZIP展開・XML/PDF解析、日付・数値ERR、人物同定の判定規則は従来実装を維持。新規WASMバイナリへの交換は行っていない。既存回帰試験に加え、記号候補500文書とCRC33件（破損検出を含む）を検証。
+
+## 第4段階候補（南風原町議会 47350、隔離試験）
+E08のグレゴリオ暦の存在判定と曜日計算、E09の桁区切り・小数点の判定をRustに追加。候補抽出、元号・全角数字の変換、訂正案作成はJS。対象範囲は従来どおりで、元号の改元日や区切りが一つだけの数値は追加検査しない。原文は自動訂正しない。
+診断は data-hdi-err-calendar。初回の比較で結果が同一かつ処理時間が従来の80%未満なら同じサイズ区分にRustを使用。256 UTF-16単位未満、WASM読込失敗、検証不一致時はJS。性能向上は保証しない。
+旧版のWASMは残し、下記の新しい出力先を使う。rustc 1.85.0、SHA-256 60706a8a1d387e408f3cd9df283bb61d98b3c214b1345b5edd1ae6404b33ad1d。再ビルド時は assets/rust-text.mjs の SHA と照合する。
+
+```sh
+rustc --edition=2021 --target=wasm32-unknown-unknown --crate-type=cdylib -C opt-level=3 -C panic=abort -C strip=symbols rust-text/lib.rs -o assets/hdi-text-v2.wasm
+node rust-text/test.mjs
+node rust-text/haebaru.test.mjs
+CHROME=/usr/bin/chromium python tests/haebaru_calendar.py
+CHROME=/usr/bin/chromium python tests/demo_flow.py . 47350
+```

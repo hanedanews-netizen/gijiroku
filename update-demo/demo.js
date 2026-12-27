@@ -20,11 +20,11 @@ function checkNames(item){
  return result;
 }
 import {mountReader} from '../assets/demo-reader.mjs?v=source3';
-import {verifyWordBody} from '../assets/word-integrity.mjs?v=20261225-rusttext2';
-import {initTextRust} from '../assets/rust-text.mjs?v=2';
+import {verifyWordBody} from '../assets/word-integrity.mjs?v=calendar4';
+import {initTextRust} from '../assets/rust-text.mjs?v=3';
 import {mountSeatEditor,showSeatReview} from '../assets/seat-editor.mjs?v=20261226-seat4';
-import {normalizePdfPages,pdfItemsToPage} from '../assets/pdf-page-normalizer.mjs?v=20261225-rusttext2';
-import {detectErrors,unresolvedErrors,applyCorrection,keepOriginal,makeWord,seedOfficialTraining,exactTrainingMatch,alternativeTrainingAnswer} from './err-tools.mjs?v=20261225-rusttext2';
+import {normalizePdfPages,pdfItemsToPage} from '../assets/pdf-page-normalizer.mjs?v=calendar4';
+import {detectErrors,unresolvedErrors,applyCorrection,keepOriginal,makeWord,seedOfficialTraining,exactTrainingMatch,alternativeTrainingAnswer} from './err-tools.mjs?v=calendar4';
 import {COUNCILS,standalone,firstPublicYear,loadState,saveState,clearState,compactMeeting,councilURL,meetingURL} from '../assets/demo-state.mjs?v=flow80';
 const $=id=>document.getElementById(id), MAX=25*1024*1024, TTL=60*60*1000, NS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 let deadline=0, epoch=0, pending=[], meetings=[], selected=null, busy=false, pdfTask=null;
@@ -43,9 +43,56 @@ for(const [code,name] of Object.entries(COUNCILS)){
  if(!Array.from($('council').options).some(o=>o.value===code))$('council').add(new Option(name,code))
  window.realSamples[code]??={files:[]}
 }
+const trialPages={
+ "47301": "https://www.vill.kunigami.okinawa.jp/kaigiroku/",
+ "47306": "https://www.nakijin.jp/pagtop/kakuka/gikai/2/2/2/gijiroku/index.html",
+ "47308": "https://www.town.motobu.okinawa.jp/doc/2023103100062/",
+ "47314": "https://www.town.kin.okinawa.jp/gyoseijoho/gikai/1301.html",
+ "47324": "https://www.vill.yomitan.okinawa.jp/soshiki/yomitanson_gikai/gyomu/gikai/about_gikai/795.html",
+ "47329": "https://www.town.nishihara.okinawa.jp/life/5/19/106/",
+ "47348": "https://www.town.yonabaru.okinawa.jp/life/5/18/93/",
+ "47353": "https://www.vill.tokashiki.okinawa.jp/gyoseijoho/tokashikisongikai/1/reiwa7/3148.html",
+ "47354": "https://www.vill.zamami.okinawa.jp/sonsei/songikai/kaigiroku/",
+ "47360": "https://vill.izena.okinawa.jp/soshiki/gikai/kaigiroku/",
+ "47361": "https://www.town.kumejima.okinawa.jp/docs/2020080600011/",
+ "46392": "https://www.satsuma-net.jp/soshiki/yakuba/1001/1/gikai/gian_kaigikekka_kaigiroku/kaigiroku/9353.html",
+ "46505": "https://www.town.yakushima.kagoshima.jp/soshiki/gikai/yakushimamachigikai/2/index.html",
+ "46523": "https://www.vill.yamato.lg.jp/hpkanri/sonse/yamatosongikai/kaigiroku/kaigiroku.html",
+ "46531": "https://www.town.amagi.lg.jp/docs/410.html",
+ "46532": "https://www.town.isen.kagoshima.jp/gikai/chosejoho/gikai/r3kaigiroku.html",
+ "46533": "https://www.town.wadomari.lg.jp/gikai/wadomaricho/gikai/kaigiroku.html",
+ "46534": "https://www.town.china.lg.jp/soshiki/1020/213.html",
+ "45341": "https://www.town.mimata.lg.jp/contents/2219.html",
+ "45401": "https://www.town.takanabe.lg.jp/soshiki/gikai/1/3/4468.html",
+ "45402": "https://www.town.shintomi.lg.jp/soshiki/gikai/faq/1/1/642.html",
+ "45403": "https://www.vill.nishimera.lg.jp/village/category/c-00-admininfo/c-03/c-03-02",
+ "45404": "https://www.town.kijo.lg.jp/gyouseizyouhou/gikai/kaigiroku/2939.html",
+ "45405": "https://www.town.kawaminami.miyazaki.jp/site/gikai/1028.html",
+ "45431": "https://www.town.miyazaki-misato.lg.jp/gikai/kiji0031287/index.html",
+ "43364": "https://www.town.gyokuto.kumamoto.jp/kiji0031765/index.html",
+ "43367": "https://www.town.nankan.lg.jp/tyosei/gikai/gijiroku/honkaigi/4173.html",
+ "43369": "https://www.town.nagomi.lg.jp/soshiki/gikaijimukyoku/kaigiroku/",
+ "43404": "https://www.town.kikuyo.lg.jp/gikai/list00327.html",
+ "43424": "https://www.town.kumamoto-oguni.lg.jp/ogunitowngikai/gikai_kaigiroku/23582",
+ "43428": "https://www.town.kumamoto-takamori.lg.jp/site/gikai/5910.html",
+ "43432": "https://www.vill.nishihara.kumamoto.jp/gikai/list00412.html",
+ "43441": "https://www.town.mifune.kumamoto.jp/gikai/hpkiji/pub/List.aspx?c_id=3&class_id=6006&class_set_id=6",
+ "43442": "https://www.town.kumamoto-kashima.lg.jp/q/list/282.html",
+ "43443": "https://www.town.mashiki.lg.jp/list00651.html",
+ "43482": "https://www.town.ashikita.lg.jp/chosei/gikai/gikairoku/r7_kaigiroku/2079486",
+ "43506": "https://www.town.yunomae.lg.jp/gikai/kiji0034429/index.html",
+ "43510": "https://www.vill.sagara.lg.jp/q/aview/57/1988.html",
+ "43511": "https://www.vill.itsuki.lg.jp/kiji0032244/",
+ "43512": "https://www.vill.yamae.lg.jp/kiji0031444/index.html"
+};
 function sourceLinks(){
  const code=$('council').value,catalog=window.realSamples[code],s=$('sources'),opts=$('officialExamples');
  s.replaceChildren();opts.replaceChildren();
+ if(!document.documentElement.hasAttribute('data-offline')||document.documentElement.hasAttribute('data-archive'))s.append(node('p','2021～2025年の取得済み本文を検索できます。一部の年や会議は未収録です。'),
+   link('収録本文を検索','../archive120/?council='+code,true),node('span','　'));
+ if(trialPages[code]){
+  s.append(link('公式会議録の案内',trialPages[code],true));
+ }
  if(catalog.page)s.append(link('公式の会議録掲載ページ',catalog.page,true));
  if(catalog.search)s.append(node('p'),link('公式会議録検索システム',catalog.search,true));
  const trial=node('button','表の自動検査・修正を体験（Word＋PDF）');

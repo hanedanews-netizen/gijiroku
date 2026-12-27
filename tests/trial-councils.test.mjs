@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import registry from '../assets/council-registry.mjs';
+import {identify} from '../assets/council-identity.mjs';
+import {COUNCILS,standalone} from '../assets/demo-state.mjs';
+
+const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
+const html=read('update-demo/index.html');
+const options=[...html.matchAll(/<option value="(\d{5})">/g)].map(m=>m[1]);
+const links=JSON.parse(read('update-demo/demo.js').match(/const trialPages=(\{[^;]+\});/)[1]);
+const home=read('index.html').split('id="trial-councils"')[1];
+test('議会コード、ホスト、選択欄に重複がない',()=>{
+ assert.equal(options.length,new Set(options).size);
+ assert.equal(new Set(Object.values(registry.hosts)).size,Object.keys(registry.hosts).length);
+ assert.ok(options.length>=120);
+ for(const code of options)assert.ok(COUNCILS[code]);
+ assert.equal(Object.keys(links).length,40);
+});
+for(const [code,url] of Object.entries(links)){
+ const [pref,name]=registry.areas[code];
+ test(pref+name+'の公式案内と登録先照合',()=>{
+  assert.ok(standalone(code));
+  assert.ok(options.includes(code));
+  assert.equal(new URL(url).hostname,registry.hosts[code]);
+  const card=home.split('</article>').find(x=>x.includes('?council='+code+'"'));
+  assert.ok(card.replaceAll('&amp;','&').includes('href="'+url+'"')&&card.includes(name+'議会'));
+  const text=pref+name+'議会定例会会議録';
+  assert.equal(identify({code,url,text}).status,'pass');
+  assert.equal(identify({code,url:'https://www.town.haebaru.lg.jp/',text}).status,'reject');
+ });
+}
+
+test('掲載議会一覧は都道府県コード順・自治体コード順で全件を掲載する',()=>{
+ const page=read('index.html');
+ const sections=page.split('<div data-region="').slice(1);
+ const expected=Object.keys(registry.hosts).sort();
+ assert.deepEqual(sections.map(x=>x.slice(0,2)),[...new Set(expected.map(c=>c.slice(0,2)))]);
+ const listed=[];
+ for(const section of sections){
+  const region=section.slice(0,2);
+  for(const [,code,body] of section.matchAll(/<article class="demo-card" data-council="(\d{5})">([\s\S]*?)<\/article>/g)){
+   listed.push(code);
+   assert.equal(code.slice(0,2),region);
+   const [pref,name]=registry.areas[code];
+   assert.ok(body.includes('>'+pref+'<')&&body.includes('>'+name+'議会<'));
+   assert.ok(body.includes('href="archive120/index.html?council='+code+'"'));
+   assert.ok(body.includes('href="update-demo/index.html?council='+code+'"'));
+  }
+ }
+ assert.deepEqual(listed,expected);
+});
