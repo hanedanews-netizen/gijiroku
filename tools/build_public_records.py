@@ -6,6 +6,39 @@ from urllib.parse import urlsplit
 from itertools import groupby
 
 root=Path(__file__).resolve().parents[1]
+def tokyo():
+    with (root/'tokyo-cities.csv').open(encoding='utf-8-sig') as f:
+        header,*rows=csv.reader(f)
+    codes=['132%02d'%i for i in range(1,30) if i not in (16,17,26)]
+    assert [r[0] for r in rows]==codes
+    with (root/'公開会議録.csv').open(encoding='utf-8-sig') as f:
+        examples={r[0]:r for r in csv.reader(f) if r[0].startswith('132')}
+    types=['Word・PDFのみ','PDF・検索併用','検索を確認','判定保留']
+    totals=''.join(f'<span>{t} <b>{sum(r[2]==t for r in rows)}市</b></span>' for t in types)
+    out=[f"""<section id="tokyo-cities" aria-labelledby="tokyo-heading">
+<h2 id="tokyo-heading">東京都26市の会議録公開状況</h2>
+<p>2026年12月28日確認　<a href="tokyo-cities.csv" download>調査結果と出典（CSV）</a></p>
+<div class="tc-totals">{totals}</div>
+<p>Word・PDFのみと確認できた市はありません。</p><p>本会議のほか、委員会や議会内の検討会議も対象です。PDFと検索システムで対象の会議や年度が異なる場合や、速報版だけを一時公開する場合も「PDF・検索併用」に含めています。</p>
+<p>「検索を確認」はWord・PDF本文の別途公開を確認できなかった市です。議案書や議会だより、ブラウザーの印刷機能は対象外です。</p>
+<div class="tc-list">"""]
+    for code,name,kind,note,guide,search,source,ref,date in rows:
+        assert kind in types and all(not u or u.startswith('https://') for u in [guide,search,source,ref])
+        assert bool(search)==(kind in types[1:3]) and bool(source)==(kind in types[:2])
+        links=[]
+        def link(u,label):
+            links.append(f'<a href="{escape(u)}" target="_blank" rel="noopener noreferrer">{escape(label)}</a>')
+        if search:link(search,'会議録検索')
+        if code in examples:
+            r=examples[code]
+            assert r[2]==name and r[7]==source
+            link(r[6],r[4]+'年のPDF')
+        if source and source!=guide:link(source,'掲載元')
+        if guide!=search:link(guide,'公式案内' if search else '市公式ページ（接続未確認）')
+        if ref:link(ref,'市議の記事')
+        out.append(f'<article data-tokyo="{code}"><div><small>{code}</small> <strong>{escape(name)}</strong></div><div><b class="tc-{types.index(kind)}">{kind}</b><br>{escape(note)}</div><div>{" ".join(links)}</div></article>')
+    return '\n'.join(out+['</div></section>'])
+
 def build():
     files={}
     with (root/'公開会議録.csv').open(encoding='utf-8-sig') as f:
@@ -24,7 +57,7 @@ def build():
     total=len(files)
     cities=sum(c.startswith('132') for c in files)
     options=''.join(f'<option>{escape(p)}</option>' for p in dict.fromkeys(files[c][0] for c in sorted(files)))
-    out=[f'''<section id="public-records" aria-labelledby="public-title">
+    out=[tokyo(),f'''<section id="public-records" aria-labelledby="public-title">
 <h2 id="public-title">公式会議録を探す（Word・PDF）</h2>
 <p>全国の町村議会 <b>{total-cities}</b> 件と東京都の市議会 <b>{cities}</b> 件を都道府県コード順、自治体コード順に掲載しています。</p>
 <p>公式サイトで本文を確認した資料の例です。掲載元でほかの会議もご確認ください。年はリンク先の会議の開催年です。速報版や要点記録も区別して掲載しています。</p>
@@ -60,4 +93,6 @@ if __name__=='__main__':
         s=s.replace(anchor,start+stop+'\n'+anchor).replace('</head>','<link rel="stylesheet" href="assets/public-records.css">\n</head>')
         s=s.replace('<a href="#test-councils">掲載議会一覧</a>', '<a href="#public-records">Word・PDF</a><a href="#test-councils">全文検索対象</a>')
         s=s.replace('掲載200議会の会議録','200議会の全文検索').replace('一部の年や会議は未収録です。','<a href="#public-records">全国の町村議会・東京都の市議会の公式会議録（Word・PDF）を見る</a></p><p>一部の年や会議は未収録です。',1)
+    if 'href="#tokyo-cities"' not in s:
+        s=s.replace('<a href="#public-records">全国の町村議会', '<a href="#tokyo-cities">東京都26市の公開状況を比較する</a>　<a href="#public-records">全国の町村議会')
     path.write_text(s.split(start)[0]+start+'\n'+build()+'\n'+stop+s.split(stop)[1])

@@ -15,3 +15,13 @@
 .pr-group article>div:last-child{font-size:14px}
 .pr-group article>div:empty{display:none}
 @media(max-width:830px){.pr-group article{grid-template-columns:1fr}.pr-tools input{flex-basis:100%}}
+#tokyo-cities{margin:36px auto;color:#183c49;scroll-margin-top:20px}
+#tokyo-cities a{color:#00645c;text-underline-offset:3px}
+.tc-totals{display:flex;flex-wrap:wrap;gap:10px 24px;background:#e6f3ef;padding:16px;border-radius:12px}
+.tc-totals b{font-size:1.2em}
+.tc-list article{display:grid;grid-template-columns:minmax(215px,1fr) 2fr 1.3fr;align-items:center;gap:10px;padding:14px;background:white;border-bottom:1px solid #dce7e5;font-size:15px}
+.tc-list small{font-size:14px;color:#49616e;margin-right:6px}
+.tc-list strong{font-size:16px}
+.tc-list a{display:inline-block;margin-right:10px;padding:4px 0}
+.tc-1{color:#00645c}.tc-3{color:#904910}
+@media(max-width:830px){.tc-list article{grid-template-columns:1fr;gap:5px}}
