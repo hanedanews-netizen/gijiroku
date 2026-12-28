@@ -39,6 +39,49 @@ def tokyo():
         out.append(f'<article data-tokyo="{code}"><div><small>{code}</small> <strong>{escape(name)}</strong></div><div><b class="tc-{types.index(kind)}">{kind}</b><br>{escape(note)}</div><div>{" ".join(links)}</div></article>')
     return '\n'.join(out+['</div></section>'])
 
+def towns(files):
+    with (root/'town-councils.csv').open(encoding='utf-8-sig') as f:
+        header,*rows=csv.reader(f)
+    codes=[r[0] for r in rows]
+    assert len(codes)==926 and codes==sorted(set(codes))
+    prefs=list(dict.fromkeys(r[1] for r in rows))
+    assert len(prefs)==47
+    types=['Word・PDFのみ確認','Word・PDFと検索を併用','検索を確認','判定保留']
+    totals=''.join(f'<span>{t} <b>{sum(r[3]==t for r in rows)}議会</b></span>' for t in types)
+    def options(items):
+        return ''.join(f'<option>{escape(t)}</option>' for t in items)
+    out=[f"""<section id="town-councils" aria-labelledby="town-heading">
+<h2 id="town-heading">全国926町村議会の会議録公開状況</h2>
+<p>2026年12月28日調査　743町・183村　<a href="town-councils.csv" download>全町村の区分と出典（CSV）</a></p>
+<div class="tc-totals">{totals}</div>
+<p>「Word・PDFのみ確認」は本文ファイルを確認し、会議録専用の検索を確認できなかった議会です。「検索を確認」は別途公開の本文ファイルが未確認です。「判定保留」には接続できなかった場合も含みます。未確認は非公開を意味しません。</p>
+<p>併用には、会議や年度によって公開方法が異なる場合、会議録PDF専用の検索、休止の案内がある場合を含みます。自治体サイト全体の検索や議会だよりは対象外です。<a href="#test-councils">当サイトで全文検索できる議会と期間</a>は別に掲載しています。</p>
+<div class="pr-tools"><input type="search" aria-label="町村議会を絞り込む" placeholder="町村名・自治体コード"><select aria-label="町村の都道府県"><option value="">全都道府県</option>{options(prefs)}</select><select aria-label="町村の公開区分"><option value="">全公開区分</option>{options(types)}</select><button type="button">解除</button><output aria-live="polite">926 / 926議会</output></div>"""]
+    for i,(pref,group) in enumerate(groupby(rows,key=lambda r:r[1]),1):
+        group=list(group)
+        out.append(f'<details class="tc-list" data-town-pref="{escape(pref)}"><summary>{escape(pref)}　<small>{len(group)}議会</small></summary>')
+        for code,_,name,kind,fmt,guide,search,note,date,pdf,word in group:
+            assert re.fullmatch(f'{i:02d}[0-9]{{3}}',code) and name.endswith(('町議会','村議会'))
+            assert bool(search)==(kind in types[1:3]) and bool(fmt)==(kind in types[:2])
+            assert guide and (bool(pdf or word)==bool(fmt) or code=='23445')
+            links=[]
+            def link(u,label):
+                assert urlsplit(u).scheme=='https' and urlsplit(u).hostname
+                links.append(f'<a href="{escape(u)}" target="_blank" rel="noopener noreferrer">{escape(label)}</a>')
+            for form,url in [('PDF',pdf),('Word',word)]:
+                if url:
+                    year,meeting,doc,_=files[code][2][form]
+                    assert url==doc and files[code][:2]==(pref,name)
+                    link(url,form+' '+(year+'年 ' if year else '')+meeting)
+            if search:link(search,'検索案内' if code in ('01563','23445','47314') else '会議録検索')
+            if guide not in [search,pdf,word]:link(guide,'公式サイト')
+            detail='<br>'+escape(note) if note else ''
+            out.append(f'<article data-town-code="{code}" data-kind="{kind}"><div><small>{code}</small> <strong>{escape(name)}</strong></div><div><b class="tc-{types.index(kind)}">{kind}</b>{detail}</div><div>{" ".join(links)}</div></article>')
+        out.append('</details>')
+    return '\n'.join(out+['</section>'])
+
+official_hosts={'01409': 'www.akaigawa.com', '04404': 'www.shichigahama.com', '20481': 'www.ikedamachi.net', '43513': 'www.kumamura.com', '46482': 'www.higashikushira.com', '46524': 'www.uken.net', '46530': 'www.tokunoshima-town.org'}
+
 def build():
     files={}
     with (root/'公開会議録.csv').open(encoding='utf-8-sig') as f:
@@ -48,7 +91,7 @@ def build():
             assert re.fullmatch('[0-9]{5}',code) and re.fullmatch('[a-f0-9]{64}',sha)
             assert name.endswith(('町議会','村議会')) or (pref=='東京都' and name.endswith('市議会'))
             assert fmt in ['Word','PDF'] and (not year or re.fullmatch('[0-9]{4}',year))
-            assert all(urlsplit(u).scheme=='https' and urlsplit(u).hostname.endswith('.jp') for u in (url,source))
+            assert all(urlsplit(u).scheme=='https' and (urlsplit(u).hostname.endswith('.jp') or urlsplit(u).hostname==official_hosts.get(code)) for u in (url,source))
             p,n,docs=files.setdefault(code,(pref,name,{}))
             assert (p,n)==(pref,name) and fmt not in docs
             docs[fmt]=(year,kind,url,source)
@@ -57,7 +100,7 @@ def build():
     total=len(files)
     cities=sum(c.startswith('132') for c in files)
     options=''.join(f'<option>{escape(p)}</option>' for p in dict.fromkeys(files[c][0] for c in sorted(files)))
-    out=[tokyo(),f'''<section id="public-records" aria-labelledby="public-title">
+    out=[towns(files),tokyo(),f'''<section id="public-records" aria-labelledby="public-title">
 <h2 id="public-title">公式会議録を探す（Word・PDF）</h2>
 <p>全国の町村議会 <b>{total-cities}</b> 件と東京都の市議会 <b>{cities}</b> 件を都道府県コード順、自治体コード順に掲載しています。</p>
 <p>公式サイトで本文を確認した資料の例です。掲載元でほかの会議もご確認ください。年はリンク先の会議の開催年です。速報版や要点記録も区別して掲載しています。</p>
@@ -71,7 +114,8 @@ def build():
             links=[]
             for fmt,(year,kind,url,source) in sorted(docs.items()):
                 label=(year+'年 ' if year else '')+kind
-                links.append(f'<div data-format="{fmt}"><a class="pr-file" href="{escape(url)}" target="_blank" rel="noopener noreferrer">{fmt}</a> <span>{escape(label)}</span> <a href="{escape(source)}" target="_blank" rel="noopener noreferrer">掲載元 ↗</a></div>')
+                parent=f' <a href="{escape(source)}" target="_blank" rel="noopener noreferrer">掲載元 ↗</a>' if source!=url else ''
+                links.append(f'<div data-format="{fmt}"><a class="pr-file" href="{escape(url)}" target="_blank" rel="noopener noreferrer">{fmt}</a> <span>{escape(label)}</span>{parent}</div>')
             years=archive.get(c,[])
             coverage=''
             if years:
@@ -95,4 +139,6 @@ if __name__=='__main__':
         s=s.replace('掲載200議会の会議録','200議会の全文検索').replace('一部の年や会議は未収録です。','<a href="#public-records">全国の町村議会・東京都の市議会の公式会議録（Word・PDF）を見る</a></p><p>一部の年や会議は未収録です。',1)
     if 'href="#tokyo-cities"' not in s:
         s=s.replace('<a href="#public-records">全国の町村議会', '<a href="#tokyo-cities">東京都26市の公開状況を比較する</a>　<a href="#public-records">全国の町村議会')
+    if 'href="#town-councils"' not in s:
+        s=s.replace('<a href="#tokyo-cities">東京都26市','<a href="#town-councils">全国926町村の公開状況を見る</a>　<a href="#tokyo-cities">東京都26市')
     path.write_text(s.split(start)[0]+start+'\n'+build()+'\n'+stop+s.split(stop)[1])

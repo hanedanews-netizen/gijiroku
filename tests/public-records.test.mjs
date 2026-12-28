@@ -13,7 +13,8 @@ test('公式会議録の掲載順・自治体・形式とリンクを検証',()=
   assert.ok(formats.length>0);
   assert.equal(formats.length,new Set(formats.map(m=>m[1])).size);
   for(const [,fmt,url] of formats){
-   assert.ok(new URL(url).hostname.endsWith('.jp'));
+   const officialHosts={"01409": "www.akaigawa.com", "04404": "www.shichigahama.com", "20481": "www.ikedamachi.net", "43513": "www.kumamura.com", "46482": "www.higashikushira.com", "46524": "www.uken.net", "46530": "www.tokunoshima-town.org"};
+   assert.ok(new URL(url).hostname.endsWith('.jp')||new URL(url).hostname===officialHosts[code]);
    assert.ok(body.includes('>'+fmt+'</a>'));
   }
  }
@@ -34,5 +35,19 @@ test('東京都26市は自治体コード順で全件を掲載し、確認区分
   }
   if(body.includes('検索を確認'))assert.ok(body.includes('別途公開は未確認'));
   if(body.includes('判定保留'))assert.ok(!body.includes('PDF・検索併用'));
+ }
+});
+test('全国町村の区分・公開先・順序を検証',()=>{
+ const rows=[...html.matchAll(/<article data-town-code="(\d{5})" data-kind="([^"]+)">([\s\S]*?)<\/article>/g)];
+ const codes=rows.map(r=>r[1]);
+ assert.equal(codes.length,926);
+ assert.deepEqual(codes,[...new Set(codes)].sort());
+ assert.equal(html.match(/data-town-pref=/g).length,47);
+ assert.equal(rows.filter(r=>r[3].includes('町議会</strong>')).length,743);
+ assert.equal(rows.filter(r=>r[3].includes('村議会</strong>')).length,183);
+ for(const [,code,kind,body] of rows){
+  assert.match(body,/href="https:\/\//);
+  assert.equal(/>(会議録検索|検索案内)<\/a>/.test(body),kind.includes('検索'));
+  assert.equal(/>(Word|PDF) /.test(body)||code==='23445',kind.includes('PDF'));
  }
 });
