@@ -1,8 +1,10 @@
 """Package the offline registration CLI and reader, excluding meeting data."""
 import zipfile,sys,json
+from favicon import ICONS, with_icons
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 with zipfile.ZipFile(sys.argv[1],'x',zipfile.ZIP_DEFLATED) as z:
+ for icon in ICONS:z.write(root/icon,icon)
  for d in ('assets','tools'):
   for f in (root/d).iterdir():
    if f.name in ('seat-context.mjs','committee-context.mjs'):
@@ -52,4 +54,4 @@ with zipfile.ZipFile(sys.argv[1],'x',zipfile.ZIP_DEFLATED) as z:
 プログラムは Apache License 2.0。第三者のライセンスは update-demo/THIRD-PARTY-NOTICES.txt と同梱の各ライセンスを参照してください。
 ''')
  from build_council_directory import home
- z.writestr('index.html',home('demo'))
+ z.writestr('index.html',with_icons(root/'index.html',home('demo')))

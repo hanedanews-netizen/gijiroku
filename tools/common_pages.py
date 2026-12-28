@@ -4,6 +4,7 @@ import json,html,re,sys,collections
 from pathlib import Path
 from urllib.parse import quote
 from lxml import html as dom
+from favicon import with_icons
 root=Path(__file__).resolve().parents[1]
 esc=lambda t:html.escape(str(t),quote=True)
 js=lambda d:json.dumps(d,ensure_ascii=False,separators=(',',':'))
@@ -11,6 +12,7 @@ reg=json.loads((root/'assets/council-registry.mjs').read_text().split('export de
 names=json.load(open(sys.argv[1]))
 routes={'':'会議録一覧','search':'全文・資料検索','members':'議員名簿','factions':'会派','committees':'委員会','about':'出典・案内'}
 def put(path,s):
+ if path.suffix==".html":s=with_icons(path,s)
  path.parent.mkdir(exist_ok=True,parents=True)
  if not path.exists()or path.read_text()!=s:path.write_text(s);print(path.relative_to(root))
 def tile(href,title,caption,hint=''):
