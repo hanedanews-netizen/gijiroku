@@ -106,7 +106,7 @@ def build(s):
     s=s.replace('href="#test-councils">掲載議会一覧を見る','href="#all-councils">掲載議会一覧を見る')
     s=s.replace('<a href="#purpose">無償提供の取り組み</a>','<a href="#all-councils">掲載議会一覧</a><a href="#purpose">取り組み</a>')
     if 'assets/overview.css' not in s:
-        s=s.replace('</head>','<link rel="stylesheet" href="assets/overview.css">\n<script defer src="assets/link-status.js"></script><script defer src="assets/source-guidance.js"></script><script defer src="assets/overview.js"></script>\n</head>')
+        s=s.replace('</head>','<link rel="stylesheet" href="assets/overview.css?v=dir3">\n<script defer src="assets/link-status.js"></script><script defer src="assets/source-guidance.js"></script><script defer src="assets/overview.js?v=dir3"></script>\n</head>')
     return s
 
 def generate_groups():
