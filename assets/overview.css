@@ -24,3 +24,11 @@
 #all-councils .dir-tools>*{min-width:0;max-width:100%}
 #all-councils,#town-councils,#tokyo-cities,#public-records,#test-councils{scroll-margin-top:7rem}
 #tokyo-cities .tc-list>.source-fold{grid-column:1/-1}
+#all-councils .dir-tools input,#all-councils select,#all-councils button{border:1px solid #95afa9;border-radius:6px;background:white;color:#153d45;font:inherit;padding:9px 12px}
+#all-councils .dir-tools input{flex:1 1 220px}
+#all-councils button{cursor:pointer}
+#all-councils .downloads{margin:14px 0;padding:0 10px}
+#all-councils .downloads summary{padding:8px 6px;font-size:14px;justify-content:space-between}
+#all-councils .meeting-kinds span{display:inline-block;padding:1px 6px;margin:3px;background:#eff6f5;border-radius:4px;font-size:14px}
+#all-councils article a[href*="council="]:first-child,#all-councils article a[href$="/"]{font-weight:bold}
+@media(max-width:480px){.mast .top nav{font-size:13px;gap:6px 11px}.project-hero h1{font-size:26px}}

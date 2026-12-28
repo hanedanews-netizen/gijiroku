@@ -15,7 +15,7 @@ class Links(HTMLParser):
     def handle_starttag(self,tag,attrs):
         attrs=dict(attrs)
         if tag=='article':
-            self.code=next((attrs[k] for k in ('data-town-code','data-source-code','data-tokyo','data-council') if k in attrs),None)
+            self.code=next((attrs[k] for k in ('data-listed','data-town-code','data-source-code','data-tokyo','data-council') if k in attrs),None)
         if tag=='a' and self.code and attrs.get('href','').startswith(('http://','https://')):
             self.urls[urldefrag(attrs['href'])[0]].append(self.code)
 

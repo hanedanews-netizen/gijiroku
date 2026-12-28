@@ -43,35 +43,14 @@
  }
  input.oninput=area.onchange=feature.onchange=filter;
  root.querySelector('button').onclick=()=>{input.value=area.value=feature.value='';filter();input.focus()};
- root.addEventListener('click',event=>{
-  const link=event.target.closest('a[href^="#"]');
-  if(!link||event.metaKey||event.ctrlKey||event.shiftKey)return;
-  const section=document.querySelector(link.hash),code=link.closest('article').dataset.listed;
-  const row=section.querySelector('[data-town-code="'+code+'"],[data-tokyo="'+code+'"],[data-source-code="'+code+'"],[data-council="'+code+'"]');
-  if(!row)return;
-  event.preventDefault();
-  for(let el=row.parentElement;el;el=el.parentElement)if(el.tagName==='DETAILS')el.open=true;
-  const field=section.querySelector('input[type=search]');
-  if(field){
-   section.querySelector('button').click();
-   field.value=code;field.dispatchEvent(new Event('input',{bubbles:true}));
-   section.scrollIntoView();field.focus({preventScroll:true});
-  }else{
-   row.tabIndex=-1;row.focus();row.scrollIntoView({block:'center'});
+ const legacy={'#town-councils':'','#tokyo-cities':'東京都','#public-records':'file','#test-councils':'archive','#trial-councils':'archive'};
+ function follow(){
+  if(Object.hasOwn(legacy,location.hash)){
+   const key=legacy[location.hash];
+   input.value='';area.value=key==='東京都'?key:'';feature.value=area.value?'':key;
+   filter();root.scrollIntoView();
   }
- });
- filter();
- // Keep the secondary source and coverage directories compact as well.
- for(const group of document.querySelectorAll('#public-records .pr-group,#test-councils [data-region],#tokyo-cities .tc-list')){
-  const box=document.createElement('details'),head=document.createElement('summary');
-  const heading=group.querySelector('h3');
-  if(heading){head.append(...heading.childNodes);heading.remove()}
-  else head.textContent='東京都の市議会（26市）';
-  box.className='source-fold';box.append(head,...group.childNodes);group.append(box);
-  const section=group.closest('section');
-  const sync=()=>{box.open=!group.hidden&&Array.from(section.querySelectorAll('select,input[type=search]')).some(x=>x.value)};
-  section.addEventListener('input',sync);section.addEventListener('change',sync);
-  section.querySelector('button')?.addEventListener('click',sync);
  }
+ filter();follow();window.addEventListener('hashchange',follow);
  for(const a of document.querySelectorAll('article a[href^="http"]')) flagSource(a);
 })();

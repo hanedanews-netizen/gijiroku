@@ -116,12 +116,7 @@ def home(mode):
 <body><main><h1>{title}</h1>{extras}{directory(mode)}</main>{script}</body></html>'''
 
 if __name__=='__main__':
-    path=ROOT/'index.html'
-    s=path.read_text()
-    s=s[:s.index('<section class="demo-section" id="test-councils"')]+directory('site')+'\n'+s[s.index('</main>'):]
-    s=re.sub(r'<style id="directory-style">.*?</style>\n','',s,flags=re.S)
-    s=s.replace('</head>','<style id="directory-style">'+STYLE+'</style>\n</head>')
-    s=s.replace('試験公開議会','掲載議会一覧').replace('新たに追加した九州・沖縄の40議会を見る','掲載議会一覧を見る').replace('href="#trial-councils"','href="#test-councils"')
-    from council_overview import build, generate_groups
+    from council_overview import build as render, generate_groups
+    path=Path(__file__).resolve().parents[1]/'index.html'
     generate_groups()
-    path.write_text(build(s))
+    path.write_text(render(path.read_text()))

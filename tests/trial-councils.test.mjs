@@ -9,7 +9,7 @@ const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 const html=read('update-demo/index.html');
 const options=[...html.matchAll(/<option value="(\d{5})">/g)].map(m=>m[1]);
 const links=JSON.parse(read('update-demo/demo.js').match(/const trialPages=(\{[^;]+\});/)[1]);
-const home=read('index.html').split('id="trial-councils"')[1];
+const home=read('index.html').split('id="all-councils"')[1];
 test('議会コード、ホスト、選択欄に重複がない',()=>{
  assert.equal(options.length,new Set(options).size);
  assert.equal(new Set(Object.values(registry.hosts)).size,Object.keys(registry.hosts).length);
@@ -33,17 +33,17 @@ for(const [code,url] of Object.entries(links)){
 
 test('掲載議会一覧は都道府県コード順・自治体コード順で全件を掲載する',()=>{
  const page=read('index.html');
- const sections=page.split('<div data-region="').slice(1);
+ const sections=page.split('<details class="area">').slice(1).filter(s=>s.includes('data-council='));
  const expected=Object.keys(registry.hosts).sort();
- assert.deepEqual(sections.map(x=>x.slice(0,2)),[...new Set(expected.map(c=>c.slice(0,2)))]);
+ assert.deepEqual(sections.map(x=>x.match(/data-listed="(\d{2})/)[1]),[...new Set(expected.map(c=>c.slice(0,2)))]);
  const listed=[];
  for(const section of sections){
-  const region=section.slice(0,2);
-  for(const [,code,body] of section.matchAll(/<article class="demo-card" data-council="(\d{5})">([\s\S]*?)<\/article>/g)){
+  const region=section.match(/data-listed="(\d{2})/)[1];
+  for(const [,code,body] of section.matchAll(/<article [^>]*data-council="(\d{5})">([\s\S]*?)<\/article>/g)){
    listed.push(code);
    assert.equal(code.slice(0,2),region);
    const [pref,name]=registry.areas[code];
-   assert.ok(body.includes('>'+pref+'<')&&body.includes('>'+name+'議会<'));
+   assert.ok(body.includes('>'+pref+' '+code+'<')&&body.includes('>'+name+'議会<'));
    assert.ok(body.includes('href="archive120/index.html?council='+code+'"'));
    assert.ok(body.includes('href="update-demo/index.html?council='+code+'"'));
   }

@@ -16,7 +16,7 @@ test('東大和の旧資料は日別に分割し、目次と原典を区別す�
   assert.match(m.date,/^\d{4}-\d\d-\d\d$/);
   assert.ok(m.size>0&&m.speeches>0);
  }
- assert.equal(read('index.html').split('href="13220/"').length-1,2);
+ assert.equal(read('index.html').split('href="13220/"').length-1,1);
 });
 for(const [code,total,pdf] of [['13204',2335,19],['13208',3268,33]]){
  test(code+'の公式本文とPDFを統合し、原典と資料IDの重複がない',()=>{
@@ -28,7 +28,7 @@ for(const [code,total,pdf] of [['13204',2335,19],['13208',3268,33]]){
   assert.ok(rows.every((r,i)=>r.size>0&&r.pack.startsWith(r.date.slice(0,4))&&(!i||rows[i-1].date>=r.date)));
   assert.ok(rows.some(r=>r.type==='本会議・定例会'));
   assert.ok(rows.some(r=>r.type==='特別委員会'));
-  assert.ok(read('index.html').includes('data-listed="'+code+'" data-features="file pages archive"'));
+  assert.ok(read('index.html').includes('data-listed="'+code+'" data-features="file pages archive pdf"'));
   assert.ok(read(code+'/index.html').includes('全文検索'));
  });
  test(code+'の全本文ファイルを展開し文字数と照合する',async()=>{
@@ -57,7 +57,7 @@ for(const [code,total,pdf] of [['13204',2335,19],['13208',3268,33]]){
   assert.ok(rows.every((r,i)=>r.size>0&&r.pack.startsWith(r.date.slice(0,4))&&(!i||rows[i-1].date>=r.date)));
   assert.ok(rows.some(r=>r.type==='本会議・定例会'));
   assert.ok(rows.some(r=>r.type==='特別委員会'));
-  assert.ok(read('index.html').includes('data-listed="'+code+'" data-features="file pages archive"'));
+  assert.ok(read('index.html').includes('data-listed="'+code+'" data-features="file pages archive pdf"'));
   assert.ok(read(code+'/index.html').includes('全文検索'));
  });
  test(code+'の全本文ファイルを展開し文字数と照合する',async()=>{

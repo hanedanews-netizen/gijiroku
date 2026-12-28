@@ -156,19 +156,6 @@ def build():
     return '\n'.join(out)
 
 if __name__=='__main__':
-    path=root/'index.html'
-    s=path.read_text()
-    start='<!-- official files -->'
-    stop='<!-- end official files -->'
-    if start not in s:
-        anchor='<section class="demo-section" id="test-councils"'
-        assert s.count(anchor)==1
-        s=s.replace(anchor,start+stop+'\n'+anchor).replace('</head>','<link rel="stylesheet" href="assets/public-records.css">\n</head>')
-        s=s.replace('<a href="#test-councils">掲載議会一覧</a>', '<a href="#public-records">Word・PDF</a><a href="#test-councils">全文検索対象</a>')
-        s=s.replace('掲載200議会の会議録','200議会の全文検索').replace('一部の年や会議は未収録です。','<a href="#public-records">全国の町村議会・東京都の市議会の公式会議録（Word・PDF）を見る</a></p><p>一部の年や会議は未収録です。',1)
-    if 'href="#tokyo-cities"' not in s:
-        s=s.replace('<a href="#public-records">全国の町村議会', '<a href="#tokyo-cities">東京都26市の公開状況を比較する</a>　<a href="#public-records">全国の町村議会')
-    if 'href="#town-councils"' not in s:
-        s=s.replace('<a href="#tokyo-cities">東京都26市','<a href="#town-councils">全国926町村の公開状況を見る</a>　<a href="#tokyo-cities">東京都26市')
-    from council_overview import build as overview
-    path.write_text(overview(s.split(start)[0]+start+'\n'+build()+'\n'+stop+s.split(stop)[1]))
+    from council_overview import build as render, generate_groups
+    path=Path(__file__).resolve().parents[1]/'index.html'
+    path.write_text(render(path.read_text()))

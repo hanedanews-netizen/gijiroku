@@ -10,9 +10,9 @@ test('掲載総数は全台帳の自治体コードの和集合。本文検索�
  const expected=[...new Set(['town-code','tokyo','source-code','council'].flatMap(codes))].sort();
  assert.deepEqual(listed,expected);
  assert.ok(page.includes('掲載議会一覧（全'+listed.length.toLocaleString('ja')+'議会）'));
- assert.ok(page.includes('横断検索対象（全'+full.length+'議会）'));
+ assert.ok(page.includes(''+full.length+'議会の本文を横断検索'));
  const html=page.split('<section id="all-councils"')[1].split('</section>')[0];
- assert.deepEqual([...html.matchAll(/href="archive120\/\?council=(\d+)"/g)].map(m=>m[1]),full);
+ assert.deepEqual([...html.matchAll(/href="archive120\/index\.html\?council=(\d+)"/g)].map(m=>m[1]),full);
 });
 test('重複表示を同一議会内に限定し、別原典とタイトルを保持',()=>{
  const src=read('archive120/search.js');
@@ -35,5 +35,9 @@ test('47都道府県を閉じて開始。掲載議会を重複させず区分別
  assert.equal(groups.length,47);
  assert.equal(groups.flatMap(g=>[...g[3].matchAll(/data-listed=/g)]).length,codes('listed').length);
  for(const group of groups)assert.equal(Number(group[2]),group[3].split('data-listed=').length-1);
- assert.ok(page.indexOf('id="all-councils"')<page.indexOf('id="town-councils"'));
+ assert.equal(page.match(/<article /g).length,codes('listed').length);
+ assert.equal(page.match(/<section id="all-councils"/g).length,1);
+ assert.match(page,/<main[^>]*>\s*<section [^>]*id="purpose"/);
+ assert.match(page,/<section id="all-councils"[^>]*>(?:(?!<section)[\s\S])*<\/section>\s*<\/main>/);
+ assert.doesNotMatch(page,/id="(town-councils|test-councils|public-records|tokyo-cities|search120)"/);
 });
