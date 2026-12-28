@@ -26,7 +26,7 @@ import supplemental from '../years/summary.mjs'
 function coverage(c){
  const entries={...original[c]}
  for(const [year,n] of Object.entries(supplemental[c]?.counts||{}))entries[year]=(entries[year]||0)+n
- const years=Object.keys(entries).sort(),total=Object.values(entries).reduce((a,b)=>a+b,0)
+ const years=Object.keys(entries).filter(y=>entries[y]>0).sort(),total=Object.values(entries).reduce((a,b)=>a+b,0)
  const missing=[2021,2022,2023,2024,2025].filter(y=>!entries[y])
  const range=years.length===+years.at(-1)-years[0]+1?years[0]+'～'+years.at(-1)+'年':years.join('・')+'年'
  return {entries,years,total,range,gap:missing.length?'（'+missing.join('・')+'年未掲載）':''}
@@ -53,7 +53,10 @@ if(original[code]){
    if(a.querySelector('span:last-child'))a.querySelector('span:last-child').textContent=entries[y]+'件の本文検索 →'
    grid.append(a)
   }
-  for(let h of document.querySelectorAll('.hero p,h2,.year-actions a'))h.textContent=h.textContent.replace(/202.～202.年/,range).replace(/\d年分の全文検索/,years.length+'年分の全文検索')
+  for(let h of document.querySelectorAll('.hero p,h2,.year-actions a'))h.textContent=h.textContent.replace(/202.～202.年/,range).replace(/\d+年分の全文検索/,years.length+'年分の全文検索')
+  for(const label of document.querySelectorAll('a.tile[href*="search/"] strong')){
+   label.textContent=label.textContent.replace(/\d+年分の会議録/,years.length+'年分の会議録')
+  }
   const note=document.querySelector('aside.notice')
   if(note)note.textContent='掲載 '+total+'資料 '+gap+'。'+note.textContent.replace(/^掲載[^。]+。/,'')+' 氏名・役職は会議録上の表記です。掲載年内でも未収録の会議があります。'
  }

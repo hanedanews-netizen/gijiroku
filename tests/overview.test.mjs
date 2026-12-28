@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
+const page=read('index.html');
+const codes=k=>[...page.matchAll(new RegExp('data-'+k+'="([0-9]{5})"','g'))].map(m=>m[1]);
+test('掲載総数は全台帳の自治体コードの和集合。本文検索件数とは独立',()=>{
+ const listed=codes('listed'),full=codes('council');
+ const expected=[...new Set(['town-code','tokyo','source-code','council'].flatMap(codes))].sort();
+ assert.deepEqual(listed,expected);
+ assert.ok(page.includes('掲載議会一覧（全'+listed.length.toLocaleString('ja')+'議会）'));
+ assert.ok(page.includes('全文検索対象（全'+full.length+'議会）'));
+ const html=page.split('<section id="all-councils"')[1].split('</section>')[0];
+ assert.deepEqual([...html.matchAll(/href="archive120\/\?council=(\d+)"/g)].map(m=>m[1]),full);
+});
+test('重複表示を同一議会内に限定し、別原典とタイトルを保持',()=>{
+ const src=read('archive120/search.js');
+ const ctx=vm.createContext({sameText:{'00001':[[0,1]]}});
+ vm.runInContext(src.slice(src.indexOf('const displayTitle='),src.indexOf('const covered=')),ctx);
+ assert.equal(vm.runInContext("displayTitle('会議[Word')",ctx),'会議（Word）');
+ assert.equal(vm.runInContext("displayTitle('会議[PDF]')",ctx),'会議[PDF]');
+ const rows=ctx.groupMatches([{code:'00001',idx:0},{code:'00001',idx:1},{code:'00002',idx:1}]);
+ assert.equal(rows.length,2);assert.equal(rows[0].alternates[0].idx,1);
+});
+test('検査済み外部リンクの案内はHTTPSか代替先なし',()=>{
+ const issues=vm.runInNewContext(read('assets/link-status.js')+';linkIssues');
+ for(const [message,alt] of Object.values(issues)){
+  assert.ok(message);if(alt){assert.equal(new URL(alt).protocol,'https:');assert.ok(!issues[alt])}
+ }
+});

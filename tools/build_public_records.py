@@ -169,4 +169,5 @@ if __name__=='__main__':
         s=s.replace('<a href="#public-records">全国の町村議会', '<a href="#tokyo-cities">東京都26市の公開状況を比較する</a>　<a href="#public-records">全国の町村議会')
     if 'href="#town-councils"' not in s:
         s=s.replace('<a href="#tokyo-cities">東京都26市','<a href="#town-councils">全国926町村の公開状況を見る</a>　<a href="#tokyo-cities">東京都26市')
-    path.write_text(s.split(start)[0]+start+'\n'+build()+'\n'+stop+s.split(stop)[1])
+    from council_overview import build as overview
+    path.write_text(overview(s.split(start)[0]+start+'\n'+build()+'\n'+stop+s.split(stop)[1]))

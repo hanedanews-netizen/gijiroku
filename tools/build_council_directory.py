@@ -69,10 +69,11 @@ def directory(mode):
     options=''.join(f'<option>{escape(p)}</option>' for p in areas)
     intro={'demo':'各議会の更新体験と公式サイトを開けます。この無償配布版には会議録本文を含みません。',
            'list':'各議会の公式サイトを開けます。資料数は2021～2025年の収録分です。一部の会議は未収録です。'}.get(mode,
-           '2021～2025年の収録年と資料数を表示しています。一部の会議は未収録です。<a href="archive120/index.html">全議会の本文を横断検索</a>')
+           '2021～2025年の収録年と資料数を表示しています。一部の会議は未収録です。<a href="archive120/index.html">収録済みの本文を横断検索</a>')
     if mode!='demo':
         intro+=' 掲載期間は本文がある年です。会議種別は資料名や本文で確認できたものを示し、すべての年に各種別がそろうとは限りません。'
-    lines=[f'<section class="demo-section" id="test-councils" aria-labelledby="demo-title"><div id="trial-councils"><h2 id="demo-title">掲載議会一覧（全{len(codes)}議会）</h2>',
+    heading="全文検索対象" if mode=="site" else "掲載議会一覧"
+    lines=[f'<section class="demo-section" id="test-councils" aria-labelledby="demo-title"><div id="trial-councils"><h2 id="demo-title">{heading}（全{len(codes)}議会）</h2>',
            f'<p>{intro}</p><p>都道府県コード順・各都道府県内は自治体コード順</p><div class="dir-tools"><input type="search" aria-label="議会名・都道府県・自治体コード" placeholder="議会名・都道府県・自治体コード"><select aria-label="都道府県"><option value="">全都道府県</option>{options}</select><button type="button">すべて表示</button><output aria-live="polite">{len(codes)} / {len(codes)}議会</output></div>']
     if mode!='demo':
         lines[-1]=lines[-1].replace('議会名・都道府県・自治体コード','議会名・都道府県・自治体コード・会議種別')
@@ -121,4 +122,6 @@ if __name__=='__main__':
     s=re.sub(r'<style id="directory-style">.*?</style>\n','',s,flags=re.S)
     s=s.replace('</head>','<style id="directory-style">'+STYLE+'</style>\n</head>')
     s=s.replace('試験公開議会','掲載議会一覧').replace('新たに追加した九州・沖縄の40議会を見る','掲載議会一覧を見る').replace('href="#trial-councils"','href="#test-councils"')
-    path.write_text(s)
+    from council_overview import build, generate_groups
+    generate_groups()
+    path.write_text(build(s))

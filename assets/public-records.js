@@ -53,7 +53,7 @@
    group.querySelector('summary small').textContent=count+'議会';
    found+=count;
   }
-  root.querySelector('output').textContent=found+' / 926議会';
+  root.querySelector('output').textContent=found+' / '+root.querySelectorAll('article').length+'議会';
  }
  root.querySelector('button').onclick=()=>{review.checked=false;input.value=pref.value=kind.value='';apply();input.focus()};
  review.onchange=input.oninput=pref.onchange=kind.onchange=apply;

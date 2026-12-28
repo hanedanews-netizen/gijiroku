@@ -29,5 +29,9 @@ let body='';
  else body='<div class="tablewrap"><table><thead><tr><th>日付</th><th>記録種別</th><th>内容</th></tr></thead><tbody>'+a.map(x=>'<tr'+jumpAttr(x)+'><td>'+date(x)+'</td><td>'+label(x)+'</td><td>'+content(x)+' '+src(x)+'</td></tr>').join('')+'</tbody></table></div>';
  return body;
 }
-g.HDITranscriptViews=Object.freeze({version:'1.1.0',views,minutes,normalize,render});
+// The host supplies its own route builder. No council-specific paths here.
+function memberGuide(link){
+ return '<h1>議員詳細</h1><p>名簿から議員を選択してください。</p>'+link('members','議員名簿を開く');
+}
+g.HDITranscriptViews=Object.freeze({memberGuide,version:'1.1.0',views,minutes,normalize,render});
 })(globalThis);

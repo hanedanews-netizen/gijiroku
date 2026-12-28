@@ -4,16 +4,33 @@ const cache=new Map(),dialog=$('dialog');
 const fold=s=>s.normalize('NFKC').replace(/[\s\u200b]+/g,'').toLowerCase();
 const number=n=>n.toLocaleString('ja');
 let serial=0,results=[],terms=[],offset=0,marks=[],current=0;
+document.title='会議録を探す｜全文検索対象 '+number(catalog.length)+'議会';
+$('h1').textContent=number(catalog.length)+'議会の会議録を探す';
+$('#c').options[0].textContent='全'+number(catalog.length)+'議会';
+$('a[href="収録点検.csv"]').textContent=number(catalog.length*5)+'区分の点検 CSV';
 $('#total').textContent='収録 '+number(catalog.reduce((s,r)=>s+r.slice(4).reduce((a,b)=>a+b,0),0))+' 資料　｜　一部の年・会議は未収録です';
+const displayTitle=title=>title.replace(/([［[(（])\s*(Word|PDF|docx?)\s*$/iu,(_,open,format)=>'（'+format+'）');
+let displayed=[];
+function groupMatches(rows){
+ const seen=new Map(),items=[];
+ for(const d of rows){
+  const ids=sameText[d.code]?.find(group=>group.includes(d.idx));
+  if(!ids){items.push(d);continue}
+  if(!seen.has(ids)){
+   seen.set(ids,d);d.alternates=[];items.push(d);
+  }else seen.get(ids).alternates.push(d);
+ }
+ return items;
+}
 const covered=catalog.reduce((s,r)=>s+r.slice(4).filter(Boolean).length,0);
-$('#span').textContent='2021～2025年の1,000区分中、'+covered+'区分に本文あり。未収録は'+(catalog.length*5-covered)+'区分です。各年の収録範囲は下の一覧をご覧ください。';
+$('#span').textContent='2021～2025年の'+number(catalog.length*5)+'区分中、'+covered+'区分に本文あり。未収録は'+(catalog.length*5-covered)+'区分です。各年の収録範囲は下の一覧をご覧ください。';
 for(const [code,pref,name,url,...counts] of catalog){
  $('#c').add(new Option(pref+' '+name,code));
  const tr=el('tr',''),b=el('button',name),td=el('td',''),a=el('a','公式');
  a.href=url;a.target='_blank';a.rel='noopener noreferrer';
  b.onclick=()=>{$('#c').value=code;$('#coverage').open=false;search()};
  td.append(b);tr.append(td,...counts.map(n=>el('td',n||'—')));
- const last=el('td','');last.append(a);tr.append(last);$('tbody').append(tr);
+ const last=el('td','');last.append(a);flagSource(a);tr.append(last);$('tbody').append(tr);
 }
 async function loadPack(code){
  const response=await fetch(code+'.bin');
@@ -47,8 +64,36 @@ function move(step){
  marks[current].className='on';marks[current].scrollIntoView({block:'center'});
  $('#pos').textContent=(current+1)+' / '+marks.length;
 }
+// Combining strokes extracted from PDF rules form a single, unbreakable glyph.
+// Keep the source text and selection intact. Only change how the run is painted.
+function fitRules(container){
+ const iterator=document.createTreeWalker(container,NodeFilter.SHOW_TEXT);
+ const nodes=[];
+ while(iterator.nextNode()){
+  if(/[\u0332-\u0336]{4}/u.test(iterator.currentNode.data))nodes.push(iterator.currentNode);
+ }
+ for(const node of nodes){
+  const fragment=document.createDocumentFragment();
+  for(const part of node.data.split(/([\u0332-\u0336]{4,})/u)){
+   if(/^[\u0332-\u0336]/u.test(part)){
+    const rule=el('span',part);rule.className='pdf-rule';fragment.append(rule);
+   }else fragment.append(part);
+  }
+  node.replaceWith(fragment);
+ }
+}
 function openDoc(d){
- $('#meta').textContent=d.label+'　'+d.title;$('#source').href=d.url;
+ $('#meta').textContent=d.label+'　'+displayTitle(d.title);
+ const source=$('#source');
+ source.parentElement.querySelector('.link-warning')?.remove();
+ source.removeAttribute('aria-disabled');source.removeAttribute('title');
+ source.href=d.url;flagSource(source);
+ const variants=$('#variants');variants.replaceChildren();
+ for(const other of d.variants){
+  const link=el('a','同じ本文の別原典　'+displayTitle(other.title)+' ↗');
+  link.href=other.url;link.target='_blank';link.rel='noopener noreferrer';
+  variants.append(link,document.createElement('br'));flagSource(link);
+ }
  const body=$('#body');body.replaceChildren();
  if(terms.length){
   // Keep the line breaks in the source while mapping normalized matches back to it.
@@ -70,26 +115,29 @@ function openDoc(d){
    body.append(d.body.slice(at));
   }else highlight(body,d.flat,terms);
  }else body.textContent=d.body;
+ fitRules(body);
  marks=[...body.querySelectorAll('mark')];current=0;
  $('#prev').hidden=$('#next').hidden=!marks.length;$('#pos').textContent='';
  dialog.showModal();dialog.scrollTop=0;move(0);
 }
 function show(){
- for(const d of results.slice(offset,offset+25)){
-  const a=el('article',''),b=el('button',d.title),p=el('p','');
+ for(const d of displayed.slice(offset,offset+25)){
+  const a=el('article',''),b=el('button',displayTitle(d.title)),p=el('p','');
   b.onclick=async()=>{
    const token=serial;b.disabled=true;
-   try{const doc=(await load(d.code))[d.idx];
-    if(token===serial)openDoc({...doc,flat:terms.length?fold(doc.body):'',label:d.label});
+   try{const pack=await load(d.code),doc=pack[d.idx];
+    if(token===serial)openDoc({...doc,variants:(d.alternates||[]).map(x=>pack[x.idx]),flat:terms.length?fold(doc.body):'',label:d.label});
    }catch(e){$('#status').textContent='本文を読めません。再読み込みしてお試しください。'}
    finally{b.disabled=false}
   };
   const z=d.z;
   if(terms.length)highlight(p,(z?'…':'')+d.preview+'…',terms);
   else p.textContent=d.preview+'…';
+  if(d.alternates?.length)a.append(el('small','同じ本文の原典 '+(1+d.alternates.length)+'件　'));
+  fitRules(p);
   a.append(el('small',d.label+'　'+number(d.len)+'文字'),el('br',''),b,p);$('#results').append(a);
  }
- offset+=25;$('#more').hidden=offset>=results.length;
+ offset+=25;$('#more').hidden=offset>=displayed.length;
 }
 async function search(){
  const id=++serial,code=$('#c').value,y=Number($('#y').value),bar=$('progress');
@@ -122,8 +170,9 @@ async function search(){
   bar.value++;if(terms.length&&bar.value%4===0)await new Promise(resolve=>setTimeout(resolve,0));
   if(id!==serial)return;
  }
+ displayed=groupMatches(results);
  bar.hidden=true;
- $('#status').textContent=number(results.length)+' 資料'+(failures.length?'　読込失敗：'+failures.join('、')+'。再読み込みしてお試しください。':!results.length?'　該当なし。収録状況もご確認ください。':'');
+ $('#status').textContent=number(results.length)+' 資料'+(displayed.length===results.length?'':'（同じ本文をまとめて'+number(displayed.length)+'件表示）')+(failures.length?'　読込失敗：'+failures.join('、')+'。再読み込みしてお試しください。':!results.length?'　該当なし。収録状況もご確認ください。':'');
  show();
 }
 $('form').onsubmit=e=>{e.preventDefault();search()};
