@@ -62,6 +62,8 @@ def overview(items):
         if method:
             if method=='判定保留': flags.append('pending')
             links.append(f'<a href="#{"tokyo-cities" if code.startswith("132") else "town-councils"}">{method}</a>')
+        if (ROOT/code/'catalog.js').is_file():
+            links.append(f'<a href="{code}/">会議別一覧</a>')
         if item['files']:
             flags.append('file')
             links.append('<a href="#public-records">'+escape('・'.join(sorted(item['files'])))+'資料例</a>')

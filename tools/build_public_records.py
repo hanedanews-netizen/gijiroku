@@ -28,6 +28,7 @@ def tokyo():
         links=[]
         def link(u,label):
             links.append(f'<a href="{escape(u)}" target="_blank" rel="noopener noreferrer">{escape(label)}</a>')
+        if (root/code/'catalog.js').is_file():links.append(f'<a href="{code}/">会議別一覧</a>')
         if search:link(search,'会議録検索')
         if code in examples:
             r=examples[code]
