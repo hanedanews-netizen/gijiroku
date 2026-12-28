@@ -29,3 +29,17 @@ for(const [code,total,first,last] of [['13204',19,'2026-08-03','2026-11-13'],['1
   assert.equal(read('index.html').split('href="'+code+'/"').length-1,2);
  });
 }
+for(const [code,total] of [['13204',611],['13208',1299]]){
+ test(code+'のページ索引が台帳の全件と一致し、トップから検索可能',()=>{
+  const data=readFileSync(new URL('../'+code+'/pages.bin',import.meta.url));
+  const offset=4+data.readUInt32LE(0);
+  const meta=JSON.parse(data.subarray(4,offset));
+  const records=JSON.parse(read(code+'/catalog.js').slice(15).trim().slice(0,-1));
+  assert.deepEqual(meta.map(r=>r[0]),records.map(m=>m.id));
+  const sizes=meta.flatMap(r=>r[1]);
+  assert.equal(sizes.length,total);
+  assert.equal(offset+sizes.reduce((sum,n)=>sum+4*n,0),data.length);
+  assert.ok(read('index.html').includes('data-listed="'+code+'" data-features="file pages"'));
+  assert.ok(read(code+'/index.html').includes('id="pageStatus"'));
+ });
+}

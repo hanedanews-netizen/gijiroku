@@ -12,16 +12,17 @@
 <div class="periods">
 <section><h2>2026年8〜11月 <small>PDF</small></h2>
 <p>常任・特別委員会の速報版19件。校正前の資料で、正式版の掲載後に市が速報版を削除します。</p><a href="https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html" target="_blank" rel="noopener">委員会速報版一覧 ↗</a></section>
-<section><h2>市議会の公式検索</h2><p>本会議やその他の会議録は公式検索でご確認ください。このページの検索対象は委員会速報版のみです。</p>
+<section><h2>市議会の公式検索</h2><p>本会議は1995年1月、委員会は2004年1月から。公式検索分は未収録です。このページの検索対象は委員会速報版のみです。</p>
 <a href="https://www.city.mitaka.tokyo.dbsr.jp/index.php/?Template=search-simple" target="_blank" rel="noopener">公式検索を開く ↗</a></section>
 </div>
+<p id="pageStatus" role="status">本文のページ索引を読み込んでいます…</p>
 <form id="filter">
 <label>開催年<select id="year"><option value="">すべての年</option></select></label>
 <label>会議種別<select id="kind"><option value="">すべての会議</option></select></label>
 <label class="query"><span id="scope">会議名・日付</span><input id="query" type="search" placeholder="例　文教委員会"></label>
 <button>検索</button><button type="reset">解除</button>
 </form>
-<details id="local"><summary>手元の本文データで全文検索・表示切替を使う</summary>
+<details id="local"><summary>手元の本文データで完全一致の検索・表示切替を使う</summary>
 <p>検証用の minutes.json.gz を選ぶと、この端末で読み込みます。ファイルを外部に送信しません。</p>
 <input type="file" id="upload" accept=".gz"><output id="loading"></output></details>
 <div class="counts"><strong id="count" aria-live="polite"></strong><a href="sources.csv" download id="csv">原典台帳 CSV ↓</a></div>

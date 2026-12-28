@@ -47,7 +47,7 @@ def overview(items):
 <h2 id="all-title">掲載議会一覧（全{n:,}議会）</h2>
 <p>都道府県・自治体コード順。公開方法の調査中の議会も含みます。全文検索は当サイトに本文を収録した議会が対象です。</p>
 <div class="dir-tools"><input type="search" aria-label="全掲載議会を検索" placeholder="議会名・都道府県・自治体コード"><select aria-label="掲載地域"><option value="">全都道府県</option>{options}</select>
-<select aria-label="掲載内容で絞り込み"><option value="">すべての掲載内容</option><option value="archive">全文検索対象</option><option value="file">Word・PDF資料例</option><option value="pending">判定保留</option><option value="check">未収録年・要確認年あり</option></select>
+<select aria-label="掲載内容で絞り込み"><option value="">すべての掲載内容</option><option value="archive">全文検索対象</option><option value="pages">PDF本文の候補ページ検索</option><option value="file">Word・PDF資料例</option><option value="pending">判定保留</option><option value="check">未収録年・要確認年あり</option></select>
 <button type="button">リセット</button><output aria-live="polite">{n} / {n}議会</output></div>''']
     current=None
     for code,item in items.items():
@@ -76,6 +76,13 @@ def overview(items):
         label='・'.join(years)+'年' if years else '当サイトの本文未収録'
         if len(years)>1 and int(years[-1])-int(years[0])+1==len(years):
             label=years[0]+'～'+years[-1]+'年'
+        if (ROOT/code/'pages.bin').is_file():
+            records=list(rows(code+'/sources.csv'))
+            dates=sorted(r[0] for r in records)
+            label=f'{dates[0]}～{dates[-1]}（{len(records)}件）'
+            note='・'.join(sorted({r[1] for r in records}))+('（速報版）' if any('速報版' in r[2] for r in records) else '')
+            flags.append('pages')
+            links=[a.replace('会議別一覧','会議別一覧・PDF本文検索') for a in links]
         lines.append(f'<article data-listed="{code}" data-features="{" ".join(flags)}"><div><small>{area} {code}</small><strong>{escape(item["name"])}</strong></div><div>{label}<small>{escape(note)}</small></div><div>{" ".join(links)}</div></article>')
     return '\n'.join(lines+['</div></section>'])
 

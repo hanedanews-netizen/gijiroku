@@ -11,16 +11,69 @@
  const count=meetings.filter(m=>m.type!=='目次').length;
  $('summary').textContent='開催日別 '+count+'件　／　目次 '+(meetings.length-count)+'件　／　原典 '+new Set(meetings.map(m=>m.url)).size+'件';
  const recent=meetings.filter(m=>m.origin!=='PDF');
- if(recent.length)$('recent').textContent='検索システムから取得した'+recent.length+'件を収録。';
+ if(recent.length&&$('recent'))$('recent').textContent='検索システムから取得した'+recent.length+'件を収録。';
  let raw=null,rows=[],offset=0,words=[],current=null,marks=[],markIndex=0;
  const index=new Map();
  function text(m){
   if(!index.has(m.id))index.set(m.id,norm(raw[m.id]));
   return index.get(m.id);
  }
+ const pageHits=new Map();
+ let pages=null;
+ function signatures(word){
+  const chars=Array.from(word,c=>c.codePointAt(0)),n=Math.min(3,chars.length),out=[];
+  for(let i=0;i<=chars.length-n;i++){
+   let h=2166136261;
+   for(let j=i;j<i+n;j++)h=Math.imul(h^chars[j],16777619)>>>0;
+   out.push(h);
+  }
+  return out;
+ }
+ function contains(a,h){
+  let l=0,r=a.length;
+  while(l<r){const mid=(l+r)>>>1;if(a[mid]<h)l=mid+1;else r=mid}
+  return a[l]===h;
+ }
+ async function loadPages(){
+  const status=$('pageStatus');
+  try{
+   const res=await fetch('pages.bin');
+   if(!res.ok)throw Error();
+   const bytes=await res.arrayBuffer(),view=new DataView(bytes);
+   let off=4+view.getUint32(0,true);
+   const meta=JSON.parse(new TextDecoder().decode(bytes.slice(4,off)));
+   const map=new Map();
+   for(const [id,lengths] of meta)map.set(id,lengths.map(n=>{
+    const a=new Uint32Array(bytes.slice(off,off+n*4));off+=n*4;return a;
+   }));
+   if(off!==bytes.byteLength||!meetings.every(m=>map.has(m.id)))throw Error();
+   pages=map;
+   if(!raw){
+    $('scope').textContent='会議名・日付・本文検索';
+    status.textContent='本文の候補ページを検索できます。長い語は3文字ずつ照合するため、語順違いなども含みます。原典でご確認ください。';
+    filter();
+   }
+  }catch{if(!raw)status.textContent='索引を読み込めませんでした。会議名・日付のみ検索できます。再読み込みしてください。'}
+ }
  function filter(){
   words=$('query').value.trim().split(/\s+/).map(norm).filter(Boolean);
-  rows=meetings.filter(m=>m.date.startsWith($('year').value)&&(!$('kind').value||m.type===$('kind').value)&&words.every(w=>key(m).includes(w)||(raw&&text(m).includes(w))));
+  pageHits.clear();
+  const hashes=words.map(signatures);
+  rows=meetings.filter(m=>{
+   if(!m.date.startsWith($('year').value)||($('kind').value&&m.type!==$('kind').value))return false;
+   if(raw||!pages)return words.every(w=>key(m).includes(w)||(raw&&text(m).includes(w)));
+   const hits=new Set();
+   for(let i=0;i<words.length;i++){
+    if(key(m).includes(words[i]))continue;
+    let found=false;
+    pages.get(m.id).forEach((a,p)=>{
+     if(hashes[i].every(h=>contains(a,h))){hits.add(p+1);found=true}
+    });
+    if(!found)return false;
+   }
+   if(hits.size)pageHits.set(m.id,[...hits].sort((a,b)=>a-b));
+   return true;
+  });
   $('items').replaceChildren();offset=0;
   $('count').textContent=rows.length+' 件'+(!rows.length?'　条件を変更してください':'');
   more();
@@ -38,6 +91,14 @@
      const preview=document.createElement('p'),s=text(m),start=Math.max(0,s.indexOf(term)-38);
      preview.textContent=(start?'…':'')+s.slice(start,start+106)+'…';a.append(preview);
     }
+   }
+   if(pageHits.has(m.id)){
+    const list=document.createElement('p');list.textContent='本文候補 ';
+    for(const page of pageHits.get(m.id)){
+     const jump=link.cloneNode();jump.href=m.url+'#page='+page;
+     jump.textContent=page+'頁 ↗';list.append(jump,' ');
+    }
+    a.append(list);
    }
    $('items').append(a);
   }
@@ -97,7 +158,7 @@
   try{
    const data=await new Response(file.stream().pipeThrough(new DecompressionStream('gzip'))).json();
    if(!meetings.every(m=>typeof data[m.id]==='string'&&Array.from(data[m.id]).length===m.size))throw Error();
-   raw=data;index.clear();$('scope').textContent='会議名・日付・全文検索';$('query').placeholder='例　学校 給食';
+   if($('pageStatus'))$('pageStatus').hidden=true;raw=data;index.clear();$('scope').textContent='会議名・日付・全文検索';$('query').placeholder='例　学校 給食';
    $('loading').textContent='本文を読み込みました';$('local').open=false;filter();
   }catch{$('local').open=true;$('loading').textContent='読込失敗。この一覧と同じ版のデータを選択してください。'}
  }
@@ -108,6 +169,7 @@
  $('back').onclick=()=>move(-1);$('next').onclick=()=>move(1);
  $('upload').onchange=e=>{if(e.target.files.length)load(e.target.files[0])};
  filter();
+ if($('pageStatus')&&!window.minutePack)loadPages();
  if(window.minutePack){
   $('local').open=true;
   load(new Blob([Uint8Array.from(atob(window.minutePack),c=>c.charCodeAt(0))]));
