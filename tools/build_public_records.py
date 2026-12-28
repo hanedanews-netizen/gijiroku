@@ -46,14 +46,22 @@ def towns(files):
     assert len(codes)==926 and codes==sorted(set(codes))
     prefs=list(dict.fromkeys(r[1] for r in rows))
     assert len(prefs)==47
-    types=['Word・PDFのみ確認','Word・PDFと検索を併用','検索を確認','判定保留']
+    types=['Word・PDFのみ確認','Word・PDFと検索を併用','検索を確認','判定保留','閲覧場所を確認','HTML本文を確認']
     totals=''.join(f'<span>{t} <b>{sum(r[3]==t for r in rows)}議会</b></span>' for t in types)
+    with (root/'town-review-235.csv').open(encoding='utf-8-sig') as f:
+        _,*review=csv.reader(f)
+    targets={r[0] for r in review}
+    assert len(targets)==235 and review==[r for r in rows if r[0] in targets]
+    held=sum(r[3]=='判定保留' for r in review)
+    assert all(r[7] for r in review)
     def options(items):
         return ''.join(f'<option>{escape(t)}</option>' for t in items)
     out=[f"""<section id="town-councils" aria-labelledby="town-heading">
 <h2 id="town-heading">全国926町村議会の会議録公開状況</h2>
 <p>2026年12月28日調査　743町・183村　<a href="town-councils.csv" download>全町村の区分と出典（CSV）</a></p>
 <div class="tc-totals">{totals}</div>
+<p><strong>前回保留の235議会を再調査</strong>　{235-held}議会で公開方法や閲覧場所を確認し、{held}議会は判定を保留しました。<a href="town-review-235.csv" download>再調査235議会の結果（CSV）</a></p>
+<p>「閲覧場所を確認」は議会事務局や図書館などでの閲覧案内、「HTML本文を確認」はウェブ上で読める会議録です。いずれもWord・PDFの公式公開や専用検索は未確認です。</p>
 <p>「Word・PDFのみ確認」は本文ファイルを確認し、会議録専用の検索を確認できなかった議会です。「検索を確認」は別途公開の本文ファイルが未確認です。「判定保留」には接続できなかった場合も含みます。未確認は非公開を意味しません。</p>
 <p>併用には、会議や年度によって公開方法が異なる場合、会議録PDF専用の検索、休止の案内がある場合を含みます。自治体サイト全体の検索や議会だよりは対象外です。<a href="#test-councils">当サイトで全文検索できる議会と期間</a>は別に掲載しています。</p>
 <div class="pr-tools"><input type="search" aria-label="町村議会を絞り込む" placeholder="町村名・自治体コード"><select aria-label="町村の都道府県"><option value="">全都道府県</option>{options(prefs)}</select><select aria-label="町村の公開区分"><option value="">全公開区分</option>{options(types)}</select><button type="button">解除</button><output aria-live="polite">926 / 926議会</output></div>"""]
@@ -63,7 +71,9 @@ def towns(files):
         for code,_,name,kind,fmt,guide,search,note,date,pdf,word in group:
             assert re.fullmatch(f'{i:02d}[0-9]{{3}}',code) and name.endswith(('町議会','村議会'))
             assert bool(search)==(kind in types[1:3]) and bool(fmt)==(kind in types[:2])
-            assert guide and (bool(pdf or word)==bool(fmt) or code=='23445')
+            listed=bool(fmt and not (pdf or word))
+            assert guide and (not listed or 'PDF' in note)
+            assert not (pdf or word) or fmt
             links=[]
             def link(u,label):
                 assert urlsplit(u).scheme=='https' and urlsplit(u).hostname
@@ -74,13 +84,20 @@ def towns(files):
                     assert url==doc and files[code][:2]==(pref,name)
                     link(url,form+' '+(year+'年 ' if year else '')+meeting)
             if search:link(search,'検索案内' if code in ('01563','23445','47314') else '会議録検索')
-            if guide not in [search,pdf,word]:link(guide,'公式サイト')
+            if guide not in [search,pdf,word]:
+                label='公式サイト'
+                if listed:label='PDF掲載情報' if '.pdf' not in guide.lower() else 'PDF（直接取得未確認）'
+                if kind=='閲覧場所を確認':label='閲覧案内'
+                if kind=='HTML本文を確認':label='会議録本文'
+                if code=='07561':label='外部の会議録一覧'
+                if code=='23445':label='公式サイト'
+                link(guide,label)
             detail='<br>'+escape(note) if note else ''
             out.append(f'<article data-town-code="{code}" data-kind="{kind}"><div><small>{code}</small> <strong>{escape(name)}</strong></div><div><b class="tc-{types.index(kind)}">{kind}</b>{detail}</div><div>{" ".join(links)}</div></article>')
         out.append('</details>')
     return '\n'.join(out+['</section>'])
 
-official_hosts={'01409': 'www.akaigawa.com', '04404': 'www.shichigahama.com', '20481': 'www.ikedamachi.net', '43513': 'www.kumamura.com', '46482': 'www.higashikushira.com', '46524': 'www.uken.net', '46530': 'www.tokunoshima-town.org'}
+official_hosts={'01458':'higashikawa-town.jp','13362':'toshimamura.org','40448':'vill.toho-info.com','47315':'iegikai.iejima.org','01409': 'www.akaigawa.com', '04404': 'www.shichigahama.com', '20481': 'www.ikedamachi.net', '43513': 'www.kumamura.com', '46482': 'www.higashikushira.com', '46524': 'www.uken.net', '46530': 'www.tokunoshima-town.org'}
 
 def build():
     files={}

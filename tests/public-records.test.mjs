@@ -13,7 +13,7 @@ test('公式会議録の掲載順・自治体・形式とリンクを検証',()=
   assert.ok(formats.length>0);
   assert.equal(formats.length,new Set(formats.map(m=>m[1])).size);
   for(const [,fmt,url] of formats){
-   const officialHosts={"01409": "www.akaigawa.com", "04404": "www.shichigahama.com", "20481": "www.ikedamachi.net", "43513": "www.kumamura.com", "46482": "www.higashikushira.com", "46524": "www.uken.net", "46530": "www.tokunoshima-town.org"};
+   const officialHosts={'01458':'higashikawa-town.jp','13362':'toshimamura.org','40448':'vill.toho-info.com','47315':'iegikai.iejima.org',"01409": "www.akaigawa.com", "04404": "www.shichigahama.com", "20481": "www.ikedamachi.net", "43513": "www.kumamura.com", "46482": "www.higashikushira.com", "46524": "www.uken.net", "46530": "www.tokunoshima-town.org"};
    assert.ok(new URL(url).hostname.endsWith('.jp')||new URL(url).hostname===officialHosts[code]);
    assert.ok(body.includes('>'+fmt+'</a>'));
   }
@@ -48,6 +48,14 @@ test('全国町村の区分・公開先・順序を検証',()=>{
  for(const [,code,kind,body] of rows){
   assert.match(body,/href="https:\/\//);
   assert.equal(/>(会議録検索|検索案内)<\/a>/.test(body),kind.includes('検索'));
-  assert.equal(/>(Word|PDF) /.test(body)||code==='23445',kind.includes('PDF'));
+  assert.equal(/>(Word |PDF |PDF掲載情報|PDF（直接取得未確認）)/.test(body)||code==='23445',kind.includes('PDF'));
  }
+});
+test('再調査した235議会は全国一覧の同じ議会に一致し、結果をダウンロードできる',()=>{
+ const rows=read('town-review-235.csv').trim().split('\n').slice(1);
+ const national=new Set(read('town-councils.csv').trim().split('\n').slice(1));
+ assert.equal(rows.length,235);
+ assert.equal(new Set(rows.map(row=>row.slice(0,5))).size,235);
+ assert.ok(rows.every(row=>national.has(row)));
+ assert.match(html,/href="town-review-235.csv" download/);
 });
