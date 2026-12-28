@@ -10,7 +10,7 @@ test('掲載総数は全台帳の自治体コードの和集合。本文検索�
  const expected=[...new Set(['town-code','tokyo','source-code','council'].flatMap(codes))].sort();
  assert.deepEqual(listed,expected);
  assert.ok(page.includes('掲載議会一覧（全'+listed.length.toLocaleString('ja')+'議会）'));
- assert.ok(page.includes('全文検索対象（全'+full.length+'議会）'));
+ assert.ok(page.includes('横断検索対象（全'+full.length+'議会）'));
  const html=page.split('<section id="all-councils"')[1].split('</section>')[0];
  assert.deepEqual([...html.matchAll(/href="archive120\/\?council=(\d+)"/g)].map(m=>m[1]),full);
 });

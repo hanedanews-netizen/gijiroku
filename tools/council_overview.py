@@ -47,7 +47,7 @@ def overview(items):
 <h2 id="all-title">掲載議会一覧（全{n:,}議会）</h2>
 <p>都道府県・自治体コード順。公開方法の調査中の議会も含みます。全文検索は当サイトに本文を収録した議会が対象です。</p>
 <div class="dir-tools"><input type="search" aria-label="全掲載議会を検索" placeholder="議会名・都道府県・自治体コード"><select aria-label="掲載地域"><option value="">全都道府県</option>{options}</select>
-<select aria-label="掲載内容で絞り込み"><option value="">すべての掲載内容</option><option value="archive">全文検索対象</option><option value="pages">PDF本文の候補ページ検索</option><option value="file">Word・PDF資料例</option><option value="pending">判定保留</option><option value="check">未収録年・要確認年あり</option></select>
+<select aria-label="掲載内容で絞り込み"><option value="">すべての掲載内容</option><option value="archive">全文検索対象</option><option value="pages">会議別の全文検索</option><option value="file">Word・PDF資料例</option><option value="pending">判定保留</option><option value="check">未収録年・要確認年あり</option></select>
 <button type="button">リセット</button><output aria-live="polite">{n} / {n}議会</output></div>''']
     current=None
     for code,item in items.items():
@@ -76,13 +76,13 @@ def overview(items):
         label='・'.join(years)+'年' if years else '当サイトの本文未収録'
         if len(years)>1 and int(years[-1])-int(years[0])+1==len(years):
             label=years[0]+'～'+years[-1]+'年'
-        if (ROOT/code/'pages.bin').is_file():
+        if (ROOT/code/'data').is_dir() and (ROOT/code/'catalog.js').is_file():
             records=list(rows(code+'/sources.csv'))
             dates=sorted(r[0] for r in records)
-            label=f'{dates[0]}～{dates[-1]}（{len(records)}件）'
-            note='・'.join(sorted({r[1] for r in records}))+('（速報版）' if any('速報版' in r[2] for r in records) else '')
-            flags.append('pages')
-            links=[a.replace('会議別一覧','会議別一覧・PDF本文検索') for a in links]
+            label=f'{dates[0]}～{dates[-1]}（{len(records):,}件）'
+            note='、'.join(sorted({r[1].replace('本会議・定例会','本会議（定例会）').replace('本会議・臨時会','本会議（臨時会）') for r in records}))+('。一部は速報版' if any('速報版' in r[2] for r in records) else '')
+            flags.extend(['pages','archive'])
+            links=[a.replace('会議別一覧','会議別一覧・全文検索') for a in links]
         lines.append(f'<article data-listed="{code}" data-features="{" ".join(flags)}"><div><small>{area} {code}</small><strong>{escape(item["name"])}</strong></div><div>{label}<small>{escape(note)}</small></div><div>{" ".join(links)}</div></article>')
     return '\n'.join(lines+['</div></section>'])
 
@@ -90,12 +90,15 @@ def build(s):
     items=inventory()
     n=len(items)
     count=sum(bool(d['years']) for d in items.values())
+    libraries=[code for code in items if (ROOT/code/'data').is_dir() and (ROOT/code/'catalog.js').is_file()]
+    direct='　'.join(f'<a href="{code}/">{escape(items[code]["name"])}</a>' for code in libraries)
+    total=count+sum(not items[code]['years'] for code in libraries)
     documents=sum(bool(d['files']) for d in items.values())
     s=re.sub(r'<section id="all-councils".*?</section>\s*','',s,flags=re.S)
     start='<section class="demo-section" id="test-councils"'
     s=s.replace(start,overview(items)+'\n'+start,1)
     s=re.sub(r'(<section class="panel" id="search120">).*?(<a class="demo-cta")',
-             rf'\g<1><h2>掲載 {n:,}議会</h2><p><a href="#all-councils">全掲載議会を探す</a>　<a href="#public-records">Word・PDF資料例 {documents}議会</a>　<a href="#test-councils">全文検索対象 {count}議会</a></p>\g<2>',s)
+             rf'\g<1><h2>掲載 {n:,}議会</h2><p><a href="#all-councils">全掲載議会を探す</a>　<a href="#public-records">Word・PDF資料例 {documents}議会</a></p><p>全文検索 {total}議会　<a href="#test-councils">横断検索 {count}議会</a>　会議別検索　{direct}</p>\g<2>',s)
     s=s.replace('2021～2025年の本文を検索する', '2021～2025年の収録本文を検索する')
     s=re.sub('更新体験は[0-9,]+議会',f'更新体験は{count}議会',s)
     s=s.replace('href="#test-councils">掲載議会一覧を見る','href="#all-councils">掲載議会一覧を見る')

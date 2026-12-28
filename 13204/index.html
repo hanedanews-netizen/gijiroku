@@ -12,27 +12,26 @@
 <div class="periods">
 <section><h2>2026年8〜11月 <small>PDF</small></h2>
 <p>常任・特別委員会の速報版19件。校正前の資料で、正式版の掲載後に市が速報版を削除します。</p><a href="https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html" target="_blank" rel="noopener">委員会速報版一覧 ↗</a></section>
-<section><h2>市議会の公式検索</h2><p>本会議は1995年1月、委員会は2004年1月から。公式検索分は未収録です。このページの検索対象は委員会速報版のみです。</p>
+<section><h2>2006年以降 <small>公式HTML</small></h2><p>本会議・委員会など2,316件。公式検索のみで公開される1995〜2005年の本会議と2004〜2005年の委員会は未収録です。</p><a href="https://www.gikai.city.mitaka.tokyo.jp/reference/inspection.html" target="_blank" rel="noopener">市議会の閲覧一覧 ↗</a>　
 <a href="https://www.city.mitaka.tokyo.dbsr.jp/index.php/?Template=search-simple" target="_blank" rel="noopener">公式検索を開く ↗</a></section>
 </div>
-<p id="pageStatus" role="status">本文のページ索引を読み込んでいます…</p>
+<p>空白で区切るとすべての語を含む会議を検索します。初回の全期間検索は約61 MBを読み込みます。開催年で絞ると通信量を減らせます。</p>
 <form id="filter">
 <label>開催年<select id="year"><option value="">すべての年</option></select></label>
 <label>会議種別<select id="kind"><option value="">すべての会議</option></select></label>
-<label class="query"><span id="scope">会議名・日付</span><input id="query" type="search" placeholder="例　文教委員会"></label>
+<label class="query"><span id="scope">会議名・日付・全文検索</span><input id="query" type="search" placeholder="例　文教委員会"></label>
 <button>検索</button><button type="reset">解除</button>
 </form>
-<details id="local"><summary>手元の本文データで完全一致の検索・表示切替を使う</summary>
-<p>検証用の minutes.json.gz を選ぶと、この端末で読み込みます。ファイルを外部に送信しません。</p>
-<input type="file" id="upload" accept=".gz"><output id="loading"></output></details>
+
 <div class="counts"><strong id="count" aria-live="polite"></strong><a href="sources.csv" download id="csv">原典台帳 CSV ↓</a></div>
 <div id="items"></div>
 <button id="more" hidden>さらに30件を表示</button>
 <footer>出典　<a href="https://www.gikai.city.mitaka.tokyo.jp" target="_blank" rel="noopener">三鷹市議会 公式サイト</a>　掲載内容の確認には公式原典をご利用ください。会議名・日付は整理して表記しています。</footer>
 </main>
 <dialog id="reader" aria-labelledby="meeting"><div class="actions"><button id="close">閉じる</button><select id="mode" aria-label="表示形式"></select><a id="source" target="_blank" rel="noopener">原典 ↗</a><button id="back">前へ</button><output id="position"></output><button id="next">次へ</button></div>
-<div class="page"><h2 id="meeting"></h2><p id="notice">PDF抽出・発言区切りは自動処理です。表や改行、発言者に誤認の可能性があります。</p><div id="body" class="hdi-common-view"></div></div></dialog>
+<div class="page"><h2 id="meeting"></h2><p id="notice">本文抽出・発言区切りは自動処理です。表や改行、発言者に誤認の可能性があります。</p><div id="body" class="hdi-common-view"></div></div></dialog>
 <script src="../assets/transcript-views.js"></script>
 <script src="catalog.js"></script>
+<script src="../assets/fzstd.js"></script>
 <script src="../assets/meeting-library.js"></script>
 </body></html>

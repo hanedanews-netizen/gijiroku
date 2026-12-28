@@ -18,28 +18,61 @@ test('東大和の旧資料は日別に分割し、目次と原典を区別す�
  }
  assert.equal(read('index.html').split('href="13220/"').length-1,2);
 });
-for(const [code,total,first,last] of [['13204',19,'2026-08-03','2026-11-13'],['13208',33,'2011-10-04','2013-05-27']]){
- test(code+'の試行対象は開催日順・原典重複なし・トップの両一覧から参照可能',()=>{
-  const rows=JSON.parse(read(code+'/catalog.js').slice('const meetings='.length).trim().slice(0,-1));
+for(const [code,total,pdf] of [['13204',2335,19],['13208',3268,33]]){
+ test(code+'の公式本文とPDFを統合し、原典と資料IDの重複がない',()=>{
+  const rows=JSON.parse(read(code+'/catalog.js').slice(15).trim().slice(0,-1));
   assert.equal(rows.length,total);
+  assert.equal(rows.filter(m=>m.origin==='PDF').length,pdf);
+  assert.equal(new Set(rows.map(r=>r.id)).size,total);
   assert.equal(new Set(rows.map(r=>r.url)).size,total);
-  assert.equal(rows[0].date,last);
-  assert.equal(rows.at(-1).date,first);
-  assert.ok(rows.every((r,i)=>r.size>0&&r.speeches>0&&!('body' in r)&&(!i||rows[i-1].date>=r.date)));
-  assert.equal(read('index.html').split('href="'+code+'/"').length-1,2);
+  assert.ok(rows.every((r,i)=>r.size>0&&r.pack.startsWith(r.date.slice(0,4))&&(!i||rows[i-1].date>=r.date)));
+  assert.ok(rows.some(r=>r.type==='本会議・定例会'));
+  assert.ok(rows.some(r=>r.type==='特別委員会'));
+  assert.ok(read('index.html').includes('data-listed="'+code+'" data-features="file pages archive"'));
+  assert.ok(read(code+'/index.html').includes('全文検索'));
+ });
+ test(code+'の全本文ファイルを展開し文字数と照合する',async()=>{
+  const {default:fzstd}=await import('../assets/fzstd.js');
+  const rows=JSON.parse(read(code+'/catalog.js').slice(15).trim().slice(0,-1));
+  for(const file of new Set(rows.map(m=>m.pack))){
+   const buf=readFileSync(new URL('../'+code+'/data/'+file,import.meta.url));
+   const block=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(fzstd.decompress(buf)));
+   const group=rows.filter(m=>m.pack===file);
+   assert.equal(Object.keys(block).length,group.length);
+   for(const m of group){
+    const b=block[m.id];
+    assert.equal(b.length-(b.match(/[\uDC00-\uDFFF]/g)||[]).length,m.size,m.id);
+    assert.ok(!b.includes('�'));
+   }
+  }
  });
 }
-for(const [code,total] of [['13204',611],['13208',1299]]){
- test(code+'のページ索引が台帳の全件と一致し、トップから検索可能',()=>{
-  const data=readFileSync(new URL('../'+code+'/pages.bin',import.meta.url));
-  const offset=4+data.readUInt32LE(0);
-  const meta=JSON.parse(data.subarray(4,offset));
-  const records=JSON.parse(read(code+'/catalog.js').slice(15).trim().slice(0,-1));
-  assert.deepEqual(meta.map(r=>r[0]),records.map(m=>m.id));
-  const sizes=meta.flatMap(r=>r[1]);
-  assert.equal(sizes.length,total);
-  assert.equal(offset+sizes.reduce((sum,n)=>sum+4*n,0),data.length);
-  assert.ok(read('index.html').includes('data-listed="'+code+'" data-features="file pages"'));
-  assert.ok(read(code+'/index.html').includes('id="pageStatus"'));
+for(const [code,total,pdf] of [['13204',2335,19],['13208',3268,33]]){
+ test(code+'の公式本文とPDFを統合し、原典と資料IDの重複がない',()=>{
+  const rows=JSON.parse(read(code+'/catalog.js').slice(15).trim().slice(0,-1));
+  assert.equal(rows.length,total);
+  assert.equal(rows.filter(m=>m.origin==='PDF').length,pdf);
+  assert.equal(new Set(rows.map(r=>r.id)).size,total);
+  assert.equal(new Set(rows.map(r=>r.url)).size,total);
+  assert.ok(rows.every((r,i)=>r.size>0&&r.pack.startsWith(r.date.slice(0,4))&&(!i||rows[i-1].date>=r.date)));
+  assert.ok(rows.some(r=>r.type==='本会議・定例会'));
+  assert.ok(rows.some(r=>r.type==='特別委員会'));
+  assert.ok(read('index.html').includes('data-listed="'+code+'" data-features="file pages archive"'));
+  assert.ok(read(code+'/index.html').includes('全文検索'));
+ });
+ test(code+'の全本文ファイルを展開し文字数と照合する',async()=>{
+  const {default:fzstd}=await import('../assets/fzstd.js');
+  const rows=JSON.parse(read(code+'/catalog.js').slice(15).trim().slice(0,-1));
+  for(const file of new Set(rows.map(m=>m.pack))){
+   const buf=readFileSync(new URL('../'+code+'/data/'+file,import.meta.url));
+   const block=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(fzstd.decompress(buf)));
+   const group=rows.filter(m=>m.pack===file);
+   assert.equal(Object.keys(block).length,group.length);
+   for(const m of group){
+    const b=block[m.id];
+    assert.equal(b.length-(b.match(/[\uDC00-\uDFFF]/g)||[]).length,m.size,m.id);
+    assert.ok(!b.includes('�'));
+   }
+  }
  });
 }
