@@ -22,12 +22,36 @@
 .project-hero .hero-link.secondary{background:transparent;border:1px solid #b9e2dd;color:white}
 .project-hero .hero-link.secondary:hover{background:#fff2}
  .project-hero .search-note{margin:18px 0 0;color:#d8ede8;font-size:14px}
-.project-info{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.project-info>div{border:1px solid #c8dcdf;border-radius:12px;background:white;padding:22px;scroll-margin-top:7rem}
-.project-info h2{font-size:20px}
-.project-info p{font-size:15px;line-height:1.8;margin:0 0 12px}
-.project-info a{color:#00665f;font-weight:700;text-underline-offset:3px}
-@media(max-width:720px){.project-info{grid-template-columns:1fr;gap:10px}.project-info>div{padding:16px}.project-hero h1{font-size:28px}.project-hero{padding:22px 18px}.hero-actions{gap:8px}}
+.try-demo{border:1px solid #bed9d4;border-radius:12px;background:#fff;padding:clamp(20px,3vw,31px);display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:25px;align-items:center;scroll-margin-top:16px}
+.try-demo p{color:var(--project-text);line-height:1.8;margin:0 0 12px}
+.try-demo .audience{font-size:14px;font-weight:800;color:var(--project-accent);margin:0 0 8px}
+.try-demo .demo-cta{display:inline-flex;background:#08736e;color:#fff;padding:12px 18px;font-weight:800;border-radius:7px;text-decoration:none;align-items:center;gap:10px}
+.try-demo .demo-cta:hover{background:#075e5a}
+.try-demo .demo-cta:focus-visible{outline:3px solid #e0aa41;outline-offset:3px}
+.try-demo .checks{background:#edf6f4;border-radius:8px;padding:16px 19px}
+.try-demo .checks h3{font-size:16px;color:var(--project-title);margin:0 0 7px}
+.try-demo .checks ul{padding-left:1.25em;margin:0;color:var(--project-text);line-height:1.8;font-size:14px}
+@media(max-width:760px){.try-demo{grid-template-columns:1fr;gap:14px}}
+.project-home .section-intro{margin:0 0 17px;color:var(--project-muted);font-size:15px}
+.benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.benefit{border:1px solid var(--line);border-top:3px solid #18847b;background:#fff;padding:19px 21px;border-radius:9px}
+.benefit h3{color:var(--project-title);font-size:18px;margin:0 0 7px;line-height:1.45}
+.benefit p{font-size:15px;color:var(--project-text);margin:0;line-height:1.8}
+.cost-note{font-size:13px;color:var(--project-muted);margin:10px 0 0}
+.update-flow{background:#e7f1ef;border-radius:10px;padding:19px 22px;margin-top:14px}
+.update-flow h3{font-size:16px;margin:0 0 10px;color:var(--project-title)}
+.flow-steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.flow-steps li{background:#fff;border:1px solid #ccdfdc;border-radius:7px;padding:10px 12px;color:#1d4c4c;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.flow-steps .arrow{color:#56817e;flex-shrink:0}
+.oss{border:1px solid #ccdeda;border-radius:12px;background:#fff;padding:22px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr);gap:18px;align-items:start}
+.oss h2{margin:0 0 9px;font-size:21px}
+.oss-status{display:inline-block;background:#fff2d5;color:#6e4c13;font-size:13px;font-weight:800;border-radius:5px;padding:4px 9px}
+.oss p{margin:0;color:var(--project-text);font-size:15px;line-height:1.8}
+.oss p+p{margin-top:7px;font-size:13px;color:var(--project-muted)}
+@media(max-width:760px){.benefits{grid-template-columns:repeat(2,minmax(0,1fr))}.oss{grid-template-columns:1fr;gap:12px}.project-hero h1{letter-spacing:-.025em}}
+@media(max-width:520px){.project-hero{margin-top:16px!important;border-radius:12px;padding:25px 22px}.project-home section{margin-bottom:25px}.project-hero h1{font-size:clamp(20px,6.5vw,28px);line-height:1.38;letter-spacing:-.035em}.project-hero .lead{font-size:15px}.benefits,.flow-steps{grid-template-columns:1fr;gap:9px}.benefit{padding:17px}.flow-steps .arrow{transform:rotate(90deg)}.oss,.update-flow{padding:17px}.project-home h2{font-size:23px}}
+.project-home section[id]{scroll-margin-top:7rem}
+.project-hero .lead+.lead{margin-top:14px}
 </style>
 
 <link rel="stylesheet" href="assets/overview.css?v=one4">
@@ -43,18 +67,39 @@
 <main id="main" class="wrap project-home">
 <section class="project-hero" id="purpose" aria-labelledby="purpose-title">
 <p class="project-name">議事録検索システム無償提供プロジェクト</p>
-<h1 id="purpose-title">地域の議会で、<wbr>何が話し合われたか。</h1>
+<h1 id="purpose-title">議事録検索システムを、<br>無償で、全国の議会へ。</h1>
+<p class="lead">議事録検索システムをまだ導入していない地方議会が、費用負担を抑えてシステム化できるように。羽田ゆきまさ報道局は、自治体向けの議事録検索・公開プログラムを開発し、無償提供を目指しています。住民が議会の議論を手軽に調べられる環境づくりをお手伝いします。</p>
 <p class="lead">全国の地方議会の会議録を、自治体名やキーワードから探せます。本文を収録した議会では、発言の全文を検索できます。各議会の公式サイトや公開資料にも移動できます。</p>
 <div class="hero-actions"><a class="hero-link" href="#all-councils">地域から議会を探す <span aria-hidden="true">↓</span></a><a class="hero-link secondary" href="archive120/">200議会の本文を横断検索 <span aria-hidden="true">→</span></a></div>
 <p class="search-note">横断検索の対象は2021〜2025年の収録分です。議会ごとの掲載期間と検索方法は下の一覧で確認できます。</p>
 </section>
-<section class="project-info" aria-label="議会向けの無償提供について">
-<div id="experience"><h2>会議録の更新を体験する</h2>
-<p>羽田ゆきまさ報道局は、議会事務局が手元のWordやPDFを使って会議録を公開できる仕組みを開発しています。デモでは資料の読み込みから誤記の確認、訂正までを体験できます。</p>
-<a href="update-demo/">登録不要の更新デモを開く →</a></div>
-<div id="software"><h2>議会向けプログラムの無償提供</h2>
-<p>登録・閲覧プログラムと回覧・決裁デモの試験版を配布しています。会議録本文は含みません。導入や運用には別途費用がかかる場合があります。</p>
-<a href="council-flow-2026.zip" download>試験版をダウンロード（ZIP・約2MB）</a></div>
+<section aria-labelledby="benefits-title">
+<h2 id="benefits-title">議会事務局の負担を軽く、住民には使いやすく</h2>
+<p class="section-intro">現在の議事録作成・掲載業務を生かしながら、検索できる会議録への移行を支援します。</p>
+<div class="benefits">
+<div class="benefit"><h3>導入費用の負担を抑える</h3><p>プログラムは無償提供を予定。新たなシステムの導入にかかる負担を軽減し、小規模な議会でも活用できる仕組みを目指します。</p></div>
+<div class="benefit"><h3>今あるWord・PDFを活用</h3><p>既存の会議録ファイルを読み込み、議会事務局の職員が専門的なIT知識を必要とせず更新できるよう開発を進めています。</p></div>
+<div class="benefit"><h3>住民が会議録を探しやすく</h3><p>開催日や会議種別に加え、複数年を横断する全文検索などにより、必要な発言や議論を見つけやすい環境を目指します。</p></div>
+</div>
+<div class="update-flow">
+<h3>新しい会議録の更新イメージ（開発中）</h3>
+<ol class="flow-steps"><li>Word・PDFを読み込む <span class="arrow" aria-hidden="true">→</span></li><li>誤記候補を自動検査・職員が確認 <span class="arrow" aria-hidden="true">→</span></li><li>確認後に会議録を公開</li></ol>
+</div>
+<p class="cost-note">※プログラム自体の無償提供を予定しています。利用環境の整備、導入作業・運用保守などに費用が発生する場合があります。</p>
+</section>
+<section class="try-demo" id="experience" aria-labelledby="experience-title">
+<div><p class="audience">全国の議会議員・住民・議会事務局の皆さまへ</p><h2 id="experience-title">会議録を更新する側も、誰でも体験できます。</h2>
+<p>議会の経費節減と情報公開の充実を考えるきっかけとして、議会事務局の更新作業を疑似体験してみませんか。事前の登録や専門知識は不要。2026年の公式会議録を読み込み、意図的に作った練習用の誤記を訂正します。抽出した原文への復元を確認した上で、Word出力、回覧・決裁、試験掲載を体験できます。架空のWordを使えば資料の準備も不要です。議会によっては公式原本をダウンロードして読み込む必要があります。</p>
+<p>議員の方は、ご自身の議会での導入・更新方法や既存システムの費用を見直す際の比較材料として、住民の方は議会情報をもっと利用しやすくするための参考としてご活用ください。</p>
+<p>更新体験は200議会に対応しています。<a href="#all-councils">掲載議会一覧を見る</a></p>
+<a class="demo-cta" href="update-demo/">無料の更新体験デモを開く <span aria-hidden="true">→</span></a></div>
+<div class="checks"><h3>体験できること</h3><ul><li>Word・PDFの会議録を読み込む</li><li>ERR候補を一件ずつ確認・訂正する</li><li>訂正済みWordをダウンロードする</li><li>担当者・上司・議員を切り替え、模擬メールで回覧</li><li>差戻し・修正・再承認・最終決裁</li><li>担当者が2026年の試験ページに掲載</li></ul><p class="cost-note">公開サイトや他の利用者には反映されません。60分で終了します。</p></div>
+</section>
+<section class="oss" id="software" aria-labelledby="software-title">
+<div><h2 id="software-title">公開プログラムについて</h2><span class="oss-status">無償配布中・試験版</span></div>
+<div><p>会議録の登録・閲覧プログラムと、ブラウザで動く回覧・決裁デモを収録しています。議会の実際の会議録本文は含みません。開発プログラムは Apache License 2.0 で公開し、第三者のライセンスは同梱しています。</p>
+<p><a class="demo-cta" href="council-flow-2026.zip" download>無償配布版をダウンロード（ZIP・約2MB）</a></p>
+<p>展開後は README.md をご覧ください。回覧・決裁は操作体験用です。実際のメール送信、本人認証や本番公開は行いません。</p></div>
 </section>
 <section id="all-councils" aria-labelledby="all-title">
 <h2 id="all-title">掲載議会一覧（全954議会）</h2>

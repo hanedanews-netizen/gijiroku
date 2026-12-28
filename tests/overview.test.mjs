@@ -41,3 +41,9 @@ test('47都道府県を閉じて開始。掲載議会を重複させず区分別
  assert.match(page,/<section id="all-councils"[^>]*>(?:(?!<section)[\s\S])*<\/section>\s*<\/main>/);
  assert.doesNotMatch(page,/id="(town-councils|test-councils|public-records|tokyo-cities|search120)"/);
 });
+test('無償提供の目的、導入時の注意、更新手順、体験・配布の説明を一覧より前に表示',()=>{
+ const intro=page.split('<section id="all-councils"')[0];
+ for(const text of ['無償で、全国の議会へ。','議会事務局の負担を軽く','運用保守','新しい会議録の更新イメージ','体験できること','公開プログラムについて','Apache License 2.0']){
+  assert.ok(intro.includes(text),text);
+ }
+});
