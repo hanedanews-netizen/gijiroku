@@ -1,0 +1,211 @@
+const meetings=[
+ {
+  "id": "163109ca733ecbdf",
+  "date": "2026-11-13",
+  "type": "常任委員会",
+  "title": "厚生委員会（速報版）",
+  "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20261113kouseiprompt.pdf",
+  "source": "https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html",
+  "origin": "PDF",
+  "size": 60422,
+  "speeches": 228
+ },
+ {
+  "id": "60870d23845b1e1c",
+  "date": "2026-11-12",
+  "type": "常任委員会",
+  "title": "文教委員会（速報版）",
+  "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20261112bunkyouprompt.pdf",
+  "source": "https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html",
+  "origin": "PDF",
+  "size": 44301,
+  "speeches": 163
+ },
+ {
+  "id": "3bdb9770eec2d4a0",
+  "date": "2026-11-12",
+  "type": "常任委員会",
+  "title": "総務委員会（速報版）",
+  "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20261112soumuprompt.pdf",
+  "source": "https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html",
+  "origin": "PDF",
+  "size": 109620,
+  "speeches": 367
+ },
+ {
+  "id": "7d5031bf3aabdc3d",
+  "date": "2026-11-11",
+  "type": "常任委員会",
+  "title": "まちづくり環境委員会（速報版）",
+  "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20261111matikanprompt.pdf",
+  "source": "https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html",
+  "origin": "PDF",
+  "size": 36710,
+  "speeches": 137
+ },
+ {
+  "id": "053c2edaed864746",
+  "date": "2026-09-30",
+  "type": "常任委員会",
+  "title": "まちづくり環境委員会（速報版）",
+  "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260930matikanprompt.pdf",
+  "source": "https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html",
+  "origin": "PDF",
+  "size": 715,
+  "speeches": 7
+ },
+ {
+  "id": "e1b559976724a9cd",
+  "date": "2026-09-30",
+  "type": "常任委員会",
+  "title": "厚生委員会（速報版）",
+  "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260930kouseiprompt.pdf",
+  "source": "https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html",
+  "origin": "PDF",
+  "size": 757,
+  "speeches": 9
+ },
+ {
+  "id": "72f1e6ddfb4981c6",
+  "date": "2026-09-30",
+  "type": "常任委員会",
+  "title": "文教委員会（速報版）",
+  "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260930bunkyouprompt.pdf",
+  "source": "https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html",
+  "origin": "PDF",
+  "size": 4319,
+  "speeches": 19
+ },
+ {
+  "id": "9c0a908988defef4",
+  "date": "2026-09-30",
+  "type": "常任委員会",
+  "title": "総務委員会（速報版）",
+  "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260930soumuprompt.pdf",
+  "source": "https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html",
+  "origin": "PDF",
+  "size": 695,
+  "speeches": 7
+ },
+ {
+  "id": "fef631d2132b210a",
+  "date": "2026-09-24",
+  "type": "特別委員会",
+  "title": "三鷹駅前再開発及び市庁舎等調査検討特別委員会（速報版）",
+  "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260924ekimaeprompt.pdf",
+  "source": "https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html",
+  "origin": "PDF",
+  "size": 86362,
+  "speeches": 316
+ },
+ {
+  "id": "3b6490f18967556f",
+  "date": "2026-09-18",
+  "type": "特別委員会",
+  "title": "調布飛行場安全利用及び国立天文台周辺地域まちづくり特別委員会（速報版）",
+  "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260918airport-Tenmondaiprompt.pdf",
+  "source": "https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html",
+  "origin": "PDF",
+  "size": 43918,
+  "speeches": 180
+ },
+ {
+  "id": "6ead2a0f84ffb3af",
+  "date": "2026-09-18",
+  "type": "特別委員会",
+  "title": "東京外郭環状道路調査対策特別委員会（速報版）",
+  "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260918gaikanprompt.pdf",
+  "source": "https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html",
+  "origin": "PDF",
+  "size": 16571,
+  "speeches": 78
+ },
+ {
+  "id": "66c0d12b2f97d3ae",
+  "date": "2026-09-11",
+  "type": "常任委員会",
+  "title": "まちづくり環境委員会（速報版）",
+  "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260911matikanprompt.pdf",
+  "source": "https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html",
+  "origin": "PDF",
+  "size": 52411,
+  "speeches": 195
+ },
+ {
+  "id": "abff862bdb1f7965",
+  "date": "2026-09-10",
+  "type": "常任委員会",
+  "title": "文教委員会（速報版）",
+  "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260910bunkyouprompt.pdf",
+  "source": "https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html",
+  "origin": "PDF",
+  "size": 115886,
+  "speeches": 307
+ },
+ {
+  "id": "06f752e3c3573692",
+  "date": "2026-09-09",
+  "type": "常任委員会",
+  "title": "厚生委員会（速報版）",
+  "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260909kouseiprompt.pdf",
+  "source": "https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html",
+  "origin": "PDF",
+  "size": 105402,
+  "speeches": 359
+ },
+ {
+  "id": "a181973af2d90670",
+  "date": "2026-09-08",
+  "type": "常任委員会",
+  "title": "総務委員会（速報版）",
+  "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260908soumuprompt.pdf",
+  "source": "https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html",
+  "origin": "PDF",
+  "size": 144761,
+  "speeches": 527
+ },
+ {
+  "id": "9d4d4a1a1df41f24",
+  "date": "2026-08-07",
+  "type": "常任委員会",
+  "title": "まちづくり環境委員会（速報版）",
+  "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260807matikanprompt.pdf",
+  "source": "https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html",
+  "origin": "PDF",
+  "size": 964,
+  "speeches": 13
+ },
+ {
+  "id": "0c948d17779bebf1",
+  "date": "2026-08-06",
+  "type": "常任委員会",
+  "title": "総務委員会（速報版）",
+  "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260806soumuprompt.pdf",
+  "source": "https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html",
+  "origin": "PDF",
+  "size": 65016,
+  "speeches": 173
+ },
+ {
+  "id": "074b73a7ade83311",
+  "date": "2026-08-04",
+  "type": "常任委員会",
+  "title": "厚生委員会（速報版）",
+  "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260804kouseiprompt.pdf",
+  "source": "https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html",
+  "origin": "PDF",
+  "size": 24316,
+  "speeches": 98
+ },
+ {
+  "id": "b781477e265a4ef5",
+  "date": "2026-08-03",
+  "type": "常任委員会",
+  "title": "文教委員会（速報版）",
+  "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260803bunkyouprompt.pdf",
+  "source": "https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html",
+  "origin": "PDF",
+  "size": 48897,
+  "speeches": 140
+ }
+];

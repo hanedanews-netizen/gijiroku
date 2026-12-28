@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="../favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="../apple-touch-icon.png" sizes="180x180">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三鷹市議会｜会議録を探す</title>
+<link rel="stylesheet" href="../assets/transcript-views.css">
+<link rel="stylesheet" href="../assets/meeting-library.css">
+</head><body>
+<header class="mast"><div><a href="../#all-councils">← 全国の議会一覧</a><span>東京都　13204　／　非公式</span></div></header>
+<main>
+<h1>三鷹市議会の会議録</h1>
+<p class="lead" id="summary"></p>
+<div class="periods">
+<section><h2>2026年8〜11月 <small>PDF</small></h2>
+<p>常任・特別委員会の速報版19件。校正前の資料で、正式版の掲載後に市が速報版を削除します。</p><a href="https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html" target="_blank" rel="noopener">委員会速報版一覧 ↗</a></section>
+<section><h2>市議会の公式検索</h2><p>本会議やその他の会議録は公式検索でご確認ください。このページの検索対象は委員会速報版のみです。</p>
+<a href="https://www.city.mitaka.tokyo.dbsr.jp/index.php/?Template=search-simple" target="_blank" rel="noopener">公式検索を開く ↗</a></section>
+</div>
+<form id="filter">
+<label>開催年<select id="year"><option value="">すべての年</option></select></label>
+<label>会議種別<select id="kind"><option value="">すべての会議</option></select></label>
+<label class="query"><span id="scope">会議名・日付</span><input id="query" type="search" placeholder="例　文教委員会"></label>
+<button>検索</button><button type="reset">解除</button>
+</form>
+<details id="local"><summary>手元の本文データで全文検索・表示切替を使う</summary>
+<p>検証用の minutes.json.gz を選ぶと、この端末で読み込みます。ファイルを外部に送信しません。</p>
+<input type="file" id="upload" accept=".gz"><output id="loading"></output></details>
+<div class="counts"><strong id="count" aria-live="polite"></strong><a href="sources.csv" download id="csv">原典台帳 CSV ↓</a></div>
+<div id="items"></div>
+<button id="more" hidden>さらに30件を表示</button>
+<footer>出典　<a href="https://www.gikai.city.mitaka.tokyo.jp" target="_blank" rel="noopener">三鷹市議会 公式サイト</a>　掲載内容の確認には公式原典をご利用ください。会議名・日付は整理して表記しています。</footer>
+</main>
+<dialog id="reader" aria-labelledby="meeting"><div class="actions"><button id="close">閉じる</button><select id="mode" aria-label="表示形式"></select><a id="source" target="_blank" rel="noopener">原典 ↗</a><button id="back">前へ</button><output id="position"></output><button id="next">次へ</button></div>
+<div class="page"><h2 id="meeting"></h2><p id="notice">PDF抽出・発言区切りは自動処理です。表や改行、発言者に誤認の可能性があります。</p><div id="body" class="hdi-common-view"></div></div></dialog>
+<script src="../assets/transcript-views.js"></script>
+<script src="catalog.js"></script>
+<script src="../assets/meeting-library.js"></script>
+</body></html>

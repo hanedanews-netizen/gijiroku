@@ -44,11 +44,11 @@
   offset+=30;$('more').hidden=offset>=rows.length;
  }
  function speeches(b){
-  const items=[],rx=/^[ \t　]*○([^\n（(]{1,45}[（(][^）)\n]{1,42}[）)])[ \t　]*/gmu;
+  const items=[],rx=/^[ \t　]*○(?!(?:出席委員|欠席委員|代理出席)[（(])((?:[^\n（(]{35,55}\n[^\n（(○]{1,42}|[^\n（(]{1,55})[（(][^）)\n]{1,42}[）)]|[^\n（(○]{1,35}(?:座長|委員長?|幹事長|局長|次長|主幹|課長|主任|議員|議長)(?=[ \t　]*$))[ \t　]*/gmu;
   let pos=0,name='';
   function append(to){
    const s=b.slice(pos,to).trim();if(!s&&!name)return;
-   const role=!name?'procedure':/^(副?議長|副?委員長|仮議長|臨時議長)/.test(name)?'chair':/議員|委員|番/.test(name)?'member':/市長|部長|課長|教育長|参事|局長|室長/.test(name)?'official':'unknown';
+   const role=!name?'procedure':/^(副?議長|副?委員長|仮議長|臨時議長)|座長$/.test(name)?'chair':/議員|委員|番/.test(name)?'member':/市長|部長|課長|教育長|参事|局長|室長/.test(name)?'official':'unknown';
    items.push({name:name||'記録',role,type:name?'speech':'procedure',s});
   }
   for(const m of b.matchAll(rx)){append(m.index);name=m[1];pos=m.index+m[0].length}
