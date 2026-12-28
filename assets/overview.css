@@ -10,3 +10,17 @@
 #all-councils strong{font-size:18px}
 .link-warning{color:#923c14;font-size:.9em;overflow-wrap:anywhere}
 @media(max-width:760px){#all-councils article{grid-template-columns:1fr;gap:4px}.mast .top nav{width:100%}}
+#all-councils .pref-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:8px;margin:16px 0;align-items:start}
+#all-councils .area[open]{grid-column:1/-1}
+#all-councils details,.source-fold{margin:0;background:#fff;border:1px solid #c6dad8;border-radius:9px;overflow:hidden}
+#all-councils summary,.source-fold>summary{display:flex;align-items:center;cursor:pointer;list-style:none;gap:12px;padding:13px 16px;color:#153d4b;font-weight:700;line-height:1.5}
+#all-councils summary::-webkit-details-marker,.source-fold>summary::-webkit-details-marker{display:none}
+#all-councils summary small,.source-fold>summary small{margin-left:auto;font-size:14px;font-weight:500;color:#426366}
+#all-councils summary:after,.source-fold>summary:after{content:"";width:8px;height:8px;border:solid #08736e;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 4px}
+#all-councils details[open]>summary:after,.source-fold[open]>summary:after{transform:rotate(225deg);margin-top:6px}
+#all-councils details[open]>summary,#all-councils summary:hover,.source-fold>summary:hover{background:#e2f4ef}
+#all-councils summary:focus-visible,.source-fold>summary:focus-visible{outline:3px solid #08736e;outline-offset:-4px}
+#all-councils .municipal-kind{margin:9px 12px}
+#all-councils .dir-tools>*{min-width:0;max-width:100%}
+#all-councils,#town-councils,#tokyo-cities,#public-records,#test-councils{scroll-margin-top:7rem}
+#tokyo-cities .tc-list>.source-fold{grid-column:1/-1}

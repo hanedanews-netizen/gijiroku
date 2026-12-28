@@ -29,3 +29,11 @@ test('検査済み外部リンクの案内はHTTPSか代替先なし',()=>{
   assert.ok(message);if(alt){assert.equal(new URL(alt).protocol,'https:');assert.ok(!issues[alt])}
  }
 });
+test('47都道府県を閉じて開始。掲載議会を重複させず区分別に展開する',()=>{
+ const directory=page.split('<section id="all-councils"')[1].split('</section>')[0];
+ const groups=[...directory.matchAll(/<details class="area"><summary><span>([^<]+)<\/span><small>(\d+)議会<\/small><\/summary>(.*?)<\/details>/gs)];
+ assert.equal(groups.length,47);
+ assert.equal(groups.flatMap(g=>[...g[3].matchAll(/data-listed=/g)]).length,codes('listed').length);
+ for(const group of groups)assert.equal(Number(group[2]),group[3].split('data-listed=').length-1);
+ assert.ok(page.indexOf('id="all-councils"')<page.indexOf('id="town-councils"'));
+});

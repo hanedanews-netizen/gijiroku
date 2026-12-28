@@ -45,16 +45,18 @@ def overview(items):
     n=len(items)
     lines=[f'''<section id="all-councils" aria-labelledby="all-title">
 <h2 id="all-title">掲載議会一覧（全{n:,}議会）</h2>
-<p>都道府県・自治体コード順。公開方法の調査中の議会も含みます。全文検索は当サイトに本文を収録した議会が対象です。</p>
+<p>都道府県を開き、市・区・町・村を選んでください。掲載のある区分だけを表示します。議会名や自治体コードでも探せます。</p>
 <div class="dir-tools"><input type="search" aria-label="全掲載議会を検索" placeholder="議会名・都道府県・自治体コード"><select aria-label="掲載地域"><option value="">全都道府県</option>{options}</select>
 <select aria-label="掲載内容で絞り込み"><option value="">すべての掲載内容</option><option value="archive">全文検索対象</option><option value="pages">会議別の全文検索</option><option value="file">Word・PDF資料例</option><option value="pending">判定保留</option><option value="check">未収録年・要確認年あり</option></select>
 <button type="button">リセット</button><output aria-live="polite">{n} / {n}議会</output></div>''']
+    lines.append('<div class="pref-grid">')
     current=None
     for code,item in items.items():
         area=escape(item['area'])
         if area!=current:
-            if current: lines.append('</div>')
-            lines.append(f'<div class="area"><h3>{area}</h3>')
+            if current: lines.append('</details>')
+            size=sum(x['area']==item['area'] for x in items.values())
+            lines.append(f'<details class="area"><summary><span>{area}</span><small>{size}議会</small></summary>')
             current=area
         method=escape(item['method'])
         flags=[]
@@ -84,7 +86,7 @@ def overview(items):
             flags.extend(['pages','archive'])
             links=[a.replace('会議別一覧','会議別一覧・全文検索') for a in links]
         lines.append(f'<article data-listed="{code}" data-features="{" ".join(flags)}"><div><small>{area} {code}</small><strong>{escape(item["name"])}</strong></div><div>{label}<small>{escape(note)}</small></div><div>{" ".join(links)}</div></article>')
-    return '\n'.join(lines+['</div></section>'])
+    return '\n'.join(lines+['</details></div></section>'])
 
 def build(s):
     items=inventory()
@@ -95,7 +97,7 @@ def build(s):
     total=count+sum(not items[code]['years'] for code in libraries)
     documents=sum(bool(d['files']) for d in items.values())
     s=re.sub(r'<section id="all-councils".*?</section>\s*','',s,flags=re.S)
-    start='<section class="demo-section" id="test-councils"'
+    start='<section class="project-hero"'
     s=s.replace(start,overview(items)+'\n'+start,1)
     s=re.sub(r'(<section class="panel" id="search120">).*?(<a class="demo-cta")',
              rf'\g<1><h2>掲載 {n:,}議会</h2><p><a href="#all-councils">全掲載議会を探す</a>　<a href="#public-records">Word・PDF資料例 {documents}議会</a></p><p>全文検索 {total}議会　<a href="#test-councils">横断検索 {count}議会</a>　会議別検索　{direct}</p>\g<2>',s)
