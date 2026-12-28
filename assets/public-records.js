@@ -31,7 +31,8 @@
 (()=>{
  const root=document.querySelector('#town-councils');
  if(!root)return;
- const input=root.querySelector('input'),[pref,kind]=root.querySelectorAll('select');
+ const review=root.querySelector('#review-185');
+ const input=root.querySelector('input[type=search]'),[pref,kind]=root.querySelectorAll('select');
  const fold=s=>s.normalize('NFKC').replace(/\s/g,'');
  const groups=[...root.querySelectorAll('details')];
  function apply(){
@@ -41,19 +42,20 @@
    const area=group.dataset.townPref;
    let count=0;
    for(const row of group.querySelectorAll('article')){
-    row.hidden=!!((pref.value && pref.value!==area) ||
+    row.hidden=!!((review.checked && !row.firstElementChild.hasAttribute("data-rechecked")) ||
+      (pref.value && pref.value!==area) ||
       (kind.value && kind.value!==row.dataset.kind) ||
       !fold(area+row.querySelector('strong').textContent+row.dataset.townCode).includes(query));
     if(!row.hidden)count++;
    }
    group.hidden=!count;
-   group.open=!!(count && (query||pref.value||kind.value));
+   group.open=!!(count && (review.checked||query||pref.value||kind.value));
    group.querySelector('summary small').textContent=count+'議会';
    found+=count;
   }
   root.querySelector('output').textContent=found+' / 926議会';
  }
- root.querySelector('button').onclick=()=>{input.value=pref.value=kind.value='';apply();input.focus()};
- input.oninput=pref.onchange=kind.onchange=apply;
+ root.querySelector('button').onclick=()=>{review.checked=false;input.value=pref.value=kind.value='';apply();input.focus()};
+ review.onchange=input.oninput=pref.onchange=kind.onchange=apply;
  apply();
 })();

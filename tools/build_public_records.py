@@ -52,7 +52,15 @@ def towns(files):
         _,*review=csv.reader(f)
     targets={r[0] for r in review}
     assert len(targets)==235 and review==[r for r in rows if r[0] in targets]
-    held=sum(r[3]=='判定保留' for r in review)
+    with (root/'town-review-185.csv').open(encoding='utf-8-sig') as f:
+        _,*latest=csv.reader(f)
+    rechecked={r[0] for r in latest}
+    assert len(rechecked)==185 and rechecked<=targets
+    assert latest==[r for r in rows if r[0] in rechecked]
+    held=sum(r[3]=='判定保留' for r in latest)
+    assert held==sum(r[3]=='判定保留' for r in rows)
+    changes='、'.join(f'{label} {sum(r[3]==kind for r in latest)}議会' for kind,label in [
+        (types[0],'PDF本文'),(types[5],'HTML本文'),(types[4],'閲覧場所')])
     assert all(r[7] for r in review)
     def options(items):
         return ''.join(f'<option>{escape(t)}</option>' for t in items)
@@ -60,11 +68,13 @@ def towns(files):
 <h2 id="town-heading">全国926町村議会の会議録公開状況</h2>
 <p>2026年12月28日調査　743町・183村　<a href="town-councils.csv" download>全町村の区分と出典（CSV）</a></p>
 <div class="tc-totals">{totals}</div>
-<p><strong>前回保留の235議会を再調査</strong>　{235-held}議会で公開方法や閲覧場所を確認し、{held}議会は判定を保留しました。<a href="town-review-235.csv" download>再調査235議会の結果（CSV）</a></p>
-<p>「閲覧場所を確認」は議会事務局や図書館などでの閲覧案内、「HTML本文を確認」はウェブ上で読める会議録です。いずれもWord・PDFの公式公開や専用検索は未確認です。</p>
-<p>「Word・PDFのみ確認」は本文ファイルを確認し、会議録専用の検索を確認できなかった議会です。「検索を確認」は別途公開の本文ファイルが未確認です。「判定保留」には接続できなかった場合も含みます。未確認は非公開を意味しません。</p>
+<p><strong>前回保留の185議会を再調査</strong>　{changes}を確認しました。残る{held}議会は判定保留です。</p>
+<p><a href="town-review-185.csv" download>今回の185議会（CSV）</a>　<a href="town-review-235.csv" download>当初の235議会の最新状況（CSV）</a></p>
+<p>一般質問と答弁だけの記録や、質問・答弁の本文を掲載した進捗表も対象です。対象の会議や記録の範囲は各議会の注記をご覧ください。過去の広報で閲覧案内を確認した場合、現在の所蔵状況は各議会にご確認ください。</p>
+<p>「閲覧場所を確認」は議会事務局や図書館などでの閲覧案内、「HTML本文を確認」はウェブページで読める会議録です。いずれもWord・PDFの公式公開や専用検索は未確認です。</p>
+<p>「Word・PDFのみ確認」は本文ファイルの掲載を確認し、会議録専用の検索を確認できなかった議会です。「検索を確認」は別途公開の本文ファイルが未確認です。「判定保留」には接続できなかった場合も含みます。未確認は非公開を意味しません。</p>
 <p>併用には、会議や年度によって公開方法が異なる場合、会議録PDF専用の検索、休止の案内がある場合を含みます。自治体サイト全体の検索や議会だよりは対象外です。<a href="#test-councils">当サイトで全文検索できる議会と期間</a>は別に掲載しています。</p>
-<div class="pr-tools"><input type="search" aria-label="町村議会を絞り込む" placeholder="町村名・自治体コード"><select aria-label="町村の都道府県"><option value="">全都道府県</option>{options(prefs)}</select><select aria-label="町村の公開区分"><option value="">全公開区分</option>{options(types)}</select><button type="button">解除</button><output aria-live="polite">926 / 926議会</output></div>"""]
+<div class="pr-tools"><input type="search" aria-label="町村議会を絞り込む" placeholder="町村名・自治体コード"><select aria-label="町村の都道府県"><option value="">全都道府県</option>{options(prefs)}</select><select aria-label="町村の公開区分"><option value="">全公開区分</option>{options(types)}</select><label><input type="checkbox" id="review-185"> 今回の185議会のみ</label><button type="button">解除</button><output aria-live="polite">926 / 926議会</output></div>"""]
     for i,(pref,group) in enumerate(groupby(rows,key=lambda r:r[1]),1):
         group=list(group)
         out.append(f'<details class="tc-list" data-town-pref="{escape(pref)}"><summary>{escape(pref)}　<small>{len(group)}議会</small></summary>')
@@ -89,15 +99,16 @@ def towns(files):
                 if listed:label='PDF掲載情報' if '.pdf' not in guide.lower() else 'PDF（直接取得未確認）'
                 if kind=='閲覧場所を確認':label='閲覧案内'
                 if kind=='HTML本文を確認':label='会議録本文'
-                if code=='07561':label='外部の会議録一覧'
+                if code=='45406':label='公開データの案内'
                 if code=='23445':label='公式サイト'
                 link(guide,label)
             detail='<br>'+escape(note) if note else ''
-            out.append(f'<article data-town-code="{code}" data-kind="{kind}"><div><small>{code}</small> <strong>{escape(name)}</strong></div><div><b class="tc-{types.index(kind)}">{kind}</b>{detail}</div><div>{" ".join(links)}</div></article>')
+            marker=' data-rechecked' if code in rechecked else ''
+            out.append(f'<article data-town-code="{code}" data-kind="{kind}"><div{marker}><small>{code}</small> <strong>{escape(name)}</strong></div><div><b class="tc-{types.index(kind)}">{kind}</b>{detail}</div><div>{" ".join(links)}</div></article>')
         out.append('</details>')
     return '\n'.join(out+['</section>'])
 
-official_hosts={'01458':'higashikawa-town.jp','13362':'toshimamura.org','40448':'vill.toho-info.com','47315':'iegikai.iejima.org','01409': 'www.akaigawa.com', '04404': 'www.shichigahama.com', '20481': 'www.ikedamachi.net', '43513': 'www.kumamura.com', '46482': 'www.higashikushira.com', '46524': 'www.uken.net', '46530': 'www.tokunoshima-town.org'}
+official_hosts={'07561':'shinchi-k.k-quick.net','01458':'higashikawa-town.jp','13362':'toshimamura.org','40448':'vill.toho-info.com','47315':'iegikai.iejima.org','01409': 'www.akaigawa.com', '04404': 'www.shichigahama.com', '20481': 'www.ikedamachi.net', '43513': 'www.kumamura.com', '46482': 'www.higashikushira.com', '46524': 'www.uken.net', '46530': 'www.tokunoshima-town.org'}
 
 def build():
     files={}
@@ -140,7 +151,7 @@ def build():
                 coverage=f'<a href="archive120/index.html?council={c}">本文検索 {span}年</a>'
             out.append(f'<article data-source-code="{c}"><div><small>{c}</small> <strong>{escape(name)}</strong></div><div>{"".join(links)}</div><div>{coverage}</div></article>')
         out.append('</div>')
-    out.append('</section>\n<script src="assets/public-records.js"></script>')
+    out.append('</section>\n<script src="assets/public-records.js?v=185"></script>')
     return '\n'.join(out)
 
 if __name__=='__main__':

@@ -13,7 +13,7 @@ test('公式会議録の掲載順・自治体・形式とリンクを検証',()=
   assert.ok(formats.length>0);
   assert.equal(formats.length,new Set(formats.map(m=>m[1])).size);
   for(const [,fmt,url] of formats){
-   const officialHosts={'01458':'higashikawa-town.jp','13362':'toshimamura.org','40448':'vill.toho-info.com','47315':'iegikai.iejima.org',"01409": "www.akaigawa.com", "04404": "www.shichigahama.com", "20481": "www.ikedamachi.net", "43513": "www.kumamura.com", "46482": "www.higashikushira.com", "46524": "www.uken.net", "46530": "www.tokunoshima-town.org"};
+   const officialHosts={'07561':'shinchi-k.k-quick.net','01458':'higashikawa-town.jp','13362':'toshimamura.org','40448':'vill.toho-info.com','47315':'iegikai.iejima.org',"01409": "www.akaigawa.com", "04404": "www.shichigahama.com", "20481": "www.ikedamachi.net", "43513": "www.kumamura.com", "46482": "www.higashikushira.com", "46524": "www.uken.net", "46530": "www.tokunoshima-town.org"};
    assert.ok(new URL(url).hostname.endsWith('.jp')||new URL(url).hostname===officialHosts[code]);
    assert.ok(body.includes('>'+fmt+'</a>'));
   }
@@ -58,4 +58,15 @@ test('再調査した235議会は全国一覧の同じ議会に一致し、結�
  assert.equal(new Set(rows.map(row=>row.slice(0,5))).size,235);
  assert.ok(rows.every(row=>national.has(row)));
  assert.match(html,/href="town-review-235.csv" download/);
+});
+test('今回の185議会は当初の対象に含まれ、保留分を全て含み、絞り込み表示と一致する',()=>{
+ const reviewed=read('town-review-185.csv').trim().split('\n').slice(1);
+ const previous=new Set(read('town-review-235.csv').trim().split('\n').slice(1));
+ assert.equal(reviewed.length,185);
+ assert.ok(reviewed.every(r=>previous.has(r)));
+ const codes=reviewed.map(r=>r.slice(0,5));
+ const markers=[...html.matchAll(/<article data-town-code="(\d{5})" data-kind="[^"]+"><div data-rechecked>/g)];
+ assert.deepEqual(markers.map(m=>m[1]),codes);
+ for(const row of previous)if(row.includes(',判定保留,'))assert.ok(codes.includes(row.slice(0,5)));
+ assert.match(html,/href="town-review-185.csv" download/);
 });
