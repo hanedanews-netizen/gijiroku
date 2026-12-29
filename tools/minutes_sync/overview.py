@@ -6,7 +6,43 @@ import re
 from base64 import b64encode
 from collections import Counter
 from html import escape
-from .register import REGISTRY, LIBRARIES, LABEL
+from .register import REGISTRY, LIBRARIES, LABEL, FOLDER
+from .routes import timings
+
+SUPPLEMENT=FOLDER/'supplement.json'
+
+def additions(root):
+    return json.loads((root/SUPPLEMENT).read_text()) if (root/SUPPLEMENT).exists() else {}
+
+def supplemental_card(block,code,docs):
+    block=re.sub(r'<small data-addition>.*?</small>|<a data-library="additional".*?</a>','',block)
+    if not docs:return block
+    dates=sorted(m['date'] for m in docs)
+    period=dates[0]+(' ～ '+dates[-1] if dates[0]!=dates[-1] else '')
+    kinds='、'.join(sorted(set(m['type'] for m in docs)))
+    caption=f'<small data-addition>追加収録　{escape(period)}　{escape(kinds)}　{len(docs)}資料</small>'
+    block=block.replace('公式サイトで公開状況を確認できます。','').replace('<small>再調査で公式PDFを取得。</small>','')
+    i=block.rindex('</div><div>')
+    link=f'<a data-library="additional" href="{code}/minutes.html">追加収録分を全文検索</a>'
+    return block[:i]+caption+block[i:].replace('</div></article>',link+'</div></article>')
+
+def schedule(root,code,item):
+    lines=[]
+    for guide in item.get('guidance',[]):
+        note='、'.join(k+guide[f] for f,k in [('draft','速報は'),('formal','正式版は')] if guide[f])
+        lines.append(f'<a href="{escape(guide["url"])}" rel="noopener" target="_blank">{escape(guide["type"])}の目安 ↗</a>　{escape(note)}')
+    if item['status']=='yes':
+        if code=='13204':state=json.loads((root/FOLDER/'mitaka.json').read_text())
+        else:state=json.loads((root/LIBRARIES/(code+'.json')).read_text())['state']
+        groups=timings(library(root,code),state['records'])
+        for kind,summary in sorted(groups.items()):
+            facts=[]
+            for key,label in [('draft','速報掲載'),('formal','正式掲載')]:
+                metric=summary[key]
+                if metric['n']:facts.append(f"{label}まで中央値{metric['median']:g}日（{metric['n']}資料）")
+            if facts:lines.append(escape(kind+'　'+'、'.join(facts)))
+    return '<br>'.join(lines)
+
 
 
 def library(root,code):
@@ -30,12 +66,14 @@ def refresh(root,html):
     """Also applied when regenerating the top page with council_overview."""
     data=summary(root,json.loads((root/REGISTRY).read_text()))
     info={v['code']:v for v in data}
+    extra=additions(root)
     seen=set()
     def card(m):
         code,block=m[1],m[0]
         if code in seen:raise ValueError(code)
         seen.add(code)
         if code not in info:return block
+        block=supplemental_card(block,code,extra.get(code))
         v=info[code]
         block=re.sub(r'<small data-bulletin>.*?</small>','',block,flags=re.S)
         block=re.sub(r'<a data-library="bulletin".*?</a>','',block)
@@ -83,18 +121,26 @@ def refresh(root,html):
 
 def report(root):
     data=summary(root,json.loads((root/REGISTRY).read_text()))
+    extra=additions(root)
     table=[]
     stream=io.StringIO()
     writer=csv.writer(stream)
-    columns=['自治体コード','都道府県','議会名','調査結果','掲載内容・備考','速報資料数','正式移行数','初回調査の取得ページ数','調査日時（日本時間）','公式確認先','検索ページ']
+    columns=['自治体コード','都道府県','議会名','調査結果','掲載内容・備考','速報資料数','正式移行数','初回調査の取得ページ数','調査日時（日本時間）','公式確認先','検索ページ','追加収録数','追加収録検索','公式案内の目安と出典']
     writer.writerow(columns)
     for r in data:
+        code=r['code']
+        addition=len(extra.get(code,[]))
+        extra_link=f'{code}/minutes.html' if addition else ''
+        guide=' | '.join(' '.join([i['type'],'速報',i['draft'] or '未確認','正式',i['formal'] or '未確認',i['url']]) for i in r.get('guidance',[]))
         writer.writerow([r['code'],r['area'],r['name'],LABEL[r['status']],r['detail'],r['draft'],r['final'],
-                         r['pages'],r['checked'],r['source'],'https://hanedanews.com/gijiroku/'+r['link'] if r['link'] else ''])
+                         r['pages'],r['checked'],r['source'],'https://hanedanews.com/gijiroku/'+r['link'] if r['link'] else '',addition,
+                         'https://hanedanews.com/gijiroku/'+extra_link if extra_link else '',guide])
         target=f'<a href="../{r["link"]}">検索する</a>' if r['link'] else '—'
+        if addition:target=f'<a href="../{extra_link}">追加収録 {addition}資料を検索</a>' if not r['link'] else target+f'<br><a href="../{extra_link}">追加収録 {addition}資料を検索</a>'
+        timing=schedule(root,code,r)
         if not r['source'].startswith(('https://','http://')):raise ValueError('invalid source')
         table.append(f"""<tr data-status="{r['status']}"><td>{r['code']}　{escape(r['area'])}<br><b>{escape(r['name'])}</b></td>
-<td>{LABEL[r['status']]}<br><small>{escape(r['detail'])}</small></td><td>{r['draft']} ／ {r['final']}<br>{target}</td>
+<td>{LABEL[r['status']]}<br><small>{escape(r['detail'])}{('<br>'+timing) if timing else ''}</small></td><td>{r['draft']} ／ {r['final']}<br>{target}</td>
 <td><a href="{escape(r['source'])}" rel="noopener" target="_blank">公式サイト ↗</a><br><small>{r['checked'][:10]}</small></td></tr>""")
     options=''
     count=Counter(r['status'] for r in data)
@@ -107,7 +153,8 @@ def report(root):
 <a href="../#all-councils">← 掲載議会一覧</a><h1>会議録の速報版　公開状況調査</h1>
 <p>全{len(data):,}議会の公式ページを調べました。「速報版」には、未定稿など校正前に公開される会議録を含みます。採決結果、議会だより、録画の速報は対象外です。</p>
 <p>「確認範囲で速報の記載なし」は、調査したページに記載が見当たらなかったことを示します。過去の掲載や今回確認できなかったページでの公開の可能性があります。国見町は公式検索の応答を確認できず、正式版との自動照合は未検証です。府中市など、分割された資料で対応が一意に決まらない場合は自動で置き換えません。</p>
-<p>速報版の削除後は同じ会議の正式版を照合し、確認できるまで保存済みの速報版を残します。数値は資料単位で、複数日分をまとめたものや会議の一部だけを掲載したものがあります。</p>
+<p>毎日1回、速報版が掲載されたままでも正式な会議録を確認します。同じ会議の正式本文を特定できるまで保存済みの速報版を残します。数値は資料単位で、複数日分をまとめたものや会議の一部だけを掲載したものがあります。</p>
+<p>掲載時期の目安は各議会の公式案内によります。実績は会議ごとの掲載日が公表された資料だけを集計し、当サイトの初回確認日は掲載日として扱いません。「追加収録」は速報版とは別に本文を収録した会議録です。</p>
 <a id="download" download="速報版公開状況.csv">全件の調査結果をCSVでダウンロード</a>
 <form onsubmit="return false"><input type="search" aria-label="議会を検索" placeholder="議会名・都道府県・コード"><select aria-label="調査結果"><option value="">すべての結果</option>{options}</select><output aria-live="polite">{len(data)}議会</output></form>
 <table><thead><tr><th>自治体・議会</th><th>調査結果</th><th>速報 ／ 正式移行</th><th>出典・調査日</th></tr></thead><tbody>{''.join(table)}</tbody></table>

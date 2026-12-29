@@ -65,6 +65,53 @@ class TownTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             towns._kunimi(body.replace('第１号','第２号'))
 
+    def test_kunimi_checks_the_search_even_while_draft_remains(self):
+        draft = towns._row('07303','2026-06-12','第2回定例会（6月）',towns.SOURCES['07303'])
+        label = '令和8年6月12日 第2回国見町議会定例会 会議録 全日程'
+        search = listing('07303',f'<a href="full.pdf">{label}</a>' * 2 +
+                         f'<a href="draft.pdf">{label}（暫定版）</a>'
+                         f'<a href="other.pdf">{label.replace("12日","13日")}</a>'
+                         f'<a href="one.pdf">{label.replace("全日程","1日目")}</a>'
+                         f'<a href="https://example.org/new.pdf">{label}</a>')
+        with patch.object(towns,'_document',return_value=search) as get:
+            row, = towns.finals('07303',[2026],[draft])
+            get.assert_called_once_with(towns._KUNIMI)
+        self.assertEqual(row['url'],'https://ssp.kaigiroku.net/tenant/kunimi/full.pdf')
+        self.assertEqual(row['title'],'第2回定例会（6月）')
+        text = '令和8年 国見町議会 会議録 第2回定例会 第1号（6月12日） 議長（氏名君）' + '本文'*170
+        with patch.object(towns,'_pdf',return_value=(text,{})) as read:
+            self.assertEqual(towns.fetch_final(row),text)
+            read.assert_called_once_with(row['url'])
+        with patch.object(towns,'_pdf',return_value=('校正前'+text,{})):
+            with self.assertRaises(ValueError):
+                towns.kunimi_final_body(row)
+        with patch.object(towns,'_document') as get:
+            self.assertEqual(towns.kunimi_finals([row]),[])
+            get.assert_not_called()
+
+    def test_tsubata_does_not_promote_a_simultaneously_marked_pdf(self):
+        source = '<h2>令和8年津幡町議会 会議録</h2>'
+        entry = '<p><a href="/same.pdf">津幡町議会12月会議</a>（令和8年12月4日）</p>'
+        both = listing('17361',source + entry + '<h2>速報版</h2>' + entry)
+        self.assertEqual(towns._listed('17361',both,years={2026}),[])
+        self.assertEqual(len(towns._listed('17361',both)),1)
+        distinct = listing('17361',source + entry + '<h2>速報版</h2>' + entry.replace('same','draft'))
+        row,=towns._listed('17361',distinct,years={2026})
+        self.assertTrue(row['url'].endswith('/same.pdf'))
+
+    def test_hidaka_rejects_provisional_html_heading_or_body(self):
+        url='https://www.shinhidaka-hokkaido.jp/gikai/kaigiroku/R06/R0612T_01.html'
+        row=towns._row('01610','2024-12-10','第7回定例会（第1日目）',url,draft=False)
+        head='令和6年第7回新ひだか町議会定例会会議録'
+        text='新ひだか町議会 令和6年12月10日 議長（議員君）'+'本文'*170
+        for title,body in [(head+'暫定版',text),(head,'未 定 稿'+text),(head,text.replace('10日','11日'))]:
+            doc=html.fromstring(f'<title>{title}</title><body>{body}</body>')
+            with patch.object(towns,'_document',return_value=doc), self.assertRaises(ValueError):
+                towns.fetch_final(row)
+        doc=html.fromstring(f'<title>{head}</title><body>{text}</body>')
+        with patch.object(towns,'_document',return_value=doc):
+            self.assertEqual(towns.fetch_final(row),text)
+
     def test_missing_or_invalid_publication_fails_closed(self):
         code='04323'
         page=example(code,'議会（本会議）会議録速報版','令和8年12月7日（月曜日）')

@@ -88,6 +88,14 @@
    "18bdd4a6b8c38ba3": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.city.musashino.lg.jp/shigikai/kaigi_kekka/1001445.html"
+     }
+    ],
+    "meetingDate": "2026-11-17",
+    "meetingType": "特別委員会",
     "meta": {
      "etag": "\"7c0ae-662a314895600\"",
      "last_modified": "Tue, 15 Dec 2026 02:40:24 GMT",
@@ -98,6 +106,14 @@
    "202e00569fd55e71": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.city.musashino.lg.jp/shigikai/kaigi_kekka/1001445.html"
+     }
+    ],
+    "meetingDate": "2026-11-13",
+    "meetingType": "常任委員会",
     "meta": {
      "etag": "\"ada29-662a3116fe100\"",
      "last_modified": "Tue, 15 Dec 2026 02:39:32 GMT",
@@ -108,6 +124,14 @@
    "210bf46961866f5a": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.city.musashino.lg.jp/shigikai/kaigi_kekka/1001445.html"
+     }
+    ],
+    "meetingDate": "2026-11-16",
+    "meetingType": "常任委員会",
     "meta": {
      "etag": "\"867d3-662a312ced4c0\"",
      "last_modified": "Tue, 15 Dec 2026 02:39:55 GMT",
@@ -118,6 +142,14 @@
    "9fdcadbd219af0b5": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.city.musashino.lg.jp/shigikai/kaigi_kekka/1001445.html"
+     }
+    ],
+    "meetingDate": "2026-11-09",
+    "meetingType": "常任委員会",
     "meta": {
      "etag": "\"7d519-662a30a0bca00\"",
      "last_modified": "Tue, 15 Dec 2026 02:37:28 GMT",
@@ -128,6 +160,14 @@
    "e71ddba23ffffc33": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.city.musashino.lg.jp/shigikai/kaigi_kekka/1001445.html"
+     }
+    ],
+    "meetingDate": "2026-11-10",
+    "meetingType": "常任委員会",
     "meta": {
      "etag": "\"ad968-662a3104df640\"",
      "last_modified": "Tue, 15 Dec 2026 02:39:13 GMT",

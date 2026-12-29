@@ -152,6 +152,14 @@
    "0097b01fd7ee7cfc": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.city.fuchu.tokyo.jp/gikai/shingi/R8dai2kaijouninsokuho.html"
+     }
+    ],
+    "meetingDate": "2026-12-09",
+    "meetingType": "議会運営委員会",
     "meta": {
      "etag": "",
      "last_modified": "Fri, 11 Dec 2026 06:18:55 GMT",
@@ -162,6 +170,14 @@
    "3f6568139ab698d6": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.city.fuchu.tokyo.jp/gikai/shingi/r7dai3kaitokubetusokuhou.html"
+     }
+    ],
+    "meetingDate": "2026-12-11",
+    "meetingType": "特別委員会",
     "meta": {
      "etag": "",
      "last_modified": "Fri, 11 Dec 2026 06:21:38 GMT",
@@ -172,6 +188,14 @@
    "43ac28a78c5f6511": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.city.fuchu.tokyo.jp/gikai/shingi/R8dai2kaijouninsokuho.html"
+     }
+    ],
+    "meetingDate": "2026-12-07",
+    "meetingType": "常任委員会",
     "meta": {
      "etag": "",
      "last_modified": "Fri, 11 Dec 2026 06:18:10 GMT",
@@ -182,6 +206,14 @@
    "4610902efffb0b67": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.city.fuchu.tokyo.jp/gikai/shingi/R8dai2kaijouninsokuho.html"
+     }
+    ],
+    "meetingDate": "2026-12-03",
+    "meetingType": "常任委員会",
     "meta": {
      "etag": "",
      "last_modified": "Fri, 11 Dec 2026 06:17:25 GMT",
@@ -192,6 +224,14 @@
    "7519199c44e1efb2": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.city.fuchu.tokyo.jp/gikai/shingi/r7dai3kaitokubetusokuhou.html"
+     }
+    ],
+    "meetingDate": "2026-12-11",
+    "meetingType": "特別委員会",
     "meta": {
      "etag": "",
      "last_modified": "Fri, 11 Dec 2026 06:22:07 GMT",
@@ -202,6 +242,14 @@
    "7a8e5babd6a6c84d": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.city.fuchu.tokyo.jp/gikai/shingi/R8dai2kaijouninsokuho.html"
+     }
+    ],
+    "meetingDate": "2026-12-04",
+    "meetingType": "常任委員会",
     "meta": {
      "etag": "",
      "last_modified": "Fri, 11 Dec 2026 06:17:51 GMT",
@@ -212,6 +260,14 @@
    "a5dce518d56d1ecd": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.city.fuchu.tokyo.jp/gikai/shingi/r7dai3kaitokubetusokuhou.html"
+     }
+    ],
+    "meetingDate": "2026-12-09",
+    "meetingType": "特別委員会",
     "meta": {
      "etag": "",
      "last_modified": "Fri, 11 Dec 2026 06:21:08 GMT",
@@ -222,6 +278,14 @@
    "b98b7ecb7f71dbd2": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.city.fuchu.tokyo.jp/gikai/shingi/r7dai3kaitokubetusokuhou.html"
+     }
+    ],
+    "meetingDate": "2026-12-10",
+    "meetingType": "特別委員会",
     "meta": {
      "etag": "",
      "last_modified": "Fri, 11 Dec 2026 06:21:25 GMT",
@@ -232,6 +296,14 @@
    "c078b7d107cd7e37": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.city.fuchu.tokyo.jp/gikai/shingi/R8dai2kaijouninsokuho.html"
+     }
+    ],
+    "meetingDate": "2026-12-08",
+    "meetingType": "常任委員会",
     "meta": {
      "etag": "",
      "last_modified": "Fri, 11 Dec 2026 06:18:28 GMT",

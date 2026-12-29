@@ -1,0 +1,91 @@
+"""Discovery, publication timing and daily deduplication."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+from unittest.mock import patch
+from tools.minutes_sync import network, routes, generic, overview
+from tools.minutes_sync.test_watch import NOW, DRAFT
+
+SITE='https://town.example/'
+CURRENT=SITE+'minutes/'
+NEW=SITE+'new/'
+ENTRY=dict(name='甲町議会',status='yes',source=CURRENT)
+LABEL='令和8年11月12日総務委員会会議録（速報版）【掲載日：令和8年11月23日】'
+
+def page(url,links=None):
+    return dict(text='甲町議会 会議録速報版',url=url,final=url,links=links or {},status='200')
+
+class Routes(TestCase):
+    def test_priority_and_relocation(self):
+        attempts=[]
+        def parse(url):
+            attempts.append(url)
+            return [dict(DRAFT,source=url)] if url==NEW else []
+        def read(url,**kwargs):
+            self.assertEqual(kwargs,dict(redirects=0))
+            return page(url,{NEW:'会議録速報版'})
+        item=dict(ENTRY,seeds=[NEW])
+        records,location=routes.specialized(item,parse,read,True)
+        self.assertEqual(attempts,[CURRENT,NEW])
+        plan=dict(now=NOW,listed=records)
+        self.assertFalse(routes.remember(item,location,[],plan))
+        self.assertTrue(routes.remember(item,location,[dict(records[0],edition='速報版')],plan))
+        self.assertEqual(item['previousSources'],[CURRENT])
+        attempts.clear()
+        routes.specialized(item,parse,read,True)
+        self.assertEqual(attempts,[NEW])
+
+    def test_no_automatic_external_hops_or_retries(self):
+        for u in ('https://elsewhere.example/','http://town.example/','https://user@town.example/',NEW+'x.pdf'):
+            self.assertFalse(routes.allowed(CURRENT,u))
+        self.assertEqual(list(routes.alternatives(ENTRY,CURRENT,self.fail,{'status':'429'})),[])
+
+    def test_linked_notice_and_publication_date(self):
+        def read(url,**kwargs):
+            return page(url,{NEW:'会議録（速報版）','https://unrelated.example/':'速報版'}) if url==CURRENT else page(url,{NEW+'1.pdf':LABEL})
+        result=routes.general(ENTRY,read,True)
+        row,=generic.candidates(result)
+        self.assertEqual(row['source'],NEW)
+        self.assertEqual(row['date'],'2026-11-12')
+        self.assertEqual(row['published'],'2026-11-23')
+        self.assertEqual(row['title'],'総務委員会会議録（速報版）')
+
+    def test_elapsed_uses_official_dates_only(self):
+        rows=[dict(DRAFT,id='a'),dict(DRAFT,id='b')]
+        records={'a':dict(firstSeen=NOW,acquiredAt=NOW),
+                 'b':dict(firstSeen=NOW,published='2026-11-23',promoted=NOW)}
+        group=routes.timings(rows,records)[DRAFT['type']]
+        self.assertEqual(group['count'],2)
+        self.assertEqual(group['draft'],dict(n=1,median=11))
+        self.assertEqual(group['formal'],dict(n=0,median=None))
+        self.assertEqual(group['seen']['n'],2)
+        self.assertIsNone(routes.elapsed('2026-01-12','2026-01-01'))
+
+    def test_one_daily_scan_even_with_active_drafts(self):
+        root=Path(self.enterContext(TemporaryDirectory()))
+        network.save(root/network.REGISTRY,{'13111':ENTRY})
+        with patch.object(network.Provider,'discover',return_value=[DRAFT]) as poll:
+            first=network.inspect(root,NOW)
+            self.assertTrue(first['plans']['13111']['daily'])
+            network.save(root/network.DAILY,first['daily'])
+            self.assertEqual(network.inspect(root,NOW)['plans'],{})
+            poll.assert_called_once_with(CURRENT)
+
+    def test_active_draft_without_delisting_passed_to_db(self):
+        draft=dict(DRAFT,edition='速報版')
+        with patch.object(network.tokyo,'finals',return_value=[]) as search:
+            network.Provider('13111',[draft,dict(DRAFT,edition='正式版')]).finals([2026])
+            search.assert_called_once_with('13111',[2026],[draft])
+
+    def test_published_supplement(self):
+        root=network.ROOT
+        extra=overview.additions(root)
+        home=(root/'index.html').read_text()
+        self.assertEqual(overview.refresh(root,home),home)
+        for code,rows in extra.items():
+            self.assertEqual(home.count('href="'+code+'/minutes.html"'),1)
+            self.assertEqual(len(rows),len(set(r['url'] for r in rows)))
+            actual={}
+            for name in set(r['pack'] for r in rows):
+                actual.update(network.read_block(root,code,name))
+            self.assertEqual({k:len(v) for k,v in actual.items()},{r['id']:r['size'] for r in rows})

@@ -21,6 +21,7 @@ def candidates(page, preliminary=True):
             continue
         if not DOCUMENT.search(label) or BAD.search(label) or not MEETING.search(label):continue
         if bool(DRAFT.search(label))!=preliminary:continue
+        label,published=prompt.split_publication(label)
         when=list(prompt._DATE.finditer(label))
         if len(when)!=1:continue
         title=prompt._DATE.sub('',label)
@@ -29,7 +30,7 @@ def candidates(page, preliminary=True):
         if not 3<=len(title)<=80 or not DOCUMENT.search(title):continue
         kind=next((k for k in ('特別委員会','常任委員会','委員会','定例会','臨時会') if k in title),'本会議')
         result.append(dict(title=title+('（速報版）' if preliminary else ''),type=kind,date=prompt._iso(when[0]),
-                           url=url,source=page['final'],origin='PDF',published=''))
+                           url=url,source=page['final'],origin='PDF',published=published))
     return result
 
 class Closed(HTTPRedirectHandler):

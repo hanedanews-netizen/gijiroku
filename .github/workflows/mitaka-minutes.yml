@@ -1,13 +1,9 @@
 name: Council bulletin and official minutes sync
 on:
   schedule:
-    - cron: '2,12,22,32,42,52 * * * *'
+    # 20:17 JST, after the councils' business day.
+    - cron: '17 11 * * *'
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/mitaka-minutes.yml'
-      - 'tools/minutes_sync/*.py'
 permissions:
   contents: write
 concurrency:
@@ -17,7 +13,7 @@ jobs:
   sync:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 100
     env:
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
@@ -28,7 +24,7 @@ jobs:
           sparse-checkout: |
             /tools/minutes_sync/
             /13204/catalog.js
-      - name: Check the listing and schedule the first daily inspection after 06:30 JST
+      - name: Check council websites, draft listings and official databases once daily
         id: probe
         run: |
           python3 -c 'import lxml.html' 2>/dev/null || python3 -m pip install --disable-pip-version-check 'lxml>=5,<7'
@@ -42,7 +38,7 @@ jobs:
       - name: Load the public search files and test the importer
         if: steps.probe.outputs.needed == 'true'
         run: |
-          git sparse-checkout set --no-cone '/tools/minutes_sync/' '/tools/pack_meeting_library.py' '/[0-9][0-9][0-9][0-9][0-9]/bulletins.html' '/[0-9][0-9][0-9][0-9][0-9]/data/' '/13204/' '/13208/' '/13220/catalog.js' '/index.html' '/assets/' '/tests/meeting-library.test.mjs'
+          git sparse-checkout set --no-cone '/tools/minutes_sync/' '/tools/pack_meeting_library.py' '/[0-9][0-9][0-9][0-9][0-9]/bulletins.html' '/[0-9][0-9][0-9][0-9][0-9]/minutes.html' '/[0-9][0-9][0-9][0-9][0-9]/data/' '/13204/' '/13208/' '/13220/catalog.js' '/index.html' '/assets/' '/tests/meeting-library.test.mjs'
           python3 -m pip install --disable-pip-version-check zstandard==0.25.0
           python3 -m unittest discover -s tools/minutes_sync
           sha256sum --quiet -c assets/meeting-library.sha256

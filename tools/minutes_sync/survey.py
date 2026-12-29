@@ -38,9 +38,9 @@ def inventory():
             item['sources'][urljoin(src,'/')]='公式トップ'
     return result
 
-def read(url):
+def read(url,*,redirects=5):
     cmd=['curl','-sSL','--proto','=https,http','--max-time','15','--connect-timeout','7',
-         '--max-redirs','5','--max-filesize','4000000','--compressed',
+         '--max-redirs',str(redirects),'--max-filesize','4000000','--compressed',
          '-A','HanedaNews-Council-Minutes/1.0 (+https://hanedanews.com/gijiroku/)',
          '-w','\n%{http_code} %{url_effective}',quote(url,safe=':/?&=%.~-_+,;@()!$')]
     response=subprocess.run(cmd,capture_output=True,timeout=20)

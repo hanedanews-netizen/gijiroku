@@ -280,6 +280,14 @@
    "08ed4cb0b02646c1": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html"
+     }
+    ],
+    "meetingDate": "2025-11-05",
+    "meetingType": "本会議・臨時会",
     "meta": {
      "etag": "",
      "last_modified": "",
@@ -290,6 +298,14 @@
    "0a9fc833e5566c20": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html"
+     }
+    ],
+    "meetingDate": "2025-09-09",
+    "meetingType": "本会議・定例会",
     "meta": {
      "etag": "",
      "last_modified": "",
@@ -300,6 +316,14 @@
    "224c1d81e9c7a08d": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html"
+     }
+    ],
+    "meetingDate": "2025-03-06",
+    "meetingType": "本会議・定例会",
     "meta": {
      "etag": "",
      "last_modified": "",
@@ -310,6 +334,14 @@
    "342fc55a8504dd9c": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html"
+     }
+    ],
+    "meetingDate": "2025-09-11",
+    "meetingType": "本会議・定例会",
     "meta": {
      "etag": "",
      "last_modified": "",
@@ -320,6 +352,14 @@
    "3c44a51b95e13d89": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html"
+     }
+    ],
+    "meetingDate": "2025-12-12",
+    "meetingType": "本会議・定例会",
     "meta": {
      "etag": "",
      "last_modified": "",
@@ -330,6 +370,14 @@
    "3d674f599963a5fb": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html"
+     }
+    ],
+    "meetingDate": "2025-01-28",
+    "meetingType": "本会議・臨時会",
     "meta": {
      "etag": "",
      "last_modified": "",
@@ -340,6 +388,14 @@
    "5247721cf2046f9b": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html"
+     }
+    ],
+    "meetingDate": "2025-06-17",
+    "meetingType": "本会議・定例会",
     "meta": {
      "etag": "",
      "last_modified": "",
@@ -350,6 +406,14 @@
    "5595a35ee521b59c": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html"
+     }
+    ],
+    "meetingDate": "2025-03-10",
+    "meetingType": "本会議・定例会",
     "meta": {
      "etag": "",
      "last_modified": "",
@@ -360,6 +424,14 @@
    "60f615d1366a1ac7": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html"
+     }
+    ],
+    "meetingDate": "2025-12-09",
+    "meetingType": "本会議・定例会",
     "meta": {
      "etag": "",
      "last_modified": "",
@@ -370,6 +442,14 @@
    "6f190d82583c3435": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html"
+     }
+    ],
+    "meetingDate": "2025-03-12",
+    "meetingType": "本会議・定例会",
     "meta": {
      "etag": "",
      "last_modified": "",
@@ -380,6 +460,14 @@
    "b690ab394340caa5": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html"
+     }
+    ],
+    "meetingDate": "2025-06-19",
+    "meetingType": "本会議・定例会",
     "meta": {
      "etag": "",
      "last_modified": "",
@@ -390,6 +478,14 @@
    "c0216af8b8f278db": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html"
+     }
+    ],
+    "meetingDate": "2025-03-07",
+    "meetingType": "本会議・定例会",
     "meta": {
      "etag": "",
      "last_modified": "",
@@ -400,6 +496,14 @@
    "c1b79bf09c504d08": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html"
+     }
+    ],
+    "meetingDate": "2025-05-23",
+    "meetingType": "本会議・臨時会",
     "meta": {
      "etag": "",
      "last_modified": "",
@@ -410,6 +514,14 @@
    "c2da92e882220be9": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html"
+     }
+    ],
+    "meetingDate": "2025-12-10",
+    "meetingType": "本会議・定例会",
     "meta": {
      "etag": "",
      "last_modified": "",
@@ -420,6 +532,14 @@
    "d4f59b27f9b5ecd2": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html"
+     }
+    ],
+    "meetingDate": "2025-06-18",
+    "meetingType": "本会議・定例会",
     "meta": {
      "etag": "",
      "last_modified": "",
@@ -430,6 +550,14 @@
    "de2249b7fcc2dcc5": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html"
+     }
+    ],
+    "meetingDate": "2025-12-11",
+    "meetingType": "本会議・定例会",
     "meta": {
      "etag": "",
      "last_modified": "",
@@ -440,6 +568,14 @@
    "de72e053f6e4ba89": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "locations": [
+     {
+      "observed": "2026-12-29T22:06:59+09:00",
+      "url": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html"
+     }
+    ],
+    "meetingDate": "2025-09-10",
+    "meetingType": "本会議・定例会",
     "meta": {
      "etag": "",
      "last_modified": "",

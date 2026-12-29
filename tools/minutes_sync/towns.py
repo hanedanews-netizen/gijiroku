@@ -11,9 +11,9 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from lxml import html
 
 if __package__:
-    from .prompt import _compact, _DATE, _iso
+    from .prompt import _compact, _DATE, _iso, split_publication
 else:
-    from prompt import _compact, _DATE, _iso
+    from prompt import _compact, _DATE, _iso, split_publication
 
 SOURCES = {
     '01610': 'https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html',
@@ -26,6 +26,7 @@ _DBSR = 'https://www.town.shibata.miyagi.dbsr.jp/index.php/'
 _DBSR_HOSTS = {'www.city.musashino.tokyo.dbsr.jp', 'www.city.fuchu.tokyo.dbsr.jp',
                'www.city.koganei.tokyo.dbsr.jp', urlsplit(_DBSR).netloc}
 _DRAFT = '（速報版）'
+_PRELIMINARY = re.compile(r'速報|未定稿|暫定版|仮会議録|未校正|校正前|未確定版|不確定原稿')
 _YEAR = re.compile(r'(令和|平成)(元|\d+)年')
 # Kunimi publishes only the year on the list. Keep new PDFs for the subsequent fetch.
 _pending = {}
@@ -95,29 +96,35 @@ def _kunimi(text):
     return when, f'第{int(meeting[1])}回{meeting[2]}（{month}月）'
 
 
-def _listed(code, doc, *, years=None, known=None, cache=None):
+def _listed(code, doc, *, years=None, known=None, cache=None, source=None):
     draft = years is None
-    source = SOURCES[code]
+    source = _safe(source or SOURCES[code], SOURCES[code])
     if _NAMES[code] not in _compact(doc.text_content()) or '会議録' not in doc.text_content():
         raise ValueError(f'{code} 会議録一覧を確認できません')
     old = {r['url']: r for r in known or []}
     wanted = {r['date'][:7] for r in known or []}
     rows = []
+    still_marked = set()
     for a in doc.xpath('//a[@href]'):
         url = urldefrag(urljoin(source, a.get('href').strip())).url
         label = _compact(a.text_content())
         heading = a.xpath('preceding::h2[1]')
         section = _compact(heading[0].text_content()) if heading else ''
+        marked = bool(_PRELIMINARY.search(section + label))
+        if not draft and marked:
+            still_marked.add(url)
+            continue
         if not urlsplit(url).path.lower().endswith('.pdf'):
             if (not draft and code == '01610' and '/gikai/kaigiroku/' in url
                     and _YEAR.search(section) and _year(section) in years
-                    and re.search('定例会|臨時会',label) and '未定稿' not in label):
+                    and re.search('定例会|臨時会',label)):
                 month = re.search(r'(\d+)月',label)
                 if wanted and month and f'{_year(section)}-{int(month[1]):02d}' not in wanted:
                     continue
                 rows.extend(_hidaka_finals(_safe(url.replace('http://','https://',1),source), _year(section), label))
             continue
         _safe(url, source)
+        label, published = split_publication(label)
         if code == '04323':
             if not draft or '会議録速報版' not in section:
                 continue
@@ -127,7 +134,7 @@ def _listed(code, doc, *, years=None, known=None, cache=None):
             when = _iso(match)
             title = f'{int(when[5:7])}月会議'
         elif code == '17361':
-            if draft != ('速報版' in section) or '津幡町議会' not in label:
+            if draft != marked or '津幡町議会' not in label:
                 continue
             if not draft and (not _YEAR.search(section) or _year(section) not in years):
                 continue
@@ -137,7 +144,7 @@ def _listed(code, doc, *, years=None, known=None, cache=None):
                 raise ValueError(f'津幡町の開催日不明: {label}')
             when, title = _iso(m), f'{int(month[1])}月会議'
         elif code == '01610':
-            if draft != bool(re.search('未定稿|速報版',label)) or not re.search('定例会|臨時会',label):
+            if draft != marked or not re.search('定例会|臨時会',label):
                 continue
             m = re.search(r'(\d+)月(定例会|臨時会)\(第(\d+)回\)(?:(\d+)日目)?[◆・]?(\d+)日',label)
             if not m:
@@ -162,7 +169,8 @@ def _listed(code, doc, *, years=None, known=None, cache=None):
                 raise ValueError(f'国見町の会議回次が不一致: {label}')
         if not draft and int(when[:4]) not in years:
             continue
-        row = _row(code, when, title, url, draft=draft)
+        row = _row(code, when, title, url, draft=draft, source=source)
+        row['published']=published
         if code=='07303' and url in _pending:
             _verify(code,row,_pending[url][0])
         if row not in rows:
@@ -175,16 +183,20 @@ def _listed(code, doc, *, years=None, known=None, cache=None):
             or (code=='01610' and doc.xpath('//a[contains(@href,"/gikai/kaigiroku/")]')))
         if not no_drafts and not final_links:
             raise ValueError(f'{code} 速報版一覧の内容を確認できません')
+    # Reusing the URL after its draft marker is removed is valid. Simultaneous
+    # links with contradictory labels are not proof of final publication.
+    rows = [r for r in rows if r['url'] not in still_marked and r['source'] not in still_marked]
     if len({r['url'] for r in rows}) != len(rows):
         raise ValueError(f'{code} 同一原典に複数会議')
     return rows
 
 
-def discover(code, known=None, cache=None):
+def discover(code, known=None, cache=None, source=None):
     """Pass existing rows as known to avoid re-reading Kunimi PDFs on each list check."""
     if code == '07303':
         _pending.clear()
-    return _listed(code, _document(SOURCES[code]), known=known, cache=cache)
+    source = _safe(source or SOURCES[code], SOURCES[code])
+    return _listed(code, _document(source), known=known, cache=cache, source=source)
 
 
 def _pdf(url, previous=None):
@@ -226,12 +238,17 @@ def _verify(code, row, text):
         day = _DATE.search(head)
         if not day or _iso(day)!=row['date']:
             raise ValueError('会議録の日付不一致')
-    if not row['title'].endswith(_DRAFT) and re.search('速報版|未定稿',head[:230]):
-        raise ValueError('正式記録ではありません')
+    if not row['title'].endswith(_DRAFT):
+        if _PRELIMINARY.search(head[:350]):
+            raise ValueError('正式記録ではありません')
+        if code=='01610':
+            day = _DATE.search(head[:650])
+            if not day or _iso(day)!=row['date']:
+                raise ValueError('新ひだか町会議録の日付が不一致')
 
 
 def fetch(row, previous=None):
-    code = next((c for c,s in SOURCES.items() if row['source']==s), None)
+    code = next((c for c,s in SOURCES.items() if urlsplit(row['source']).netloc==urlsplit(s).netloc and row['source'].startswith('https://')), None)
     if not code or not urlsplit(row['url']).path.lower().endswith('.pdf'):
         raise ValueError('不明な会議録PDFの出典')
     url = _safe(row['url'], SOURCES[code])
@@ -259,7 +276,7 @@ def dbsr_body(row, home, council):
     blocks = doc.xpath('//ul[@id="page-list"]//li[@data-voice_code]')
     count = re.search(r'全([\d,]+)発言',page)
     if (council not in page or row['date'] not in heading or '本文' not in heading or
-            re.search('速報版|未定稿|暫定版',heading) or not blocks or not count or
+            _PRELIMINARY.search(heading) or not blocks or not count or
             int(count[1].replace(',','')) != len(blocks)):
         raise ValueError(f'会議録の表題または全発言数が不一致: {url}')
     if _compact(row['title']) not in heading:
@@ -285,7 +302,7 @@ def _hidaka_finals(url, year, label):
     frame = _document(url)
     heading = _compact(''.join(frame.xpath('//title/text()')))
     if (_year(heading)!=year or f'第{number}回新ひだか町議会{kind}会議録' not in heading
-            or re.search('速報版|未定稿',heading)):
+            or _PRELIMINARY.search(heading)):
         raise ValueError(f'新ひだか町会議録の表題不一致: {url}')
     targets = frame.xpath('//frame[@name="index"]/@src')
     if len(targets)!=1:
@@ -325,7 +342,7 @@ def _shibata_finals(years, drafts):
         for entry in result.xpath('//div[@class="ans-title"]'):
             for link in entry.xpath('.//a[@href]'):
                 label = _compact(link.text_content())
-                if not label.endswith('本文') or re.search('速報版|暫定版|未定稿',label):
+                if not label.endswith('本文') or _PRELIMINARY.search(label):
                     continue
                 day = re.search(r'開催日:(\d{4}-\d\d-\d\d)',_compact(entry.text_content()))
                 if not day or not start<=date.fromisoformat(day[1])<=end:
@@ -345,9 +362,10 @@ def _shibata_finals(years, drafts):
 
 def finals(code, years, drafts=None):
     years = set(map(int,years))
-    if not years or code=='07303':
-        # Do not infer formal publication from an unlabelled PDF on the bulletin page.
+    if not years or drafts==[]:
         return []
+    if code=='07303':
+        return kunimi_finals([r for r in drafts or [] if int(r['date'][:4]) in years])
     if code=='04323':
         return _shibata_finals(years,drafts)
     return _listed(code,_document(SOURCES[code]),years=years,known=drafts)
@@ -355,8 +373,10 @@ def finals(code, years, drafts=None):
 
 def fetch_final(row):
     """Always re-read the official body, even if the former bulletin had the same URL."""
-    if row['title'].endswith(_DRAFT):
+    if _PRELIMINARY.search(_compact(row['title'])):
         raise ValueError('速報版のままです')
+    if row.get('source')==_KUNIMI:
+        return kunimi_final_body(row)
     if row['origin']=='PDF':
         return fetch(row)[0]
     if urlsplit(row['url']).netloc==urlsplit(_DBSR).netloc:
@@ -372,8 +392,7 @@ def fetch_final(row):
     if body is None:
         raise ValueError('新ひだか町会議録の本文がありません')
     text = _plain(body)
-    day = _DATE.search(_compact(text[:650]))
-    if not day or _iso(day)!=row['date'] or re.search('速報版|未定稿',head):
+    if _PRELIMINARY.search(head):
         raise ValueError('新ひだか町会議録の日付または版が不一致')
     _verify('01610',row,text)
     return text
@@ -383,31 +402,34 @@ _KUNIMI='https://ssp.kaigiroku.net/tenant/kunimi/SpTop.html'
 
 def kunimi_finals(drafts):
     """Only an explicitly identified, complete meeting booklet can replace one."""
-    req=Request(_KUNIMI,headers={'User-Agent':'HanedaNews-Council-Minutes/1.0 (+https://hanedanews.com/gijiroku/)'})
-    with build_opener(_SameSite()).open(req,timeout=35) as resp:
-        if resp.status!=200:raise ValueError('国見町の公式検索が応答しません')
-        raw=resp.read(4000001)
-    if len(raw)>4000000:raise ValueError('unavailable listing')
-    doc=html.fromstring(raw.decode('utf8'))
+    drafts=[r for r in drafts if r['title'].endswith(_DRAFT)]
+    if not drafts:
+        return []
+    doc=_document(_KUNIMI)
     if '国見町議会' not in _compact(doc.text_content()):
         raise ValueError('国見町の公式検索は画面上での確認が必要です')
     selected=[]
     for a in doc.xpath('//a[@href]'):
-        link=urljoin(_KUNIMI,a.get('href'))
+        link=urldefrag(urljoin(_KUNIMI,a.get('href'))).url
         label=_compact(a.text_content())
         if not link.startswith(urljoin(_KUNIMI,'./')) or not urlsplit(link).path.lower().endswith('.pdf'):continue
-        if '会議録' not in label or not re.search('全日程|全日分|全会議|一括|全録',label) or re.search('速報|未定稿|抜粋|要旨',label):continue
+        if ('会議録' not in label or not re.search('全日程|全日分|全会議|一括|全録',label)
+                or _PRELIMINARY.search(label) or re.search('抜粋|要旨|一部|分冊|目次|要点',label)):
+            continue
+        day=_DATE.search(label)
         for r in drafts:
-            if not (r.get('sourceMissing') or r.get('delistedAt')):continue
             title=r['title'].removesuffix(_DRAFT)
-            if (any(_iso(m)==r['date'] for m in _DATE.finditer(label)) and
-                _compact(title.split('（')[0]) in label):
-                selected.append(_row('07303',r['date'],title,link,draft=False,source=_KUNIMI))
+            if day and _iso(day)==r['date'] and _compact(title.split('（')[0]) in label.replace('国見町議会',''):
+                row=_row('07303',r['date'],title,link,draft=False,source=_KUNIMI)
+                if row not in selected:
+                    selected.append(row)
     return selected
 
 
 def kunimi_final_body(row):
-    if row['source']!=_KUNIMI or not row['url'].startswith(urljoin(_KUNIMI,'./')):raise ValueError('unexpected host')
+    if (row['source']!=_KUNIMI or not row['url'].startswith(urljoin(_KUNIMI,'./'))
+            or not urlsplit(row['url']).path.lower().endswith('.pdf') or _PRELIMINARY.search(row['title'])):
+        raise ValueError('unexpected formal document')
     text,_=_pdf(row['url'])
     _verify('07303',row,text)
     return text

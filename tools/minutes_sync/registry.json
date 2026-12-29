@@ -13,11 +13,16 @@
   "name": "新篠津村議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
+  "detail": "村議会の案内と定例会・臨時会の活動ページを確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
   "source": "https://www.vill.shinshinotsu.hokkaido.jp/hotnews/category/40.html",
   "pages": 11,
   "tried": 11,
-  "checked": "2026-12-29T22:01:05+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.vill.shinshinotsu.hokkaido.jp/hotnews/detail/00003253.html",
+   "https://www.vill.shinshinotsu.hokkaido.jp/hotnews/detail/00000288.html"
+  ]
  },
  "01331": {
   "name": "松前町議会",
@@ -112,12 +117,18 @@
  "01361": {
   "name": "江差町議会",
   "area": "北海道",
-  "status": "limited",
-  "detail": "",
+  "status": "nohit",
+  "detail": "2023-09-07開催分の第3回定例会（第1号）の会議録PDF本文を確認。速報の表示なし。",
   "source": "https://www.hokkaido-esashi.jp/modules/chousei/category0020.html",
   "pages": 5,
   "tried": 5,
-  "checked": "2026-12-29T22:01:02+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 5,
+  "evidence": "https://www.hokkaido-esashi.jp/gikai/h24-honkaigi/honkaigiR5/kaigiroku/230907teireikai/230907teirei-total.pdf",
+  "seeds": [
+   "https://www.hokkaido-esashi.jp/modules/sitemap/index.html",
+   "https://www.hokkaido-esashi.jp/"
+  ]
  },
  "01362": {
   "name": "上ノ国町議会",
@@ -143,21 +154,31 @@
   "name": "乙部町議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.otobe.lg.jp/section/gikai/e0taal0000000v0r.html",
+  "detail": "乙部町議会の説明、傍聴案内と議会事務局を確認。会議録本文の公開先と速報版を特定できず。",
+  "source": "https://www.town.otobe.lg.jp/section/gikai/e0taal0000000v31.html",
   "pages": 5,
   "tried": 5,
-  "checked": "2026-12-29T22:00:58+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.town.otobe.lg.jp/section/gikai/e0taal0000000v0r.html",
+   "https://www.town.otobe.lg.jp/section/gikai/index.html"
+  ]
  },
  "01367": {
   "name": "奥尻町議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
+  "detail": "町議会の案内と分類一覧を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
   "source": "https://www.town.okushiri.lg.jp/hotnews/detail/00001537.html",
   "pages": 3,
   "tried": 3,
-  "checked": "2026-12-29T22:00:56+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.okushiri.lg.jp/hotnews/category/114.html",
+   "https://www.town.okushiri.lg.jp/"
+  ]
  },
  "01370": {
   "name": "今金町議会",
@@ -183,31 +204,34 @@
   "name": "島牧村議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
+  "detail": "村公式サイトを確認。会議録本文の公開先と速報版を特定できず。",
   "source": "https://www.vill.shimamaki.lg.jp/",
   "pages": 1,
   "tried": 1,
-  "checked": "2026-12-29T22:00:56+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 1
  },
  "01392": {
   "name": "寿都町議会",
   "area": "北海道",
-  "status": "limited",
-  "detail": "",
-  "source": "http://www.town.suttu.lg.jp/town/detail.php?id=150",
+  "status": "error",
+  "detail": "議会案内がHTTP 503。会議録本文と速報版の有無は判定できず。",
+  "source": "https://www.town.suttu.lg.jp/town/detail.php?id=150",
   "pages": 4,
   "tried": 6,
-  "checked": "2026-12-29T22:03:43+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 1
  },
  "01393": {
   "name": "黒松内町議会",
   "area": "北海道",
-  "status": "limited",
-  "detail": "",
-  "source": "http://kuromatsunai-news.sblo.jp/article/191684882.html",
+  "status": "error",
+  "detail": "旧案内ページは削除済みで、町公式サイトはHTTP 503。会議録本文と速報版の有無は判定できず。",
+  "source": "https://www.kuromatsunai.com/",
   "pages": 3,
   "tried": 5,
-  "checked": "2026-12-29T22:04:44+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 2
  },
  "01394": {
   "name": "蘭越町議会",
@@ -253,31 +277,46 @@
   "name": "喜茂別町議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
+  "detail": "議会の案内とサイトマップを確認。会議録本文の公開先と速報版を特定できず。",
   "source": "https://www.town.kimobetsu.hokkaido.jp/town/category/?category=47",
   "pages": 3,
   "tried": 3,
-  "checked": "2026-12-29T22:00:58+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.town.kimobetsu.hokkaido.jp/sitemap/",
+   "https://www.town.kimobetsu.hokkaido.jp/"
+  ]
  },
  "01399": {
   "name": "京極町議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town-kyogoku.jp/soshiki/5.html",
+  "detail": "町議会と事務局の案内を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
+  "source": "https://www.town-kyogoku.jp/soshiki/14/",
   "pages": 10,
   "tried": 10,
-  "checked": "2026-12-29T22:01:01+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town-kyogoku.jp/soshiki/5.html",
+   "https://www.town-kyogoku.jp/life/5/25/"
+  ]
  },
  "01400": {
   "name": "倶知安町議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.kutchan.hokkaido.jp/",
+  "detail": "町村の公式サイトに会議録検索へのリンクあり。外部検索の本文と速報版は未確認。関連ページはHTTP 503。",
+  "source": "https://www.town.kutchan.hokkaido.jp/gikai/",
   "pages": 4,
   "tried": 10,
-  "checked": "2026-12-29T22:01:01+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.kutchan.hokkaido.jp/",
+   "https://www.town.kutchan.hokkaido.jp/gikai/shikumi/"
+  ]
  },
  "01401": {
   "name": "共和町議会",
@@ -303,11 +342,16 @@
   "name": "泊村議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
+  "detail": "議会情報とサイトマップを確認。会議録本文の公開先と速報版を特定できず。",
   "source": "https://www.vill.tomari.hokkaido.jp/machizukuri/gikai/",
   "pages": 4,
   "tried": 4,
-  "checked": "2026-12-29T22:01:00+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.vill.tomari.hokkaido.jp/",
+   "https://www.vill.tomari.hokkaido.jp/sitemap/"
+  ]
  },
  "01404": {
   "name": "神恵内村議会",
@@ -362,12 +406,18 @@
  "01409": {
   "name": "赤井川村議会",
   "area": "北海道",
-  "status": "limited",
-  "detail": "",
+  "status": "nohit",
+  "detail": "2024-12-23開催分の第5回臨時会（第1日）の会議録PDF本文を確認。速報の表示なし。",
   "source": "https://www.akaigawa.com/events/%e7%ac%ac%ef%bc%94%e5%9b%9e%e8%b5%a4%e4%ba%95%e5%b7%9d%e6%9d%91%e8%ad%b0%e4%bc%9a%e5%ae%9a%e4%be%8b%e4%bc%9a-2-254-489-116-169.html/",
   "pages": 4,
   "tried": 4,
-  "checked": "2026-12-29T22:00:57+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "evidence": "https://www.akaigawa.com/manage/wp-content/uploads/2026/03/042a1d3e611a9a48af3d8c2d2da5e434.pdf",
+  "seeds": [
+   "https://www.akaigawa.com/",
+   "https://www.akaigawa.com/sitemap.html"
+  ]
  },
  "01423": {
   "name": "南幌町議会",
@@ -402,12 +452,18 @@
  "01427": {
   "name": "由仁町議会",
   "area": "北海道",
-  "status": "limited",
-  "detail": "",
+  "status": "nohit",
+  "detail": "2025-12-11開催分の第4回定例会（第1号）の会議録PDF本文を確認。速報の表示なし。",
   "source": "https://www.town.yuni.lg.jp/chosei/gikai",
   "pages": 8,
   "tried": 8,
-  "checked": "2026-12-29T22:01:00+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 5,
+  "evidence": "https://www.town.yuni.lg.jp/wp-content/uploads/2026/02/R07_%EF%BC%94%E5%AE%9A_01-1.pdf",
+  "seeds": [
+   "https://www.town.yuni.lg.jp/chosei/gikai/yunichogikai-gaiyo",
+   "https://www.town.yuni.lg.jp/newstopics/21845"
+  ]
  },
  "01428": {
   "name": "長沼町議会",
@@ -513,31 +569,46 @@
   "name": "鷹栖町議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
+  "detail": "一般質問の追跡記事と議会の案内を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
   "source": "https://www.town.takasu.hokkaido.jp/site/gikai/7754.html",
   "pages": 11,
   "tried": 11,
-  "checked": "2026-12-29T22:01:05+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.takasu.hokkaido.jp/life/4/18/",
+   "https://www.town.takasu.hokkaido.jp/life/4/18/54/"
+  ]
  },
  "01453": {
   "name": "東神楽町議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.higashikagura.lg.jp/c2_kurashi/shisetsu/gikai/",
+  "detail": "議会事務局と町議会の案内を確認。会議録本文の公開先と速報版を特定できず。過去資料は閲覧場所の案内。関連ページはHTTP 503。",
+  "source": "https://www.town.higashikagura.lg.jp/section/gikai/",
   "pages": 7,
   "tried": 7,
-  "checked": "2026-12-29T22:01:08+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.higashikagura.lg.jp/c2_kurashi/shisetsu/gikai/",
+   "https://www.town.higashikagura.lg.jp/docs/360.html"
+  ]
  },
  "01454": {
   "name": "当麻町議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
+  "detail": "一般質問と答弁のPDFを確認。本会議全体の会議録本文や速報版は特定できず。関連ページはHTTP 503。",
   "source": "https://www.town.tohma.hokkaido.jp/parliament/1428",
   "pages": 8,
   "tried": 8,
-  "checked": "2026-12-29T22:01:03+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 5,
+  "seeds": [
+   "https://www.town.tohma.hokkaido.jp/parliament",
+   "https://www.town.tohma.hokkaido.jp/contact/14"
+  ]
  },
  "01455": {
   "name": "比布町議会",
@@ -553,21 +624,31 @@
   "name": "愛別町議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.aibetsu.hokkaido.jp/08/01/13",
+  "detail": "町議会の案内と議会運営の説明を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
+  "source": "https://www.town.aibetsu.hokkaido.jp/05",
   "pages": 9,
   "tried": 9,
-  "checked": "2026-12-29T22:01:05+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.aibetsu.hokkaido.jp/08/01/13",
+   "https://www.town.aibetsu.hokkaido.jp/05/02/01"
+  ]
  },
  "01457": {
   "name": "上川町議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
+  "detail": "議会事務局、申請書と行政情報一覧を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
   "source": "https://www.town.hokkaido-kamikawa.lg.jp/section/gikai/index.html",
   "pages": 8,
   "tried": 8,
-  "checked": "2026-12-29T22:01:02+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.hokkaido-kamikawa.lg.jp/section/gikai/doc.html",
+   "https://www.town.hokkaido-kamikawa.lg.jp/category/gyosei/index.html"
+  ]
  },
  "01458": {
   "name": "東川町議会",
@@ -603,11 +684,16 @@
   "name": "中富良野町議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
+  "detail": "町議会の案内と一般質問のお知らせを確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
   "source": "https://www.town.nakafurano.lg.jp/hotnews/category/154.html",
   "pages": 10,
   "tried": 10,
-  "checked": "2026-12-29T22:01:08+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.nakafurano.lg.jp/hotnews/detail/00003825.html",
+   "https://www.town.nakafurano.lg.jp/hotnews/detail/00000138.html"
+  ]
  },
  "01462": {
   "name": "南富良野町議会",
@@ -673,21 +759,31 @@
   "name": "音威子府村議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
+  "detail": "議会事務局とサイトマップを確認。会議録本文の公開先と速報版を特定できず。",
   "source": "https://www.vill.otoineppu.hokkaido.jp/kakuka/gikaijimu/index.html",
   "pages": 10,
   "tried": 10,
-  "checked": "2026-12-29T22:01:09+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.vill.otoineppu.hokkaido.jp/kakuka/gikaijimu/",
+   "https://www.vill.otoineppu.hokkaido.jp/website/sitemap.html"
+  ]
  },
  "01471": {
   "name": "中川町議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.nakagawa.hokkaido.jp/section/gikaijimukyoku/t4bkpu000000014c.html",
+  "detail": "議会事務局と動画配信の案内を確認。会議録本文の公開先と速報版を特定できず。",
+  "source": "https://www.town.nakagawa.hokkaido.jp/section/gikaijimukyoku/index.html",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T22:01:06+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.town.nakagawa.hokkaido.jp/section/gikaijimukyoku/t4bkpu000000014c.html",
+   "https://www.town.nakagawa.hokkaido.jp/section/gikaijimukyoku/b02d3l0000000moq.html"
+  ]
  },
  "01472": {
   "name": "幌加内町議会",
@@ -703,11 +799,16 @@
   "name": "増毛町議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
+  "detail": "議会事務局の案内を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
   "source": "https://www.town.mashike.hokkaido.jp/division/gikai/index.html",
   "pages": 2,
   "tried": 2,
-  "checked": "2026-12-29T22:01:06+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.town.mashike.hokkaido.jp/",
+   "https://www.town.mashike.hokkaido.jp/division/gikai/gikaikosei.html"
+  ]
  },
  "01482": {
   "name": "小平町議会",
@@ -722,12 +823,13 @@
  "01483": {
   "name": "苫前町議会",
   "area": "北海道",
-  "status": "limited",
-  "detail": "",
-  "source": "http://www.town.tomamae.lg.jp/section/gikai/index.html",
+  "status": "error",
+  "detail": "議会事務局がHTTP 503。会議録本文と速報版の有無は判定できず。",
+  "source": "https://www.town.tomamae.lg.jp/section/gikai/index.html",
   "pages": 3,
   "tried": 5,
-  "checked": "2026-12-29T22:03:44+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 1
  },
  "01484": {
   "name": "羽幌町議会",
@@ -812,12 +914,18 @@
  "01516": {
   "name": "豊富町議会",
   "area": "北海道",
-  "status": "limited",
-  "detail": "",
+  "status": "nohit",
+  "detail": "2024-09-09開催分の第3回定例会（9月9日）の会議録PDF本文を確認。速報の表示なし。",
   "source": "https://www.town.toyotomi.hokkaido.jp/section/gikaijimukyoku/index.html",
   "pages": 10,
   "tried": 10,
-  "checked": "2026-12-29T22:01:10+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 5,
+  "evidence": "https://www.town.toyotomi.hokkaido.jp/section/gikaijimukyoku/ufvuj5000000101a-att/vvrb7v0000000lbj.pdf",
+  "seeds": [
+   "https://www.town.toyotomi.hokkaido.jp/section/gikaijimukyoku/a7cug60000000f1h.html",
+   "https://www.town.toyotomi.hokkaido.jp/section/gikaijimukyoku/doc.html"
+  ]
  },
  "01517": {
   "name": "礼文町議会",
@@ -833,11 +941,16 @@
   "name": "利尻町議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
+  "detail": "町議会の案内を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
   "source": "https://rishiri-town.jp/%e7%94%ba%e8%ad%b0%e4%bc%9a/",
   "pages": 2,
   "tried": 5,
-  "checked": "2026-12-29T22:09:28+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://rishiri-town.jp/",
+   "https://rishiri-town.jp/%E7%94%BA%E8%AD%B0%E4%BC%9A/"
+  ]
  },
  "01519": {
   "name": "利尻富士町議会",
@@ -883,11 +996,15 @@
   "name": "斜里町議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.shari.hokkaido.jp/",
+  "detail": "町政情報と公式トップページを確認。会議録本文の公開先と速報版を特定できず。",
+  "source": "https://www.town.shari.hokkaido.jp/choseijoho/index.html",
   "pages": 3,
   "tried": 3,
-  "checked": "2026-12-29T22:01:09+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.town.shari.hokkaido.jp/"
+  ]
  },
  "01546": {
   "name": "清里町議会",
@@ -1043,11 +1160,16 @@
   "name": "厚真町議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.atsuma.lg.jp/life/5/35/",
+  "detail": "過去の台帳には外部検索の案内あり。今回の公式サイト再確認では会議録本文と速報版を確認できず。関連ページはHTTP 503。",
+  "source": "https://www.town.atsuma.lg.jp/life/5/35/123/",
   "pages": 8,
   "tried": 11,
-  "checked": "2026-12-29T22:01:15+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.atsuma.lg.jp/life/5/35/",
+   "https://www.town.atsuma.lg.jp/soshiki/9/"
+  ]
  },
  "01584": {
   "name": "洞爺湖町議会",
@@ -1122,22 +1244,28 @@
  "01608": {
   "name": "様似町議会",
   "area": "北海道",
-  "status": "limited",
-  "detail": "",
-  "source": "http://www.samani.jp/news/section10/",
+  "status": "error",
+  "detail": "議会関係ページがHTTP 503。会議録本文と速報版の有無は判定できず。",
+  "source": "https://www.samani.jp/news/section10/",
   "pages": 4,
   "tried": 6,
-  "checked": "2026-12-29T22:03:42+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 1
  },
  "01609": {
   "name": "えりも町議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.erimo.lg.jp/section/gikai/doc.html",
+  "detail": "えりも町議会の案内と議会事務局申請書一覧を確認。会議録本文の公開先と速報版を特定できず。",
+  "source": "https://www.town.erimo.lg.jp/section/gikai/index.html",
   "pages": 8,
   "tried": 8,
-  "checked": "2026-12-29T22:01:11+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.town.erimo.lg.jp/section/gikai/doc.html",
+   "https://www.town.erimo.lg.jp/section/gikai/copy_of_tayori.html"
+  ]
  },
  "01610": {
   "name": "新ひだか町議会",
@@ -1147,7 +1275,8 @@
   "source": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T21:58:13+09:00"
+  "checked": "2026-12-29T21:58:13+09:00",
+  "seeds": []
  },
  "01631": {
   "name": "音更町議会",
@@ -1257,7 +1386,15 @@
   "source": "https://www.town.hiroo.lg.jp/gikai/gikaikaigiroku/gikaikaigiroku_r07/",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T21:58:15+09:00"
+  "checked": "2026-12-29T21:58:15+09:00",
+  "guidance": [
+   {
+    "type": "定例会・臨時会・予算審査特別委員会・決算審査特別委員会",
+    "draft": "",
+    "formal": "閉会後約2～3か月",
+    "url": "https://www.town.hiroo.lg.jp/gikai/gikaikaigiroku/"
+   }
+  ]
  },
  "01643": {
   "name": "幕別町議会",
@@ -1267,7 +1404,15 @@
   "source": "https://www.town.makubetsu.lg.jp/gikai/hongikai/gikaikaigiroku/1896.html",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T21:58:16+09:00"
+  "checked": "2026-12-29T21:58:16+09:00",
+  "guidance": [
+   {
+    "type": "定例会・臨時会",
+    "draft": "",
+    "formal": "約3～4か月後",
+    "url": "https://www.town.makubetsu.lg.jp/gikai/hongikai/gikaikaigiroku/1898.html"
+   }
+  ]
  },
  "01644": {
   "name": "池田町議会",
@@ -1373,11 +1518,16 @@
   "name": "弟子屈町議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.teshikaga.hokkaido.jp/kurashi/machizukurijoho/teshikagachogikai/gikaidouga/index.html",
+  "detail": "町議会の案内と議会動画を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
+  "source": "https://www.town.teshikaga.hokkaido.jp/kurashi/machizukurijoho/teshikagachogikai/index.html",
   "pages": 9,
   "tried": 9,
-  "checked": "2026-12-29T22:01:12+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.teshikaga.hokkaido.jp/kurashi/machizukurijoho/teshikagachogikai/gikaidouga/index.html",
+   "https://www.town.teshikaga.hokkaido.jp/kurashi/soshikiichiran/gikaijimukyoku/1/tyougikaitte/905.html"
+  ]
  },
  "01667": {
   "name": "鶴居村議会",
@@ -1393,11 +1543,16 @@
   "name": "白糠町議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
+  "detail": "議会の案内と定例会一般質問の掲載情報を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
   "source": "https://www.town.shiranuka.lg.jp/gyosei/category/nfml630000000de2.html",
   "pages": 7,
   "tried": 7,
-  "checked": "2026-12-29T22:01:18+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.shiranuka.lg.jp/section/gikai/h8v21a000000s152.html",
+   "https://www.town.shiranuka.lg.jp/section/gikai/qvum4j0000000e9f.html"
+  ]
  },
  "01691": {
   "name": "別海町議会",
@@ -1413,11 +1568,16 @@
   "name": "中標津町議会",
   "area": "北海道",
   "status": "limited",
-  "detail": "",
+  "detail": "一般質問と答弁のPDFを確認。本会議全体の会議録本文や速報版は特定できず。関連ページはHTTP 503。",
   "source": "https://www.nakashibetsu.jp/gikai/",
   "pages": 9,
   "tried": 9,
-  "checked": "2026-12-29T22:01:15+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 5,
+  "seeds": [
+   "https://www.nakashibetsu.jp/gikai/about/",
+   "https://www.nakashibetsu.jp/gikai/mieruka/"
+  ]
  },
  "01693": {
   "name": "標津町議会",
@@ -1473,11 +1633,16 @@
   "name": "外ヶ浜町議会",
   "area": "青森県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.sotogahama.lg.jp/reiki_int/reiki_honbun/r116RG00000433.html",
+  "detail": "町議会の案内と事務局設置条例を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
+  "source": "https://www.town.sotogahama.lg.jp/gyosei/gikai/",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T22:01:15+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.sotogahama.lg.jp/reiki_int/reiki_honbun/r116RG00000433.html",
+   "https://www.town.sotogahama.lg.jp/gyosei/gikai/index.html"
+  ]
  },
  "02321": {
   "name": "鰺ヶ沢町議会",
@@ -1493,21 +1658,31 @@
   "name": "深浦町議会",
   "area": "青森県",
   "status": "limited",
-  "detail": "",
+  "detail": "町議会の案内と定例会の開催情報を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
   "source": "https://www.town.fukaura.lg.jp/category/bunya/gikai/",
   "pages": 10,
   "tried": 10,
-  "checked": "2026-12-29T22:01:14+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.fukaura.lg.jp/doc/2026122100051/",
+   "https://www.town.fukaura.lg.jp/soshiki/gikai/"
+  ]
  },
  "02343": {
   "name": "西目屋村議会",
   "area": "青森県",
   "status": "limited",
-  "detail": "",
+  "detail": "村議会の案内とサイトマップを確認。会議録本文の公開先と速報版を特定できず。",
   "source": "https://www.nishimeya.jp/sonseijoho/songikai/index.html",
   "pages": 5,
   "tried": 5,
-  "checked": "2026-12-29T22:01:16+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.nishimeya.jp/sitemap.html",
+   "https://www.nishimeya.jp/"
+  ]
  },
  "02361": {
   "name": "藤崎町議会",
@@ -1553,11 +1728,16 @@
   "name": "鶴田町議会",
   "area": "青森県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.tsuruta.lg.jp/info/post-1350.html",
+  "detail": "町議会の案内と動画配信の説明を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
+  "source": "https://www.town.tsuruta.lg.jp/syoukai/syoukai-gikai/index.html",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T22:01:18+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.tsuruta.lg.jp/info/post-1350.html",
+   "https://www.town.tsuruta.lg.jp/syoukai/syoukai-gikai/shikumi.html"
+  ]
  },
  "02387": {
   "name": "中泊町議会",
@@ -1643,31 +1823,41 @@
   "name": "大間町議会",
   "area": "青森県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.ooma.lg.jp/organization/gikaijimukyoku/news/2026-0427-1426-38.html",
+  "detail": "議会事務局と傍聴の案内を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
+  "source": "https://www.town.ooma.lg.jp/organization/gikaijimukyoku/",
   "pages": 8,
   "tried": 8,
-  "checked": "2026-12-29T22:01:14+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.town.ooma.lg.jp/organization/gikaijimukyoku/news/2026-0427-1426-38.html",
+   "https://www.town.ooma.lg.jp/organization/gikaisoshiki/gikai_list.html"
+  ]
  },
  "02424": {
   "name": "東通村議会",
   "area": "青森県",
-  "status": "limited",
-  "detail": "",
-  "source": "http://www.vill.higashidoori.lg.jp/gikai/page500010.html",
+  "status": "error",
+  "detail": "役場サイトに接続できず。会議録本文と速報版の有無は判定できず。",
+  "source": "https://www.vill.higashidoori.lg.jp/gikai/page500010.html",
   "pages": 3,
   "tried": 5,
-  "checked": "2026-12-29T22:04:00+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 2,
+  "seeds": [
+   "https://www.vill.higashidoori.lg.jp/"
+  ]
  },
  "02425": {
   "name": "風間浦村議会",
   "area": "青森県",
   "status": "limited",
-  "detail": "",
+  "detail": "村公式サイトを確認。会議録本文の公開先と速報版を特定できず。過去資料は閲覧場所の案内。",
   "source": "https://www.kazamaura.jp/",
   "pages": 1,
   "tried": 1,
-  "checked": "2026-12-29T22:01:15+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 1
  },
  "02426": {
   "name": "佐井村議会",
@@ -1792,12 +1982,18 @@
  "03366": {
   "name": "西和賀町議会",
   "area": "岩手県",
-  "status": "limited",
-  "detail": "",
+  "status": "nohit",
+  "detail": "2023-12-13開催分の第6回定例会（12月13日）の会議録PDF本文を確認。速報の表示なし。",
   "source": "https://www.town.nishiwaga.lg.jp/chogikai/index.html",
   "pages": 7,
   "tried": 7,
-  "checked": "2026-12-29T22:01:17+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 5,
+  "evidence": "https://www.town.nishiwaga.lg.jp/material/files/group/16/231213.pdf",
+  "seeds": [
+   "https://www.town.nishiwaga.lg.jp/chogikai/4/index.html",
+   "https://www.town.nishiwaga.lg.jp/chogikai/5/index.html"
+  ]
  },
  "03381": {
   "name": "金ケ崎町議会",
@@ -1923,11 +2119,16 @@
   "name": "一戸町議会",
   "area": "岩手県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.ichinohe.iwate.jp/gyoseijoho/2/1405.html",
+  "detail": "町村の公式サイトに会議録検索へのリンクあり。外部検索の本文と速報版は未確認。関連ページはHTTP 503。",
+  "source": "https://www.town.ichinohe.iwate.jp/gyoseijoho/2/index.html",
   "pages": 7,
   "tried": 11,
-  "checked": "2026-12-29T22:01:24+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.ichinohe.iwate.jp/gyoseijoho/2/1405.html",
+   "https://www.town.ichinohe.iwate.jp/gyoseijoho/4701.html"
+  ]
  },
  "04301": {
   "name": "蔵王町議会",
@@ -1963,11 +2164,16 @@
   "name": "村田町議会",
   "area": "宮城県",
   "status": "limited",
-  "detail": "",
+  "detail": "町公式ホームページと産業情報を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
   "source": "https://www.town.murata.miyagi.jp/",
   "pages": 7,
   "tried": 7,
-  "checked": "2026-12-29T22:01:17+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.murata.miyagi.jp/cyosei/gikai/index.html",
+   "https://www.town.murata.miyagi.jp/cyosei/gikai/gikai_shikunmi/index.html"
+  ]
  },
  "04323": {
   "name": "柴田町議会",
@@ -1977,7 +2183,12 @@
   "source": "https://www.town.shibata.miyagi.jp/index.cfm/82,45463,169,297,html",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T21:58:35+09:00"
+  "checked": "2026-12-29T21:58:35+09:00",
+  "seeds": [
+   "https://www.town.shibata.miyagi.jp/index.cfm/82,0,169,297,html",
+   "https://www.town.shibata.miyagi.jp/index.cfm/82,0,169,html",
+   "https://www.town.shibata.miyagi.jp/sections/index.cfm?footer=46"
+  ]
  },
  "04324": {
   "name": "川崎町議会",
@@ -1993,11 +2204,16 @@
   "name": "丸森町議会",
   "area": "宮城県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.marumori.miyagi.jp/detail.php?content=954",
+  "detail": "議会事務局の案内と中継情報を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
+  "source": "https://www.town.marumori.miyagi.jp/town/category/?category=57",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T22:01:16+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.marumori.miyagi.jp/detail.php?content=954",
+   "https://www.town.marumori.miyagi.jp/town/detail.php?content=451"
+  ]
  },
  "04361": {
   "name": "亘理町議会",
@@ -2213,11 +2429,16 @@
   "name": "井川町議会",
   "area": "秋田県",
   "status": "limited",
-  "detail": "",
+  "detail": "議会と事務局の案内を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
   "source": "https://www.town.ikawa.akita.jp/life/6/26/",
   "pages": 7,
   "tried": 7,
-  "checked": "2026-12-29T22:01:25+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.ikawa.akita.jp/life/6/26/98/",
+   "https://www.town.ikawa.akita.jp/soshiki/2/"
+  ]
  },
  "05368": {
   "name": "大潟村議会",
@@ -2253,21 +2474,31 @@
   "name": "東成瀬村議会",
   "area": "秋田県",
   "status": "limited",
-  "detail": "",
+  "detail": "村議会の案内と定例会の一般質問・開会ページを確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
   "source": "https://vill.higashinaruse.lg.jp/category/villager/village_government/gikai/",
   "pages": 8,
   "tried": 8,
-  "checked": "2026-12-29T22:01:18+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://vill.higashinaruse.lg.jp/villager/village_government/gikai/kaiginitteigian/post-38550/",
+   "https://vill.higashinaruse.lg.jp/villager/news/post-33457/"
+  ]
  },
  "06301": {
   "name": "山辺町議会",
   "area": "山形県",
   "status": "limited",
-  "detail": "",
+  "detail": "町議会の案内と定例会の録画ページを確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
   "source": "https://www.town.yamanobe.yamagata.jp/site/gikai/",
   "pages": 9,
   "tried": 9,
-  "checked": "2026-12-29T22:01:19+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.town.yamanobe.yamagata.jp/site/gikai/20261001.html",
+   "https://www.town.yamanobe.yamagata.jp/site/gikai/20260623.html"
+  ]
  },
  "06302": {
   "name": "中山町議会",
@@ -2303,11 +2534,16 @@
   "name": "朝日町議会",
   "area": "山形県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.asahi.yamagata.jp/portal/administration/asahimachigikai/gikaichukei/index.html",
+  "detail": "町議会と議会中継の案内を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
+  "source": "https://www.town.asahi.yamagata.jp/portal/administration/asahimachigikai/index.html",
   "pages": 11,
   "tried": 11,
-  "checked": "2026-12-29T22:01:23+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.asahi.yamagata.jp/portal/administration/asahimachigikai/gikaichukei/index.html",
+   "https://www.town.asahi.yamagata.jp/portal/administration/asahimachigikai/gikainoaramashi/3099.html"
+  ]
  },
  "06324": {
   "name": "大江町議会",
@@ -2383,11 +2619,16 @@
   "name": "鮭川村議会",
   "area": "山形県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.vill.sakegawa.yamagata.jp/topics/1785",
+  "detail": "村議会の概要と定例会の開催情報を確認。会議録本文の公開先と速報版を特定できず。",
+  "source": "https://www.vill.sakegawa.yamagata.jp/council/",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T22:01:21+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.vill.sakegawa.yamagata.jp/topics/1785",
+   "https://www.vill.sakegawa.yamagata.jp/council/gikai-gaiyo/"
+  ]
  },
  "06367": {
   "name": "戸沢村議会",
@@ -2497,7 +2738,11 @@
   "source": "https://www.town.kunimi.fukushima.jp/site/gikai/7559.html",
   "pages": 4,
   "tried": 6,
-  "checked": "2026-12-29T21:58:50+09:00"
+  "checked": "2026-12-29T21:58:50+09:00",
+  "seeds": [
+   "https://www.town.kunimi.fukushima.jp/life/5/25/101/",
+   "https://www.town.kunimi.fukushima.jp/site/gikai/"
+  ]
  },
  "07308": {
   "name": "川俣町議会",
@@ -2553,11 +2798,16 @@
   "name": "檜枝岐村議会",
   "area": "福島県",
   "status": "limited",
-  "detail": "",
+  "detail": "村役場の公式サイトとサイトマップを確認。会議録本文の公開先と速報版を特定できず。",
   "source": "https://www.vill.hinoemata.lg.jp/",
   "pages": 4,
   "tried": 4,
-  "checked": "2026-12-29T22:01:18+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.vill.hinoemata.lg.jp/sitemap.html",
+   "https://www.vill.hinoemata.lg.jp/kyoiku/"
+  ]
  },
  "07367": {
   "name": "只見町議会",
@@ -2583,11 +2833,16 @@
   "name": "北塩原村議会",
   "area": "福島県",
   "status": "limited",
-  "detail": "",
+  "detail": "インターネット中継のライブ配信・録画日程を確認。会議録本文の公開先と速報版を特定できず。",
   "source": "https://www.kensakusystem.jp/kitashiobara-vod/index.html",
   "pages": 3,
   "tried": 3,
-  "checked": "2026-12-29T22:01:18+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.kensakusystem.jp/kitashiobara-vod/live/index.html",
+   "https://www.kensakusystem.jp/kitashiobara-vod/schedule/index.html"
+  ]
  },
  "07405": {
   "name": "西会津町議会",
@@ -2607,7 +2862,15 @@
   "source": "https://www.town.bandai.fukushima.jp/site/gikai/teieri-record.html",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T21:58:52+09:00"
+  "checked": "2026-12-29T21:58:52+09:00",
+  "guidance": [
+   {
+    "type": "定例会",
+    "draft": "",
+    "formal": "閉会後約2～3か月",
+    "url": "https://www.town.bandai.fukushima.jp/site/gikai/teieri-record.html"
+   }
+  ]
  },
  "07408": {
   "name": "猪苗代町議会",
@@ -2633,11 +2896,16 @@
   "name": "湯川村議会",
   "area": "福島県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.vill.yugawa.fukushima.jp/site/yugawa-gikai/gikai-chukei.html",
+  "detail": "村議会の案内と議会中継を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
+  "source": "https://www.vill.yugawa.fukushima.jp/site/yugawa-gikai/",
   "pages": 12,
   "tried": 13,
-  "checked": "2026-12-29T22:01:26+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.vill.yugawa.fukushima.jp/site/yugawa-gikai/gikai-chukei.html",
+   "https://www.vill.yugawa.fukushima.jp/site/yugawa-gikai/list2.html"
+  ]
  },
  "07423": {
   "name": "柳津町議会",
@@ -2673,11 +2941,15 @@
   "name": "昭和村議会",
   "area": "福島県",
   "status": "limited",
-  "detail": "",
+  "detail": "村公式サイトを確認。会議録本文の公開先と速報版を特定できず。過去資料は閲覧場所の案内。",
   "source": "https://www.vill.showa.fukushima.jp/",
   "pages": 2,
   "tried": 2,
-  "checked": "2026-12-29T22:01:23+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 2,
+  "seeds": [
+   "https://www.vill.showa.fukushima.jp/news/7915/"
+  ]
  },
  "07447": {
   "name": "会津美里町議会",
@@ -2717,7 +2989,15 @@
   "source": "https://www.vill-nakajima.jp/page/page000722.html",
   "pages": 4,
   "tried": 6,
-  "checked": "2026-12-29T21:58:57+09:00"
+  "checked": "2026-12-29T21:58:57+09:00",
+  "guidance": [
+   {
+    "type": "本会議",
+    "draft": "",
+    "formal": "本会議終了後約3か月",
+    "url": "https://www.vill-nakajima.jp/page/page000726.html"
+   }
+  ]
  },
  "07466": {
   "name": "矢吹町議会",
@@ -2883,11 +3163,16 @@
   "name": "大熊町議会",
   "area": "福島県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.okuma.fukushima.jp/site/gikai/34017.html",
+  "detail": "大熊町議会の案内と録画中継を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
+  "source": "https://www.town.okuma.fukushima.jp/site/gikai/",
   "pages": 10,
   "tried": 10,
-  "checked": "2026-12-29T22:01:23+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.okuma.fukushima.jp/site/gikai/34017.html",
+   "https://www.town.okuma.fukushima.jp/soshiki/gikai/"
+  ]
  },
  "07546": {
   "name": "双葉町議会",
@@ -2913,21 +3198,32 @@
   "name": "葛尾村議会",
   "area": "福島県",
   "status": "limited",
-  "detail": "",
+  "detail": "村議会と議会事務局の案内を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
   "source": "https://www.katsurao.org/site/gikai/",
   "pages": 9,
   "tried": 9,
-  "checked": "2026-12-29T22:01:21+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.katsurao.org/soshiki/7/",
+   "https://www.katsurao.org/site/gikai/teirei-kekka0812.html"
+  ]
  },
  "07561": {
   "name": "新地町議会",
   "area": "福島県",
-  "status": "limited",
-  "detail": "",
+  "status": "nohit",
+  "detail": "町が案内する会議録サイトと3月定例会PDFを確認。速報の表示なし。会議録サイトは町議会の公式記録ではない旨を明記。",
   "source": "https://www.shinchi-town.jp/site/gikai/list8-166.html",
   "pages": 9,
   "tried": 10,
-  "checked": "2026-12-29T22:01:24+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 5,
+  "evidence": "https://shinchi-k.k-quick.net/index.html",
+  "seeds": [
+   "https://www.shinchi-town.jp/site/gikai/",
+   "https://www.shinchi-town.jp/site/gikai/list3-10.html"
+  ]
  },
  "07564": {
   "name": "飯舘村議会",
@@ -3032,12 +3328,14 @@
  "08542": {
   "name": "五霞町議会",
   "area": "茨城県",
-  "status": "limited",
-  "detail": "",
+  "status": "nohit",
+  "detail": "2025-12-05開催分の第4回定例会（第2号）の会議録PDF本文を確認。速報の表示なし。",
   "source": "https://www.town.goka.lg.jp/",
   "pages": 1,
   "tried": 1,
-  "checked": "2026-12-29T21:58:59+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 2,
+  "evidence": "https://www.town.goka.lg.jp/data/doc/1770009974_doc_88_1.pdf"
  },
  "08546": {
   "name": "境町議会",
@@ -3193,21 +3491,31 @@
   "name": "上野村議会",
   "area": "群馬県",
   "status": "limited",
-  "detail": "",
+  "detail": "村議会の案内とサイトマップを確認。会議録本文の公開先と速報版を特定できず。",
   "source": "https://www.uenomura.jp/admin/politics/gikai/",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T22:01:27+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.uenomura.jp/admin/politics/gikai/index.html",
+   "https://www.uenomura.jp/sitemap.html"
+  ]
  },
  "10367": {
   "name": "神流町議会",
   "area": "群馬県",
   "status": "limited",
-  "detail": "",
+  "detail": "町議会と一般質問の案内を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
   "source": "https://www.town.kanna.gunma.jp/gyouseijouhou/kannatyougikai/index.html",
   "pages": 8,
   "tried": 8,
-  "checked": "2026-12-29T22:01:30+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.kanna.gunma.jp/gyouseijouhou/kannatyougikai/993.html",
+   "https://www.town.kanna.gunma.jp/soshiki/somuka_gikaijimukyoku/9/index.html"
+  ]
  },
  "10382": {
   "name": "下仁田町議会",
@@ -3223,11 +3531,16 @@
   "name": "南牧村議会",
   "area": "群馬県",
   "status": "limited",
-  "detail": "",
-  "source": "https://nanmoku.ne.jp/sonsei/gaiyou/assembly_secretariat/",
+  "detail": "村議会、事務局及び議会運営状況を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
+  "source": "https://nanmoku.ne.jp/sonsei/gikai/",
   "pages": 8,
   "tried": 8,
-  "checked": "2026-12-29T22:01:33+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://nanmoku.ne.jp/sonsei/gaiyou/assembly_secretariat/",
+   "https://nanmoku.ne.jp/sonsei/gikai/assembly_management_status/"
+  ]
  },
  "10384": {
   "name": "甘楽町議会",
@@ -3383,11 +3696,16 @@
   "name": "大泉町議会",
   "area": "群馬県",
   "status": "limited",
-  "detail": "",
+  "detail": "町村の公式サイトに会議録検索へのリンクあり。外部検索の本文と速報版は未確認。関連ページはHTTP 503。",
   "source": "https://www.town.oizumi.gunma.jp/g001/index.html",
   "pages": 8,
   "tried": 13,
-  "checked": "2026-12-29T22:01:31+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.oizumi.gunma.jp/g001/li/020/index.html",
+   "https://www.town.oizumi.gunma.jp/index.html"
+  ]
  },
  "10525": {
   "name": "邑楽町議会",
@@ -3403,11 +3721,16 @@
   "name": "伊奈町議会",
   "area": "埼玉県",
   "status": "limited",
-  "detail": "",
+  "detail": "過去の台帳には外部検索の案内あり。今回の公式サイト再確認では会議録本文と速報版を確認できず。関連ページはHTTP 503。",
   "source": "https://www.town.saitama-ina.lg.jp/0000007003.html",
   "pages": 6,
   "tried": 9,
-  "checked": "2026-12-29T22:01:27+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.saitama-ina.lg.jp/0000002639.html",
+   "https://www.town.saitama-ina.lg.jp/0000005010.html"
+  ]
  },
  "11324": {
   "name": "三芳町議会",
@@ -3553,11 +3876,16 @@
   "name": "東秩父村議会",
   "area": "埼玉県",
   "status": "limited",
-  "detail": "",
+  "detail": "町村の公式サイトに会議録検索へのリンクあり。外部検索の本文と速報版は未確認。関連ページはHTTP 503。",
   "source": "https://www.vill.higashichichibu.saitama.jp/site/gikai/",
   "pages": 7,
   "tried": 13,
-  "checked": "2026-12-29T22:01:32+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.vill.higashichichibu.saitama.jp/soshiki/10/",
+   "https://www.vill.higashichichibu.saitama.jp/life/5/25/"
+  ]
  },
  "11381": {
   "name": "美里町議会",
@@ -3817,7 +4145,10 @@
   "source": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.html",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T21:59:30+09:00"
+  "checked": "2026-12-29T21:59:30+09:00",
+  "seeds": [
+   "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/kaigiroku.html"
+  ]
  },
  "13112": {
   "name": "世田谷区議会",
@@ -3827,7 +4158,12 @@
   "source": "https://www.city.setagaya.lg.jp/02030/29172.html",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T21:59:31+09:00"
+  "checked": "2026-12-29T21:59:31+09:00",
+  "seeds": [
+   "https://www.city.setagaya.lg.jp/02030/10106.html",
+   "https://www.city.setagaya.lg.jp/gikai/kaigiroku/11608.html",
+   "https://www.city.setagaya.lg.jp/gikai/index.html"
+  ]
  },
  "13115": {
   "name": "杉並区議会",
@@ -3867,7 +4203,26 @@
   "source": "https://www.city.musashino.lg.jp/shigikai/kaigi_kekka/1001445.html",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T21:59:32+09:00"
+  "checked": "2026-12-29T21:59:32+09:00",
+  "guidance": [
+   {
+    "type": "常任委員会・特別委員会",
+    "draft": "会議後約1か月",
+    "formal": "会議後約2か月",
+    "url": "https://www.city.musashino.lg.jp/shigikai/kaigi_kekka/1001445.html"
+   },
+   {
+    "type": "本会議・全員協議会・請願や陳情が付託された議会運営委員会",
+    "draft": "",
+    "formal": "会議終了後約2か月",
+    "url": "https://www.city.musashino.lg.jp/shigikai/kaigi_kekka/1001445.html"
+   }
+  ],
+  "seeds": [
+   "https://www.city.musashino.lg.jp/shigikai/",
+   "https://www.city.musashino.lg.jp/shigikai/index.html",
+   "https://www.city.musashino.lg.jp/shigikai/shokai/1001109.html"
+  ]
  },
  "13204": {
   "name": "三鷹市議会",
@@ -3877,7 +4232,20 @@
   "source": "https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T21:59:33+09:00"
+  "checked": "2026-12-29T21:59:33+09:00",
+  "guidance": [
+   {
+    "type": "常任委員会・特別委員会",
+    "draft": "会議後約1か月",
+    "formal": "会議後約5か月",
+    "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html"
+   }
+  ],
+  "seeds": [
+   "https://www.gikai.city.mitaka.tokyo.jp/reference/reference.html",
+   "https://www.gikai.city.mitaka.tokyo.jp/reference/",
+   "https://www.gikai.city.mitaka.tokyo.jp/reference/index.html"
+  ]
  },
  "13205": {
   "name": "青梅市議会",
@@ -3897,7 +4265,25 @@
   "source": "https://www.city.fuchu.tokyo.jp/gikai/shingi/index.html",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T21:59:34+09:00"
+  "checked": "2026-12-29T21:59:34+09:00",
+  "guidance": [
+   {
+    "type": "本会議・常任委員会・特別委員会（予算・決算を除く）",
+    "draft": "",
+    "formal": "定例会または臨時会の閉会後約40日",
+    "url": "https://www.city.fuchu.tokyo.dbsr.jp/"
+   },
+   {
+    "type": "予算特別委員会・決算特別委員会",
+    "draft": "",
+    "formal": "定例会または臨時会の閉会後約100日",
+    "url": "https://www.city.fuchu.tokyo.dbsr.jp/"
+   }
+  ],
+  "seeds": [
+   "https://www.city.fuchu.tokyo.jp/faq/shisei/sigikai/gikai16.html",
+   "https://www.city.fuchu.tokyo.jp/faq/shisei/sigikai/gikai15.html"
+  ]
  },
  "13207": {
   "name": "昭島市議会",
@@ -3937,7 +4323,25 @@
   "source": "https://www.city.koganei.tokyo.dbsr.jp/100000?Template=search-draft",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T21:59:34+09:00"
+  "checked": "2026-12-29T21:59:34+09:00",
+  "guidance": [
+   {
+    "type": "本会議・委員会等",
+    "draft": "定例会終了後約1か月半から校正終了まで",
+    "formal": "",
+    "url": "https://www.city.koganei.lg.jp/shisei/gikaijimukyoku/teireirinji/kaigirokukensaku.html"
+   },
+   {
+    "type": "本会議・委員会等",
+    "draft": "",
+    "formal": "次回定例会初日までが目安",
+    "url": "https://www.city.koganei.tokyo.dbsr.jp/100000?Template=search-draft"
+   }
+  ],
+  "seeds": [
+   "https://www.city.koganei.tokyo.dbsr.jp/",
+   "https://www.city.koganei.tokyo.dbsr.jp/100000?Template=search-library"
+  ]
  },
  "13211": {
   "name": "小平市議会",
@@ -3963,11 +4367,12 @@
   "name": "東村山市議会",
   "area": "東京都",
   "status": "error",
-  "detail": "",
+  "detail": "市公式の会議録PDFがHTTP 403。議員の紹介記事は収録対象外。",
   "source": "https://www.city.higashimurayama.tokyo.jp/gikai/gikaijoho/kensaku/",
   "pages": 0,
   "tried": 2,
-  "checked": "2026-12-29T21:59:28+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 1
  },
  "13214": {
   "name": "国分寺市議会",
@@ -4037,7 +4442,21 @@
   "source": "https://www.city.higashikurume.tokyo.dbsr.jp/",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T21:59:39+09:00"
+  "checked": "2026-12-29T21:59:39+09:00",
+  "guidance": [
+   {
+    "type": "本会議・議会運営委員会・常任委員会・予算特別委員会（第1回定例会を除く）",
+    "draft": "",
+    "formal": "次回定例会本会議初日の約2週間前にPDFを公開、約1週間前に検索システムに掲載",
+    "url": "https://www.city.higashikurume.lg.jp/gikai/kaigi/1004084.html"
+   },
+   {
+    "type": "決算特別委員会・第1回定例会の予算特別委員会",
+    "draft": "",
+    "formal": "次回定例会本会議初日の約1週間前にPDFを公開、同初日に検索システムに掲載",
+    "url": "https://www.city.higashikurume.lg.jp/gikai/kaigi/1004084.html"
+   }
+  ]
  },
  "13223": {
   "name": "武蔵村山市議会",
@@ -4077,7 +4496,15 @@
   "source": "https://www.city.hamura.tokyo.dbsr.jp/",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T21:59:37+09:00"
+  "checked": "2026-12-29T21:59:37+09:00",
+  "guidance": [
+   {
+    "type": "本会議・委員会",
+    "draft": "",
+    "formal": "原則、議会閉会から2か月後",
+    "url": "https://www.city.hamura.tokyo.jp/0000002394.html"
+   }
+  ]
  },
  "13228": {
   "name": "あきる野市議会",
@@ -4097,7 +4524,15 @@
   "source": "https://www.city.nishitokyo.tokyo.dbsr.jp/",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T21:59:39+09:00"
+  "checked": "2026-12-29T21:59:39+09:00",
+  "guidance": [
+   {
+    "type": "市議会会議録",
+    "draft": "",
+    "formal": "議会終了後約3か月",
+    "url": "https://www.city.nishitokyo.lg.jp/sigikai/kaigiroku/kaigiroku.html"
+   }
+  ]
  },
  "13303": {
   "name": "瑞穂町議会",
@@ -4143,11 +4578,16 @@
   "name": "大島町議会",
   "area": "東京都",
   "status": "limited",
-  "detail": "",
+  "detail": "一般質問と答弁のPDFを確認。本会議全体の会議録本文や速報版は特定できず。関連ページはHTTP 503。",
   "source": "https://www.town.oshima.tokyo.jp/soshiki/gikaijim/",
   "pages": 9,
   "tried": 9,
-  "checked": "2026-12-29T22:01:28+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 5,
+  "seeds": [
+   "https://www.town.oshima.tokyo.jp/life/4/27/",
+   "https://www.town.oshima.tokyo.jp/life/4/27/83/"
+  ]
  },
  "13362": {
   "name": "利島村議会",
@@ -4183,21 +4623,31 @@
   "name": "三宅村議会",
   "area": "東京都",
   "status": "limited",
-  "detail": "",
+  "detail": "議会事務局と議会の流れの説明を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
   "source": "https://www.vill.miyake.tokyo.jp/kakuka/gikai/index.html",
   "pages": 10,
   "tried": 10,
-  "checked": "2026-12-29T22:01:29+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.vill.miyake.tokyo.jp/kakuka/gikai/",
+   "https://www.vill.miyake.tokyo.jp/kakuka/gikai/nagare.html"
+  ]
  },
  "13382": {
   "name": "御蔵島村議会",
   "area": "東京都",
   "status": "limited",
-  "detail": "",
+  "detail": "村議会の案内とサイトマップを確認。会議録本文の公開先と速報版を特定できず。",
   "source": "https://www.vill.mikurasima.tokyo.jp/section/gyosei/gikai.html",
   "pages": 4,
   "tried": 4,
-  "checked": "2026-12-29T22:01:28+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.vill.mikurasima.tokyo.jp/sitemap.html",
+   "https://www.vill.mikurasima.tokyo.jp/"
+  ]
  },
  "13401": {
   "name": "八丈町議会",
@@ -4213,11 +4663,15 @@
   "name": "青ヶ島村議会",
   "area": "東京都",
   "status": "limited",
-  "detail": "",
+  "detail": "村公式サイトを確認。会議録本文の公開先と速報版を特定できず。",
   "source": "https://www.vill.aogashima.tokyo.jp/top.html",
   "pages": 3,
   "tried": 5,
-  "checked": "2026-12-29T22:05:38+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 2,
+  "seeds": [
+   "https://www.vill.aogashima.tokyo.jp/"
+  ]
  },
  "13421": {
   "name": "小笠原村議会",
@@ -4312,12 +4766,18 @@
  "14366": {
   "name": "開成町議会",
   "area": "神奈川県",
-  "status": "limited",
-  "detail": "",
+  "status": "nohit",
+  "detail": "2021-09-07開催分の9月定例会議（第1号）の会議録PDF本文を確認。速報の表示なし。",
   "source": "https://www.town.kaisei.kanagawa.jp/mg/33",
   "pages": 3,
   "tried": 5,
-  "checked": "2026-12-29T22:01:35+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "evidence": "https://www.town.kaisei.kanagawa.jp/div/gikai/pdf/R3kaigiroku/9gatsuteirei-1.pdf",
+  "seeds": [
+   "https://www.town.kaisei.kanagawa.jp/menu/148",
+   "https://www.town.kaisei.kanagawa.jp/link/itemlist/209"
+  ]
  },
  "14382": {
   "name": "箱根町議会",
@@ -4463,11 +4923,16 @@
   "name": "粟島浦村議会",
   "area": "新潟県",
   "status": "limited",
-  "detail": "",
+  "detail": "村公式サイト、サイトマップと暮らし・行政情報を確認。会議録本文の公開先と速報版を特定できず。",
   "source": "https://www.vill.awashimaura.lg.jp/",
   "pages": 4,
   "tried": 4,
-  "checked": "2026-12-29T22:01:31+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.vill.awashimaura.lg.jp/sitemap/",
+   "https://www.vill.awashimaura.lg.jp/information/"
+  ]
  },
  "16321": {
   "name": "舟橋村議会",
@@ -4487,7 +4952,15 @@
   "source": "https://www.town.kamiichi.toyama.dbsr.jp/index.php/",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T21:59:54+09:00"
+  "checked": "2026-12-29T21:59:54+09:00",
+  "guidance": [
+   {
+    "type": "本会議",
+    "draft": "",
+    "formal": "定例会終了後約2か月",
+    "url": "https://www.town.kamiichi.toyama.jp/page/1734.html"
+   }
+  ]
  },
  "16323": {
   "name": "立山町議会",
@@ -4537,7 +5010,12 @@
   "source": "https://www.town.tsubata.lg.jp/page/1738.html",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T21:59:53+09:00"
+  "checked": "2026-12-29T21:59:53+09:00",
+  "seeds": [
+   "https://www.town.tsubata.lg.jp/soshiki/43/",
+   "https://www.town.tsubata.lg.jp/soshiki/7.html",
+   "https://www.town.tsubata.lg.jp/page/1732.html"
+  ]
  },
  "17365": {
   "name": "内灘町議会",
@@ -4702,12 +5180,14 @@
  "19365": {
   "name": "身延町議会",
   "area": "山梨県",
-  "status": "limited",
-  "detail": "",
+  "status": "nohit",
+  "detail": "令和7年第1回定例会の会議録PDFを再確認。速報の表示なし。既存の収録資料と同じ原典。",
   "source": "https://www.town.minobu.lg.jp/",
   "pages": 1,
   "tried": 1,
-  "checked": "2026-12-29T21:59:50+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 2,
+  "evidence": "https://www.town.minobu.lg.jp/uploaded/attachment/3027.pdf"
  },
  "19366": {
   "name": "南部町議会",
@@ -4773,11 +5253,16 @@
   "name": "山中湖村議会",
   "area": "山梨県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.vill.yamanakako.lg.jp/info/1634",
+  "detail": "村議会の案内と定例会の開催情報を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
+  "source": "https://www.vill.yamanakako.lg.jp/mg/16",
   "pages": 9,
   "tried": 10,
-  "checked": "2026-12-29T22:01:35+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.vill.yamanakako.lg.jp/info/1634",
+   "https://www.vill.yamanakako.lg.jp/menu/52"
+  ]
  },
  "19429": {
   "name": "鳴沢村議会",
@@ -4803,21 +5288,31 @@
   "name": "小菅村議会",
   "area": "山梨県",
   "status": "limited",
-  "detail": "",
+  "detail": "村公式ホームページを確認。会議録本文の公開先と速報版を特定できず。",
   "source": "https://www.vill.kosuge.yamanashi.jp/",
   "pages": 9,
   "tried": 9,
-  "checked": "2026-12-29T22:01:33+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.vill.kosuge.yamanashi.jp/living/gikai/",
+   "https://www.vill.kosuge.yamanashi.jp/village/council.html"
+  ]
  },
  "19443": {
   "name": "丹波山村議会",
   "area": "山梨県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.vill.tabayama.yamanashi.jp/oshirase_g/2023-0427-1718-1.html",
+  "detail": "村公式サイトとサイトマップを確認。会議録本文の公開先と速報版を特定できず。「速報」は議員選挙の投開票。",
+  "source": "https://www.vill.tabayama.yamanashi.jp/info/sitemap.html",
   "pages": 3,
   "tried": 3,
-  "checked": "2026-12-29T22:01:31+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.vill.tabayama.yamanashi.jp/oshirase_g/2023-0427-1718-1.html",
+   "https://www.vill.tabayama.yamanashi.jp/"
+  ]
  },
  "20303": {
   "name": "小海町議会",
@@ -4843,11 +5338,12 @@
   "name": "南牧村議会",
   "area": "長野県",
   "status": "limited",
-  "detail": "",
+  "detail": "村の行政・観光案内ページを確認。会議録本文の公開先と速報版を特定できず。",
   "source": "https://www.minamimakimura.jp/",
   "pages": 1,
   "tried": 1,
-  "checked": "2026-12-29T21:59:55+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 1
  },
  "20306": {
   "name": "南相木村議会",
@@ -4862,12 +5358,13 @@
  "20307": {
   "name": "北相木村議会",
   "area": "長野県",
-  "status": "limited",
-  "detail": "",
-  "source": "http://www.vill.kitaaiki.nagano.jp/sonsei/gikai/",
+  "status": "error",
+  "detail": "役場サイトに一時的なアクセス不可の表示。会議録本文と速報版の有無は判定できず。",
+  "source": "https://www.vill.kitaaiki.nagano.jp/sonsei/gikai/",
   "pages": 2,
   "tried": 4,
-  "checked": "2026-12-29T22:03:56+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 2
  },
  "20309": {
   "name": "佐久穂町議会",
@@ -4883,11 +5380,16 @@
   "name": "軽井沢町議会",
   "area": "長野県",
   "status": "limited",
-  "detail": "",
+  "detail": "過去の台帳には外部検索の案内あり。今回の公式サイト再確認では会議録本文と速報版を確認できず。",
   "source": "https://www.town.karuizawa.lg.jp/life/6/23/112/",
   "pages": 7,
   "tried": 10,
-  "checked": "2026-12-29T22:01:35+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.town.karuizawa.lg.jp/soshiki/2.html",
+   "https://www.town.karuizawa.lg.jp/life/6/23/"
+  ]
  },
  "20323": {
   "name": "御代田町議会",
@@ -5002,12 +5504,17 @@
  "20386": {
   "name": "中川村議会",
   "area": "長野県",
-  "status": "limited",
-  "detail": "",
-  "source": "https://www.vill.nakagawa.nagano.jp/soshiki/gikai/",
+  "status": "nohit",
+  "detail": "2026-09-11開催分の9月定例会（第1号）の会議録PDF本文を確認。速報の表示なし。",
+  "source": "https://www.vill.nakagawa.nagano.jp/site/gikai/list30-185.html",
   "pages": 10,
   "tried": 10,
-  "checked": "2026-12-29T22:01:33+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 5,
+  "seeds": [
+   "https://www.vill.nakagawa.nagano.jp/soshiki/gikai/",
+   "https://www.vill.nakagawa.nagano.jp/site/gikai/14045.html"
+  ]
  },
  "20388": {
   "name": "宮田村議会",
@@ -5042,12 +5549,13 @@
  "20404": {
   "name": "阿南町議会",
   "area": "長野県",
-  "status": "limited",
-  "detail": "",
+  "status": "error",
+  "detail": "役場サイトに一時的なアクセス不可の表示。会議録本文と速報版の有無は判定できず。",
   "source": "https://www.town.anan.nagano.jp/",
   "pages": 1,
   "tried": 1,
-  "checked": "2026-12-29T22:00:03+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 1
  },
  "20407": {
   "name": "阿智村議会",
@@ -5063,11 +5571,15 @@
   "name": "平谷村議会",
   "area": "長野県",
   "status": "limited",
-  "detail": "",
+  "detail": "村役場の案内と組織別ページを確認。会議録本文の公開先と速報版を特定できず。",
   "source": "https://www.hirayamura.jp/",
   "pages": 4,
   "tried": 4,
-  "checked": "2026-12-29T22:00:09+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 2,
+  "seeds": [
+   "https://www.hirayamura.jp/pages/176/"
+  ]
  },
  "20410": {
   "name": "根羽村議会",
@@ -5093,31 +5605,46 @@
   "name": "売木村議会",
   "area": "長野県",
   "status": "limited",
-  "detail": "",
+  "detail": "村政情報とサイトマップを確認。会議録本文の公開先と速報版を特定できず。",
   "source": "https://www.urugi.jp/",
   "pages": 3,
   "tried": 3,
-  "checked": "2026-12-29T22:01:33+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.urugi.jp/sitemap/",
+   "https://www.urugi.jp/top/administration_living/village_administration/"
+  ]
  },
  "20413": {
   "name": "天龍村議会",
   "area": "長野県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.vill-tenryu.jp/category/administrative/government_info/parliament/",
+  "detail": "議会の活動記録と村議会の案内を確認。会議録本文の公開先と速報版を特定できず。過去資料は閲覧場所の案内。関連ページはHTTP 503。",
+  "source": "https://www.vill-tenryu.jp/category/administrative/government_info/parliament/activity-gikai/",
   "pages": 7,
   "tried": 7,
-  "checked": "2026-12-29T22:01:39+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.vill-tenryu.jp/category/administrative/government_info/parliament/",
+   "https://www.vill-tenryu.jp/information/gikai-katudo-r08/"
+  ]
  },
  "20414": {
   "name": "泰阜村議会",
   "area": "長野県",
   "status": "limited",
-  "detail": "",
+  "detail": "議会事務局と行政情報を確認。会議録本文の公開先と速報版を特定できず。",
   "source": "https://www.vill.yasuoka.nagano.jp/docs/64432.html",
   "pages": 3,
   "tried": 3,
-  "checked": "2026-12-29T22:01:32+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.vill.yasuoka.nagano.jp/",
+   "https://www.vill.yasuoka.nagano.jp/government/"
+  ]
  },
  "20415": {
   "name": "喬木村議会",
@@ -5143,11 +5670,16 @@
   "name": "大鹿村議会",
   "area": "長野県",
   "status": "limited",
-  "detail": "",
+  "detail": "村議会と議会紹介のページを確認。会議録本文の公開先と速報版を特定できず。",
   "source": "https://www.vill.ooshika.nagano.jp/category/village_admin/village_council/",
   "pages": 9,
   "tried": 9,
-  "checked": "2026-12-29T22:01:35+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.vill.ooshika.nagano.jp/category/village_admin/village_council/what-ooshika-gikai/",
+   "https://www.vill.ooshika.nagano.jp/what-ooshikamura-gikai/"
+  ]
  },
  "20422": {
   "name": "上松町議会",
@@ -5183,11 +5715,15 @@
   "name": "王滝村議会",
   "area": "長野県",
   "status": "limited",
-  "detail": "",
+  "detail": "王滝村議会の案内と村公式サイトを確認。会議録本文の公開先と速報版を特定できず。",
   "source": "https://www.vill.otaki.nagano.jp/aboutus/gikai/index.html",
   "pages": 2,
   "tried": 2,
-  "checked": "2026-12-29T22:01:31+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 2,
+  "seeds": [
+   "https://www.vill.otaki.nagano.jp/"
+  ]
  },
  "20430": {
   "name": "大桑村議会",
@@ -5203,11 +5739,16 @@
   "name": "木曽町議会",
   "area": "長野県",
   "status": "limited",
-  "detail": "",
+  "detail": "議会と一般質問の案内を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
   "source": "https://www.town-kiso.com/gikai/",
   "pages": 11,
   "tried": 11,
-  "checked": "2026-12-29T22:01:39+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.town-kiso.com/gikai/kekka/100413/",
+   "https://www.town-kiso.com/gikai/kekka/100312/102348/"
+  ]
  },
  "20446": {
   "name": "麻績村議会",
@@ -5283,21 +5824,27 @@
   "name": "白馬村議会",
   "area": "長野県",
   "status": "limited",
-  "detail": "",
+  "detail": "役場からの転送先である観光案内サイトを確認。会議録本文の公開先と速報版を特定できず。",
   "source": "https://www.vill.hakuba.nagano.jp/",
   "pages": 1,
   "tried": 1,
-  "checked": "2026-12-29T22:00:07+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 1
  },
  "20486": {
   "name": "小谷村議会",
   "area": "長野県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.vill.otari.nagano.jp/gyoseijoho/otarimuragikai/1344.html",
+  "detail": "村議会と一般質問の案内を確認。会議録本文の公開先と速報版を特定できず。関連ページはHTTP 503。",
+  "source": "https://www.vill.otari.nagano.jp/gyoseijoho/otarimuragikai/index.html",
   "pages": 10,
   "tried": 10,
-  "checked": "2026-12-29T22:01:36+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.vill.otari.nagano.jp/gyoseijoho/otarimuragikai/1344.html",
+   "https://www.vill.otari.nagano.jp/cgi-bin/inquiry.php/5?page_no=1344"
+  ]
  },
  "20521": {
   "name": "坂城町議会",
@@ -5392,12 +5939,13 @@
  "20602": {
   "name": "栄村議会",
   "area": "長野県",
-  "status": "limited",
-  "detail": "",
+  "status": "error",
+  "detail": "役場サイトに一時的なアクセス不可の表示。会議録本文と速報版の有無は判定できず。",
   "source": "https://www.vill.sakae.nagano.jp/",
   "pages": 1,
   "tried": 1,
-  "checked": "2026-12-29T22:00:11+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 1
  },
  "21302": {
   "name": "岐南町議会",
@@ -5493,21 +6041,31 @@
   "name": "大野町議会",
   "area": "岐阜県",
   "status": "limited",
-  "detail": "",
+  "detail": "議会概要、一般質問、定例会閉会中の委員会情報を確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://www.town-ono.jp/category/2-0-0-0-0-0-0-0-0-0.html",
   "pages": 13,
   "tried": 13,
-  "checked": "2026-12-29T22:01:42+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town-ono.jp/soshiki/5-1-0-0-0_6.html",
+   "https://www.town-ono.jp/0000000025.html"
+  ]
  },
  "21404": {
   "name": "池田町議会",
   "area": "岐阜県",
   "status": "limited",
-  "detail": "",
+  "detail": "議会のしくみには会議録への掲載に関する説明があるが、本文公開先は未確認。",
   "source": "https://www.town.gifu-ikeda.lg.jp/category/1-0-0-0-0-0-0-0-0-0.html",
   "pages": 3,
   "tried": 3,
-  "checked": "2026-12-29T22:01:37+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town.gifu-ikeda.lg.jp/category/1-6-0-0-0-0-0-0-0-0.html",
+   "https://www.town.gifu-ikeda.lg.jp/soshiki/7-1-0-0-0_1.html"
+  ]
  },
  "21421": {
   "name": "北方町議会",
@@ -5523,21 +6081,30 @@
   "name": "坂祝町議会",
   "area": "岐阜県",
   "status": "error",
-  "detail": "",
+  "detail": "会議録の確認先はHTTP 503。録画配信は確認できたが会議録本文は未取得。",
   "source": "https://www.town.sakahogi.gifu.jp/",
   "pages": 0,
   "tried": 2,
-  "checked": "2026-12-29T22:01:33+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.town.sakahogi.gifu.jp/gikai/"
+  ]
  },
  "21502": {
   "name": "富加町議会",
   "area": "岐阜県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.tomika.gifu.jp/docs/3275656.html",
+  "detail": "定例会・臨時会一覧と令和8年6月・9月・12月の会議案内を確認。会議録本文の公開ページと速報版の有無は未確認。",
+  "source": "https://www.town.tomika.gifu.jp/chosei/gikai/",
   "pages": 13,
   "tried": 13,
-  "checked": "2026-12-29T22:01:44+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town.tomika.gifu.jp/docs/3275656.html",
+   "https://www.town.tomika.gifu.jp/sitemap/"
+  ]
  },
  "21503": {
   "name": "川辺町議会",
@@ -5583,11 +6150,12 @@
   "name": "東白川村議会",
   "area": "岐阜県",
   "status": "error",
-  "detail": "",
+  "detail": "会議録一覧と公式PDFがHTTP 503。",
   "source": "https://www.vill.higashishirakawa.gifu.jp/sonsei/gikai/kaigiroku/",
   "pages": 0,
   "tried": 3,
-  "checked": "2026-12-29T22:01:34+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3
  },
  "21521": {
   "name": "御嵩町議会",
@@ -5603,11 +6171,12 @@
   "name": "白川村議会",
   "area": "岐阜県",
   "status": "limited",
-  "detail": "",
+  "detail": "入口からリンクされた白川村公式サイトがHTTP 503で、議会の公開情報を取得できず。",
   "source": "https://shirakawa-go.org/",
   "pages": 1,
   "tried": 1,
-  "checked": "2026-12-29T22:00:14+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 2
  },
  "22301": {
   "name": "東伊豆町議会",
@@ -5817,7 +6386,15 @@
   "source": "https://www.town.aichi-higashiura.lg.jp/gyosei/gikai/kaigiroku/1508983264829.html",
   "pages": 4,
   "tried": 6,
-  "checked": "2026-12-29T22:00:27+09:00"
+  "checked": "2026-12-29T22:00:27+09:00",
+  "guidance": [
+   {
+    "type": "定例会・臨時会",
+    "draft": "",
+    "formal": "検索システムの更新に約3か月",
+    "url": "https://www.town.aichi-higashiura.lg.jp/gyosei/gikai/kaigiroku/1508983264829.html"
+   }
+  ]
  },
  "23445": {
   "name": "南知多町議会",
@@ -5883,11 +6460,16 @@
   "name": "豊根村議会",
   "area": "愛知県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.vill.toyone.aichi.jp/gyosei/gikai/index.html",
+  "detail": "定例会・臨時会の日程、一般質問通告要旨を確認。会議録本文の公開ページと速報版の有無は未確認。",
+  "source": "https://www.vill.toyone.aichi.jp/gyosei/gikai/336.html",
   "pages": 8,
   "tried": 8,
-  "checked": "2026-12-29T22:01:38+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.vill.toyone.aichi.jp/gyosei/gikai/index.html",
+   "https://www.vill.toyone.aichi.jp/sitemap.html"
+  ]
  },
  "24303": {
   "name": "木曽岬町議会",
@@ -5993,21 +6575,31 @@
   "name": "大紀町議会",
   "area": "三重県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.taiki.mie.jp/soshiki/gikai/gyomu/gikai/322.html",
+  "detail": "議会のしくみ、傍聴、議会事務局を確認。会議録本文の公開ページと速報版の有無は未確認。",
+  "source": "https://www.town.taiki.mie.jp/soshiki/gikai/gyomu/gikai/index.html",
   "pages": 9,
   "tried": 9,
-  "checked": "2026-12-29T22:01:43+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town.taiki.mie.jp/soshiki/gikai/gyomu/gikai/322.html",
+   "https://www.town.taiki.mie.jp/soshiki/gikai/index.html"
+  ]
  },
  "24472": {
   "name": "南伊勢町議会",
   "area": "三重県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.minamiise.lg.jp/admin/shoshiki/gikaijimu/index.html",
+  "detail": "令和6～8年の定例会・臨時会情報を確認。会議録本文の公開ページと速報版の有無は未確認。",
+  "source": "https://www.town.minamiise.lg.jp/admin/shoshiki/gikaijimu/teireirinji/index.html",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T22:01:47+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town.minamiise.lg.jp/admin/shoshiki/gikaijimu/index.html",
+   "https://www.town.minamiise.lg.jp/admin/shoshiki/gikaijimu/569.html"
+  ]
  },
  "24543": {
   "name": "紀北町議会",
@@ -6023,21 +6615,31 @@
   "name": "御浜町議会",
   "area": "三重県",
   "status": "limited",
-  "detail": "",
+  "detail": "町議会と録画中継を確認。議事日程の会議録署名議員に関する記載は本文に該当しない。",
   "source": "https://www.town.mihama.mie.jp/gyoseijoho/mihamachogikai/index.html",
   "pages": 8,
   "tried": 8,
-  "checked": "2026-12-29T22:01:38+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town.mihama.mie.jp/soshikikarasagasu/gikaijimukyoku/gyoseijoho/1/370.html",
+   "https://www.town.mihama.mie.jp/soshikikarasagasu/gikaijimukyoku/index.html"
+  ]
  },
  "24562": {
   "name": "紀宝町議会",
   "area": "三重県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.kiho.lg.jp/government/council/internet_broadcast/",
+  "detail": "議会情報とインターネット中継を確認。会議録本文の公開ページと速報版の有無は未確認。",
+  "source": "https://www.town.kiho.lg.jp/government/council/",
   "pages": 11,
   "tried": 11,
-  "checked": "2026-12-29T22:01:55+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town.kiho.lg.jp/government/council/internet_broadcast/",
+   "https://www.town.kiho.lg.jp/?page_id=326"
+  ]
  },
  "25383": {
   "name": "日野町議会",
@@ -6107,7 +6709,15 @@
   "source": "https://www.kensakusystem.jp/oyamazaki/index.html",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T22:00:39+09:00"
+  "checked": "2026-12-29T22:00:39+09:00",
+  "guidance": [
+   {
+    "type": "定例会",
+    "draft": "",
+    "formal": "次回定例会の開催頃",
+    "url": "https://www.town.oyamazaki.kyoto.jp/annai/gikaijimukyoku/gikaikakari/chogikaihonkaigikaigiroku/1649.html"
+   }
+  ]
  },
  "26322": {
   "name": "久御山町議会",
@@ -6323,11 +6933,12 @@
   "name": "多可町議会",
   "area": "兵庫県",
   "status": "error",
-  "detail": "",
+  "detail": "議会ページと検索画面がHTTP 503。",
   "source": "https://ssp.kaigiroku.net/tenant/taka/MinuteSearch.html",
   "pages": 0,
   "tried": 5,
-  "checked": "2026-12-29T22:01:38+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 2
  },
  "28381": {
   "name": "稲美町議会",
@@ -6457,7 +7068,15 @@
   "source": "https://www.town.sango.nara.jp/site/gikai/list7-28.html",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T22:00:58+09:00"
+  "checked": "2026-12-29T22:00:58+09:00",
+  "guidance": [
+   {
+    "type": "定例会・臨時会",
+    "draft": "",
+    "formal": "定例会終了後約3か月で作成し、完成後に掲載",
+    "url": "https://www.town.sango.nara.jp/site/gikai/3963.html"
+   }
+  ]
  },
  "29344": {
   "name": "斑鳩町議会",
@@ -6603,51 +7222,76 @@
   "name": "大淀町議会",
   "area": "奈良県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.oyodo.lg.jp/0000000001.html",
+  "detail": "議会概要、議会のしくみ、傍聴を確認。会議録本文の公開ページと速報版の有無は未確認。",
+  "source": "https://www.town.oyodo.lg.jp/category/3-0-0-0-0-0-0-0-0-0.html",
   "pages": 9,
   "tried": 9,
-  "checked": "2026-12-29T22:02:15+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town.oyodo.lg.jp/0000000001.html",
+   "https://www.town.oyodo.lg.jp/soshiki/3-0-0-0-0_1.html"
+  ]
  },
  "29443": {
   "name": "下市町議会",
   "area": "奈良県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.shimoichi.lg.jp/soshiki/1-1-0-0-0_1.html",
+  "detail": "町議会、議会のしくみ、町サイトマップを確認。会議録本文の公開ページと速報版の有無は未確認。",
+  "source": "https://www.town.shimoichi.lg.jp/category/1-0-0-0-0-0-0-0-0-0.html",
   "pages": 7,
   "tried": 7,
-  "checked": "2026-12-29T22:02:16+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town.shimoichi.lg.jp/soshiki/1-1-0-0-0_1.html",
+   "https://www.town.shimoichi.lg.jp/sitemap.html"
+  ]
  },
  "29444": {
   "name": "黒滝村議会",
   "area": "奈良県",
   "status": "limited",
-  "detail": "",
+  "detail": "村議会と公式サイトマップを確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://www.vill.kurotaki.nara.jp/gyosei/village_council/",
   "pages": 3,
   "tried": 3,
-  "checked": "2026-12-29T22:01:42+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.vill.kurotaki.nara.jp/sitemap/",
+   "https://www.vill.kurotaki.nara.jp/"
+  ]
  },
  "29446": {
   "name": "天川村議会",
   "area": "奈良県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.vill.tenkawa.nara.jp/office/administration/parliament/hearing",
+  "detail": "議会の役割・組織、傍聴案内を確認。会議録本文の公開ページと速報版の有無は未確認。",
+  "source": "https://www.vill.tenkawa.nara.jp/office/administration/parliament",
   "pages": 11,
   "tried": 11,
-  "checked": "2026-12-29T22:02:26+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.vill.tenkawa.nara.jp/office/administration/parliament/hearing",
+   "https://www.vill.tenkawa.nara.jp/office/administration/parliament/role"
+  ]
  },
  "29447": {
   "name": "野迫川村議会",
   "area": "奈良県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.vill.nosegawa.nara.jp/top/soshiki/gikai/index.html",
+  "detail": "村議会・議会事務局とサイトマップを確認。会議録本文の公開ページと速報版の有無は未確認。",
+  "source": "https://www.vill.nosegawa.nara.jp/top/village_government/parliament/index.html",
   "pages": 8,
   "tried": 8,
-  "checked": "2026-12-29T22:01:57+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.vill.nosegawa.nara.jp/top/soshiki/gikai/index.html",
+   "https://www.vill.nosegawa.nara.jp/top/soshiki/gikai/village_government/parliament/index.html"
+  ]
  },
  "29449": {
   "name": "十津川村議会",
@@ -6663,41 +7307,61 @@
   "name": "下北山村議会",
   "area": "奈良県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.vill.shimokitayama.nara.jp/",
+  "detail": "役場情報の各課案内から議会担当部署を確認。会議録本文の公開ページと速報版の有無は未確認。",
+  "source": "https://www.vill.shimokitayama.nara.jp/yakuba/yakuba2-5.html",
   "pages": 2,
   "tried": 2,
-  "checked": "2026-12-29T22:01:46+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.vill.shimokitayama.nara.jp/",
+   "https://www.vill.shimokitayama.nara.jp/yakuba/yakuba2.html"
+  ]
  },
  "29451": {
   "name": "上北山村議会",
   "area": "奈良県",
   "status": "limited",
-  "detail": "",
+  "detail": "議会事務局、行政情報、組織別ページを確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://www.vill.kamikitayama.nara.jp/soshiki/gikaijimukyoku/index.html",
   "pages": 5,
   "tried": 5,
-  "checked": "2026-12-29T22:02:15+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 5,
+  "seeds": [
+   "https://www.vill.kamikitayama.nara.jp/sitemap.html",
+   "https://www.vill.kamikitayama.nara.jp/"
+  ]
  },
  "29452": {
   "name": "川上村議会",
   "area": "奈良県",
   "status": "limited",
-  "detail": "",
+  "detail": "村議会、行政情報、村政を確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://www.vill.kawakami.nara.jp/life/docs/2017012800229/",
   "pages": 7,
   "tried": 7,
-  "checked": "2026-12-29T22:02:14+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 5,
+  "seeds": [
+   "https://www.vill.kawakami.nara.jp/sitemap/",
+   "https://www.vill.kawakami.nara.jp/"
+  ]
  },
  "29453": {
   "name": "東吉野村議会",
   "area": "奈良県",
   "status": "limited",
-  "detail": "",
-  "source": "https://vill.higashiyoshino.nara.jp/",
+  "detail": "村公式トップとサイトマップを確認。暮らし関連の追加ページはHTTP 503。",
+  "source": "https://vill.higashiyoshino.nara.jp/sitemap/",
   "pages": 1,
   "tried": 1,
-  "checked": "2026-12-29T22:00:55+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 5,
+  "seeds": [
+   "https://vill.higashiyoshino.nara.jp/",
+   "https://vill.higashiyoshino.nara.jp/life/"
+  ]
  },
  "30304": {
   "name": "紀美野町議会",
@@ -6723,11 +7387,16 @@
   "name": "九度山町議会",
   "area": "和歌山県",
   "status": "limited",
-  "detail": "",
+  "detail": "議会のしくみ、定例会日程、本会議録画配信を確認。配信内容が会議録と異なる場合がある旨の記載のみ。",
   "source": "https://www.town.kudoyama.lg.jp/gikai/",
   "pages": 9,
   "tried": 9,
-  "checked": "2026-12-29T22:02:12+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town.kudoyama.lg.jp/gikai/teireikai-nittei.html",
+   "https://www.town.kudoyama.lg.jp/gikai/eizouhaisin.html"
+  ]
  },
  "30344": {
   "name": "高野町議会",
@@ -6743,21 +7412,31 @@
   "name": "湯浅町議会",
   "area": "和歌山県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.yuasa.wakayama.jp/soshiki/17/",
+  "detail": "令和8年第1～4回定例会の案内、一般質問資料を確認。会議録本文の公開ページと速報版の有無は未確認。",
+  "source": "https://www.town.yuasa.wakayama.jp/site/gikai/",
   "pages": 9,
   "tried": 9,
-  "checked": "2026-12-29T22:02:13+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town.yuasa.wakayama.jp/soshiki/17/",
+   "https://www.town.yuasa.wakayama.jp/site/gikai/12151.html"
+  ]
  },
  "30362": {
   "name": "広川町議会",
   "area": "和歌山県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.hirogawa.wakayama.jp/sangyou/seiken.html",
+  "detail": "議会の役割、一般質問の定例会別資料を確認。会議録本文の公開ページと速報版の有無は未確認。",
+  "source": "https://www.town.hirogawa.wakayama.jp/gikai/index.html",
   "pages": 5,
   "tried": 5,
-  "checked": "2026-12-29T22:02:17+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town.hirogawa.wakayama.jp/sangyou/seiken.html",
+   "https://www.town.hirogawa.wakayama.jp/reiki/reiki_menu.html"
+  ]
  },
  "30366": {
   "name": "有田川町議会",
@@ -6793,11 +7472,16 @@
   "name": "由良町議会",
   "area": "和歌山県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.yura.lg.jp/tyousei/03/2025112700035.html",
+  "detail": "議会のしごと、議会広報「由良町こんにちは議会です」を確認。会議録本文の公開ページと速報版の有無は未確認。",
+  "source": "https://www.town.yura.lg.jp/tyousei/03/index.html",
   "pages": 8,
   "tried": 8,
-  "checked": "2026-12-29T22:02:10+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town.yura.lg.jp/tyousei/03/2025112700035.html",
+   "https://www.town.yura.lg.jp/website/sitemap.html"
+  ]
  },
  "30390": {
   "name": "印南町議会",
@@ -6853,11 +7537,16 @@
   "name": "すさみ町議会",
   "area": "和歌山県",
   "status": "limited",
-  "detail": "",
+  "detail": "議会・議会のしくみ・町政情報を確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://www.town.susami.lg.jp/tyousei/07/",
   "pages": 6,
   "tried": 8,
-  "checked": "2026-12-29T22:02:10+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town.susami.lg.jp/tyousei/07/2015110200019.html",
+   "https://www.town.susami.lg.jp/website/sitemap.html"
+  ]
  },
  "30421": {
   "name": "那智勝浦町議会",
@@ -6893,11 +7582,16 @@
   "name": "北山村議会",
   "area": "和歌山県",
   "status": "limited",
-  "detail": "",
+  "detail": "村議会と公式サイトマップを確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://www.vill.kitayama.wakayama.jp/gikai/",
   "pages": 3,
   "tried": 3,
-  "checked": "2026-12-29T22:02:13+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.vill.kitayama.wakayama.jp/site/sitemap.html",
+   "https://www.vill.kitayama.wakayama.jp/"
+  ]
  },
  "30428": {
   "name": "串本町議会",
@@ -7032,12 +7726,17 @@
  "31401": {
   "name": "日南町議会",
   "area": "鳥取県",
-  "status": "limited",
-  "detail": "",
-  "source": "https://www.town.nichinan.lg.jp/soshikikarasagasu/gikaijimukyoku/gikai/index.html",
+  "status": "saved",
+  "detail": "本会議情報・本会議日程と議会案内を確認。速報版の有無は未確認。現行PDFは取得不可。保存済みの原典を台帳と照合。",
+  "source": "https://www.town.nichinan.lg.jp/soshikikarasagasu/gikaijimukyoku/index.html",
   "pages": 8,
   "tried": 8,
-  "checked": "2026-12-29T22:02:13+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 7,
+  "seeds": [
+   "https://www.town.nichinan.lg.jp/soshikikarasagasu/gikaijimukyoku/gikai/index.html",
+   "https://www.town.nichinan.lg.jp/gyosei_gikai/index.html"
+  ]
  },
  "31402": {
   "name": "日野町議会",
@@ -7143,31 +7842,46 @@
   "name": "海士町議会",
   "area": "島根県",
   "status": "limited",
-  "detail": "",
+  "detail": "議会案内、町政情報、サイトマップを確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://www.town.ama.shimane.jp/chousei/gikai",
   "pages": 4,
   "tried": 4,
-  "checked": "2026-12-29T22:02:16+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.ama.shimane.jp/sitemap/",
+   "https://www.town.ama.shimane.jp/"
+  ]
  },
  "32526": {
   "name": "西ノ島町議会",
   "area": "島根県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.nishinoshima.shimane.jp/gikai/1779",
+  "detail": "議決結果・議会概要・定例議会のお知らせを確認。会議録本文の公開ページと速報版の有無は未確認。",
+  "source": "https://www.town.nishinoshima.shimane.jp/gikai/",
   "pages": 10,
   "tried": 10,
-  "checked": "2026-12-29T22:02:24+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town.nishinoshima.shimane.jp/gikai/1779",
+   "https://www.town.nishinoshima.shimane.jp/sitemap"
+  ]
  },
  "32527": {
   "name": "知夫村議会",
   "area": "島根県",
   "status": "limited",
-  "detail": "",
+  "detail": "村の議会案内・行政情報とサイトマップを確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://www.vill.chibu.lg.jp/gyosei/organization/gikai/",
   "pages": 4,
   "tried": 4,
-  "checked": "2026-12-29T22:02:16+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.vill.chibu.lg.jp/sitemap",
+   "https://www.vill.chibu.lg.jp/"
+  ]
  },
  "32528": {
   "name": "隠岐の島町議会",
@@ -7223,11 +7937,12 @@
   "name": "新庄村議会",
   "area": "岡山県",
   "status": "limited",
-  "detail": "",
+  "detail": "「村議会とは」、村政、公式サイトマップを確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "http://www.vill.shinjo.okayama.jp/index.php?id=139",
   "pages": 2,
   "tried": 4,
-  "checked": "2026-12-29T22:04:45+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 5
  },
  "33606": {
   "name": "鏡野町議会",
@@ -7243,11 +7958,16 @@
   "name": "勝央町議会",
   "area": "岡山県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.shoo.lg.jp/soshiki/8.html",
+  "detail": "町議会トップページと議会報告を確認。会議録本文の公開ページと速報版の有無は未確認。",
+  "source": "https://www.town.shoo.lg.jp/site/gikai/",
   "pages": 5,
   "tried": 5,
-  "checked": "2026-12-29T22:02:17+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town.shoo.lg.jp/soshiki/8.html",
+   "https://www.town.shoo.lg.jp/soshiki/19/"
+  ]
  },
  "33623": {
   "name": "奈義町議会",
@@ -7383,11 +8103,16 @@
   "name": "神石高原町議会",
   "area": "広島県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.jinsekigun.jp/",
+  "detail": "町議会、議会事務局、公式サイトマップを確認。農業委員会の総会議事録は対象外。",
+  "source": "https://www.jinsekigun.jp/town/gyousei/s136/c601/",
   "pages": 1,
   "tried": 4,
-  "checked": "2026-12-29T22:02:14+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 8,
+  "seeds": [
+   "https://www.jinsekigun.jp/",
+   "https://www.jinsekigun.jp/town/"
+  ]
  },
  "35305": {
   "name": "周防大島町議会",
@@ -7463,21 +8188,31 @@
   "name": "上勝町議会",
   "area": "徳島県",
   "status": "limited",
-  "detail": "",
+  "detail": "令和8年3月・6月・9月・12月の定例会日程を確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://www.kamikatsu.jp/gikai/",
   "pages": 8,
   "tried": 8,
-  "checked": "2026-12-29T22:02:17+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.kamikatsu.jp/sitemap/",
+   "https://www.kamikatsu.jp/gikai/docs/2026120400023/"
+  ]
  },
  "36321": {
   "name": "佐那河内村議会",
   "area": "徳島県",
   "status": "limited",
-  "detail": "",
+  "detail": "令和8年7～11月の議会活動状況を確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://www.vill.sanagochi.lg.jp/gikai/",
   "pages": 12,
   "tried": 13,
-  "checked": "2026-12-29T22:02:28+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.vill.sanagochi.lg.jp/gikai/doc/2026122100013/",
+   "https://www.vill.sanagochi.lg.jp/gikai/doc/2026111200038/"
+  ]
  },
  "36341": {
   "name": "石井町議会",
@@ -7532,12 +8267,17 @@
  "36388": {
   "name": "海陽町議会",
   "area": "徳島県",
-  "status": "limited",
-  "detail": "",
-  "source": "https://www.town.kaiyo.lg.jp/docs/2026042700010/",
+  "status": "saved",
+  "detail": "公式組織一覧から町議会・議会事務局を確認。速報版の有無は未確認。現行PDFは取得不可。保存済みの原典を台帳と照合。",
+  "source": "https://www.town.kaiyo.lg.jp/soshiki/gikai/",
   "pages": 3,
   "tried": 3,
-  "checked": "2026-12-29T22:02:18+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 7,
+  "seeds": [
+   "https://www.town.kaiyo.lg.jp/docs/2026042700010/",
+   "https://www.town.kaiyo.lg.jp/sitemap/"
+  ]
  },
  "36401": {
   "name": "松茂町議会",
@@ -7603,11 +8343,16 @@
   "name": "東みよし町議会",
   "area": "徳島県",
   "status": "limited",
-  "detail": "",
+  "detail": "公式の議会概要に録音から会議録を文書化する手順があるが、本文公開先は未確認。",
   "source": "https://www.town.higashimiyoshi.lg.jp/gikai/",
   "pages": 7,
   "tried": 7,
-  "checked": "2026-12-29T22:02:31+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town.higashimiyoshi.lg.jp/sitemap/",
+   "https://www.town.higashimiyoshi.lg.jp/chosei/soshiki/gikai/"
+  ]
  },
  "37322": {
   "name": "土庄町議会",
@@ -7643,11 +8388,16 @@
   "name": "直島町議会",
   "area": "香川県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.naoshima.lg.jp/council/schedule.html",
+  "detail": "本会議案内、日程表・一般質問・審議結果を確認。会議録本文の公開ページと速報版の有無は未確認。",
+  "source": "https://www.town.naoshima.lg.jp/council/session.html",
   "pages": 8,
   "tried": 8,
-  "checked": "2026-12-29T22:02:17+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town.naoshima.lg.jp/council/schedule.html",
+   "https://www.town.naoshima.lg.jp/sitemap.html"
+  ]
  },
  "37386": {
   "name": "宇多津町議会",
@@ -7793,11 +8543,16 @@
   "name": "東洋町議会",
   "area": "高知県",
   "status": "limited",
-  "detail": "",
+  "detail": "町公式・行政情報を確認。東洋町議会ホームページへのリンクはHTTP 404。",
   "source": "https://www.town.toyo.kochi.jp/",
   "pages": 4,
   "tried": 7,
-  "checked": "2026-12-29T22:02:21+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.toyo.kochi.jp/contents/sitemap.php",
+   "https://www.town.toyo.kochi.jp/contents/a02b07.php"
+  ]
  },
  "39302": {
   "name": "奈半利町議会",
@@ -7813,41 +8568,61 @@
   "name": "田野町議会",
   "area": "高知県",
   "status": "limited",
-  "detail": "",
-  "source": "https://tanocho.jp/life/detail.php?hdnKey=856",
+  "detail": "会議情報、定例会日程と議事内容を確認。会議録本文の公開ページと速報版の有無は未確認。",
+  "source": "https://tanocho.jp/gikai/",
   "pages": 5,
   "tried": 5,
-  "checked": "2026-12-29T22:02:23+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://tanocho.jp/life/detail.php?hdnKey=856",
+   "https://tanocho.jp/life/list.php?hdnKeyword=%E8%AD%B0%E4%BC%9A&hdnSKBN=G"
+  ]
  },
  "39304": {
   "name": "安田町議会",
   "area": "高知県",
   "status": "limited",
-  "detail": "",
+  "detail": "議会と議会情報の案内を確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://www.town.yasuda.kochi.jp/gikai/",
   "pages": 7,
   "tried": 7,
-  "checked": "2026-12-29T22:02:20+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 5,
+  "seeds": [
+   "https://www.town.yasuda.kochi.jp/life/dtl.php?hdnKey=1016",
+   "https://www.town.yasuda.kochi.jp/sitemap/"
+  ]
  },
  "39305": {
   "name": "北川村議会",
   "area": "高知県",
   "status": "limited",
-  "detail": "",
+  "detail": "令和8年第4回定例会の会期・審議結果を確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://www.kitagawamura.jp/life/dtl.php?hdnKey=1980",
   "pages": 6,
   "tried": 7,
-  "checked": "2026-12-29T22:02:17+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.kitagawamura.jp/download/?t=LD&id=1980&fid=4592",
+   "https://www.kitagawamura.jp/"
+  ]
  },
  "39306": {
   "name": "馬路村議会",
   "area": "高知県",
   "status": "limited",
-  "detail": "",
+  "detail": "議会アーカイブ、議会視察研修報告と開催状況を確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://vill.umaji.lg.jp/about/category/parliament/",
   "pages": 12,
   "tried": 12,
-  "checked": "2026-12-29T22:02:29+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://vill.umaji.lg.jp/sitemap/",
+   "https://vill.umaji.lg.jp/contact/sitemap/"
+  ]
  },
  "39307": {
   "name": "芸西村議会",
@@ -7873,31 +8648,45 @@
   "name": "大豊町議会",
   "area": "高知県",
   "status": "limited",
-  "detail": "",
+  "detail": "町トップから行政・暮らしへのリンクがHTTP 503。議会情報の確認に至らず。",
   "source": "https://www.town.otoyo.kochi.jp/",
   "pages": 1,
   "tried": 1,
-  "checked": "2026-12-29T22:01:30+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 2,
+  "seeds": [
+   "https://www.town.otoyo.kochi.jp/index2.php"
+  ]
  },
  "39363": {
   "name": "土佐町議会",
   "area": "高知県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.tosa.kochi.jp/life/detail.php?hdnKey=501",
+  "detail": "令和8年第1～4回定例会の議事日程、一般質問一覧を確認。会議録本文の公開ページと速報版の有無は未確認。",
+  "source": "https://www.town.tosa.kochi.jp/gikai/",
   "pages": 3,
   "tried": 6,
-  "checked": "2026-12-29T22:01:37+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town.tosa.kochi.jp/life/detail.php?hdnKey=501",
+   "https://www.town.tosa.kochi.jp/life/detail.php?hdnKey=494"
+  ]
  },
  "39364": {
   "name": "大川村議会",
   "area": "高知県",
   "status": "limited",
-  "detail": "",
+  "detail": "村議会、議会情報とサイトマップを確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://www.vill.okawa.kochi.jp/life/dtl.php?hdnKey=1186",
   "pages": 4,
   "tried": 4,
-  "checked": "2026-12-29T22:02:22+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.vill.okawa.kochi.jp/sitemap/",
+   "https://www.vill.okawa.kochi.jp/gikai/"
+  ]
  },
  "39386": {
   "name": "いの町議会",
@@ -7942,42 +8731,62 @@
  "39403": {
   "name": "越知町議会",
   "area": "高知県",
-  "status": "limited",
-  "detail": "",
-  "source": "https://www.town.ochi.kochi.jp/",
+  "status": "saved",
+  "detail": "本会議と一般質問の資料を確認。速報版の有無は未確認。現行PDFは取得不可。保存済みの原典を台帳と照合。",
+  "source": "https://www.town.ochi.kochi.jp/gikai/7",
   "pages": 4,
   "tried": 4,
-  "checked": "2026-12-29T22:02:18+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.ochi.kochi.jp/",
+   "https://www.town.ochi.kochi.jp/sitemap"
+  ]
  },
  "39405": {
   "name": "檮原町議会",
   "area": "高知県",
   "status": "limited",
-  "detail": "",
+  "detail": "議会の案内・委員等名簿を確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://www.town.yusuhara.lg.jp/gikai/",
   "pages": 8,
   "tried": 8,
-  "checked": "2026-12-29T22:02:20+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town.yusuhara.lg.jp/life/list.php?hdnKeyword=%E8%AD%B0%E4%BC%9A&hdnSKBN=D",
+   "https://www.town.yusuhara.lg.jp/sitemap/"
+  ]
  },
  "39410": {
   "name": "日高村議会",
   "area": "高知県",
   "status": "limited",
-  "detail": "",
+  "detail": "村公式情報とサイトマップの議会関連項目を確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://www.vill.hidaka.kochi.jp/kurashi/category_page.cgi?CATEGORY_ID=1",
   "pages": 3,
   "tried": 3,
-  "checked": "2026-12-29T22:02:20+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.vill.hidaka.kochi.jp/kurashi/sitemap.html",
+   "https://www.vill.hidaka.kochi.jp/"
+  ]
  },
  "39411": {
   "name": "津野町議会",
   "area": "高知県",
   "status": "limited",
-  "detail": "",
-  "source": "https://town.kochi-tsuno.lg.jp/department/department_gikai",
+  "detail": "議会事務局・暮らしの情報の議会欄を確認。会議録本文の公開ページと速報版の有無は未確認。",
+  "source": "https://town.kochi-tsuno.lg.jp/section/post_190",
   "pages": 5,
   "tried": 5,
-  "checked": "2026-12-29T22:02:23+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://town.kochi-tsuno.lg.jp/department/department_gikai",
+   "https://town.kochi-tsuno.lg.jp/living/kurashi_gikai"
+  ]
  },
  "39412": {
   "name": "四万十町議会",
@@ -7993,21 +8802,31 @@
   "name": "大月町議会",
   "area": "高知県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.town.otsuki.kochi.jp/dl/?k=4",
+  "detail": "町議会・議会事務局と議会だよりを確認。会議録本文の公開ページと速報版の有無は未確認。",
+  "source": "https://www.town.otsuki.kochi.jp/life/list.php?hdnSKBN=B&hdnKeyword=%E7%94%BA%E8%AD%B0%E4%BC%9A",
   "pages": 10,
   "tried": 10,
-  "checked": "2026-12-29T22:02:27+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town.otsuki.kochi.jp/dl/?k=4",
+   "https://www.town.otsuki.kochi.jp/life/dtl.php?hdnKey=1076"
+  ]
  },
  "39427": {
   "name": "三原村議会",
   "area": "高知県",
   "status": "limited",
-  "detail": "",
+  "detail": "村議会・議会についての案内を確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://www.vill.mihara.kochi.jp/gikai/",
   "pages": 4,
   "tried": 4,
-  "checked": "2026-12-29T22:02:19+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.vill.mihara.kochi.jp/life/list.php?hdnKeyword=%E8%AD%B0%E4%BC%9A&hdnSKBN=D",
+   "https://www.vill.mihara.kochi.jp/life/list.php?hdnKeyword=%E4%BC%9A%E8%AD%B0%E6%83%85%E5%A0%B1&hdnSKBN=D"
+  ]
  },
  "39428": {
   "name": "黒潮町議会",
@@ -8067,17 +8886,30 @@
   "source": "https://www.town.sue.fukuoka.jp/gyosei/gikai/1/1900.html",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T22:01:45+09:00"
+  "checked": "2026-12-29T22:01:45+09:00",
+  "guidance": [
+   {
+    "type": "定例会・臨時会",
+    "draft": "",
+    "formal": "PDF公開まで約3か月",
+    "url": "https://www.town.sue.fukuoka.jp/gyosei/gikai/1/1900.html"
+   }
+  ]
  },
  "40345": {
   "name": "新宮町議会",
   "area": "福岡県",
-  "status": "limited",
-  "detail": "",
-  "source": "https://www.town.shingu.fukuoka.jp/gyosei/gikai/2/index.html",
+  "status": "saved",
+  "detail": "定例会・臨時会案内、議会の審議・決定を確認。速報版の有無は未確認。現行PDFは取得不可。保存済みの原典を台帳と照合。",
+  "source": "https://www.town.shingu.fukuoka.jp/gyosei/gikai/index.html",
   "pages": 9,
   "tried": 9,
-  "checked": "2026-12-29T22:02:24+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 7,
+  "seeds": [
+   "https://www.town.shingu.fukuoka.jp/gyosei/gikai/2/index.html",
+   "https://www.town.shingu.fukuoka.jp/gyosei/gikai/4/index.html"
+  ]
  },
  "40348": {
   "name": "久山町議会",
@@ -8117,7 +8949,15 @@
   "source": "https://www.town.mizumaki.lg.jp/s043/gyosei/040/010/20200107201000.html",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T22:01:48+09:00"
+  "checked": "2026-12-29T22:01:48+09:00",
+  "guidance": [
+   {
+    "type": "定例会・臨時会",
+    "draft": "",
+    "formal": "会議終了後約3か月",
+    "url": "https://www.town.mizumaki.lg.jp/s043/gyosei/040/010/20200107201000.html"
+   }
+  ]
  },
  "40383": {
   "name": "岡垣町議会",
@@ -8157,7 +8997,15 @@
   "source": "https://www.town.kurate.lg.jp/gikai/minutes/index.html",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T22:01:46+09:00"
+  "checked": "2026-12-29T22:01:46+09:00",
+  "guidance": [
+   {
+    "type": "会議録",
+    "draft": "",
+    "formal": "議会終了から約40日後",
+    "url": "https://www.town.kurate.lg.jp/gikai/minutes/index.html"
+   }
+  ]
  },
  "40421": {
   "name": "桂川町議会",
@@ -8223,11 +9071,16 @@
   "name": "香春町議会",
   "area": "福岡県",
   "status": "limited",
-  "detail": "",
+  "detail": "定例会・臨時会情報、議案の議決結果と議会概要を確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://www.town.kawara.fukuoka.jp/110/index.html",
   "pages": 9,
   "tried": 9,
-  "checked": "2026-12-29T22:02:24+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town.kawara.fukuoka.jp/110/020/index.html",
+   "https://www.town.kawara.fukuoka.jp/sitemap.html"
+  ]
  },
  "40602": {
   "name": "添田町議会",
@@ -8237,7 +9090,15 @@
   "source": "https://www.town.soeda.fukuoka.jp/site/gikai/8266.html",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T22:01:54+09:00"
+  "checked": "2026-12-29T22:01:54+09:00",
+  "guidance": [
+   {
+    "type": "本会議（定例会・臨時会）",
+    "draft": "",
+    "formal": "会議終了後約3か月",
+    "url": "https://www.town.soeda.fukuoka.jp/site/gikai/8255.html"
+   }
+  ]
  },
  "40604": {
   "name": "糸田町議会",
@@ -8273,11 +9134,15 @@
   "name": "赤村議会",
   "area": "福岡県",
   "status": "limited",
-  "detail": "",
+  "detail": "村トップから暮らしの便利帳へのリンクがHTTP 503。議会の公開情報を特定できず。",
   "source": "https://www.akamura.net/",
   "pages": 1,
   "tried": 1,
-  "checked": "2026-12-29T22:01:43+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 2,
+  "seeds": [
+   "https://www.akamura.net/government/"
+  ]
  },
  "40610": {
   "name": "福智町議会",
@@ -8292,12 +9157,17 @@
  "40621": {
   "name": "苅田町議会",
   "area": "福岡県",
-  "status": "limited",
-  "detail": "",
+  "status": "linked",
+  "detail": "町議会公式ページの議会録検索リンクを確認。リンク先はHTTP 503のため、検索画面内の速報掲載は未判定。",
   "source": "https://www.town.kanda.lg.jp/site/gikai/",
   "pages": 8,
   "tried": 13,
-  "checked": "2026-12-29T22:02:32+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town.kanda.lg.jp/life/6/26/",
+   "https://www.town.kanda.lg.jp/soshiki/3.html"
+  ]
  },
  "40625": {
   "name": "みやこ町議会",
@@ -8422,22 +9292,30 @@
  "41425": {
   "name": "白石町議会",
   "area": "佐賀県",
-  "status": "limited",
-  "detail": "",
+  "status": "saved",
+  "detail": "町公式サイトがメンテナンス表示。旧会議録リンクでも本文一覧を取得できず。現行PDFは取得不可。保存済みの原典を台帳と照合。",
   "source": "https://www.town.shiroishi.lg.jp/",
   "pages": 1,
   "tried": 2,
-  "checked": "2026-12-29T22:01:48+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.town.shiroishi.lg.jp/chousei_machi/gikai/kaigiroku/"
+  ]
  },
  "41441": {
   "name": "太良町議会",
   "area": "佐賀県",
-  "status": "limited",
-  "detail": "",
-  "source": "https://www.town.tara.lg.jp/maintenance/index.html",
+  "status": "saved",
+  "detail": "町公式および関連ページがメンテナンス表示。会議録ページを確認できず。現行PDFは取得不可。保存済みの原典を台帳と照合。既収録。",
+  "source": "https://www.town.tara.lg.jp/",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T22:02:22+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.town.tara.lg.jp/chosei/_1010.html"
+  ]
  },
  "42307": {
   "name": "長与町議会",
@@ -8613,11 +9491,16 @@
   "name": "産山村議会",
   "area": "熊本県",
   "status": "limited",
-  "detail": "",
+  "detail": "村議会の案内、議会運営・機構図を確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://www.ubuyama-v.jp/sonseijoho/ubuyamamuragikai/index.html",
   "pages": 9,
   "tried": 9,
-  "checked": "2026-12-29T22:02:59+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.ubuyama-v.jp/sonseijoho/ubuyamamuragikai/operations/index.html",
+   "https://www.ubuyama-v.jp/"
+  ]
  },
  "43428": {
   "name": "高森町議会",
@@ -8682,12 +9565,17 @@
  "43444": {
   "name": "甲佐町議会",
   "area": "熊本県",
-  "status": "limited",
-  "detail": "",
-  "source": "https://www.town.kosa.lg.jp/",
+  "status": "nohit",
+  "detail": "平成27年～令和8年の本会議録PDF76ファイルを確認。速報版の案内なし。公式公開版は個人情報保護のため一部黒塗り。既存32件を除いた43件の本文を抽出。平成28年第2回定例会は55ページの画像PDF。未校正OCRを別途作成。",
+  "source": "https://www.town.kosa.lg.jp/q/aview/149/464.html",
   "pages": 1,
   "tried": 1,
-  "checked": "2026-12-29T22:01:58+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 8,
+  "seeds": [
+   "https://www.town.kosa.lg.jp/",
+   "https://www.town.kosa.lg.jp/q/toppage.html"
+  ]
  },
  "43447": {
   "name": "山都町議会",
@@ -8802,12 +9690,17 @@
  "43513": {
   "name": "球磨村議会",
   "area": "熊本県",
-  "status": "limited",
-  "detail": "",
+  "status": "saved",
+  "detail": "自動転送先の町村公式トップがHTTP 503で、議会の公開情報を確認できず。現行PDFは取得不可。保存済みの原典を台帳と照合。",
   "source": "https://www.kumamura.com/",
   "pages": 1,
   "tried": 1,
-  "checked": "2026-12-29T22:02:06+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4,
+  "seeds": [
+   "https://www.kumamura.com/default.html",
+   "https://www.kumamura.com/kiji0031757/index.html"
+  ]
  },
  "43514": {
   "name": "あさぎり町議会",
@@ -8833,11 +9726,16 @@
   "name": "姫島村議会",
   "area": "大分県",
   "status": "limited",
-  "detail": "",
+  "detail": "村議会の構成一覧とサイトマップを確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://www.himeshima.jp/about/son-gikai/",
   "pages": 5,
   "tried": 5,
-  "checked": "2026-12-29T22:02:50+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.himeshima.jp/sitemap/",
+   "https://www.himeshima.jp/"
+  ]
  },
  "44341": {
   "name": "日出町議会",
@@ -8983,11 +9881,16 @@
   "name": "諸塚村議会",
   "area": "宮崎県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.vill.morotsuka.miyazaki.jp/soshiki/1008/index.html",
+  "detail": "村議会、議会事務局、議会活動報告を確認。会議録本文の公開ページと速報版の有無は未確認。",
+  "source": "https://www.vill.morotsuka.miyazaki.jp/sonsei/gikai/index.html",
   "pages": 4,
   "tried": 4,
-  "checked": "2026-12-29T22:02:51+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.vill.morotsuka.miyazaki.jp/soshiki/1008/index.html",
+   "https://www.vill.morotsuka.miyazaki.jp/sitemap.html"
+  ]
  },
  "45430": {
   "name": "椎葉村議会",
@@ -9017,7 +9920,15 @@
   "source": "https://www.town-takachiho.jp/top/soshiki/gikaijimukyoku/gikai/honkaigi/index.html",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T22:02:22+09:00"
+  "checked": "2026-12-29T22:02:22+09:00",
+  "guidance": [
+   {
+    "type": "本会議（令和7年）",
+    "draft": "",
+    "formal": "本会議最終日から約2か月後",
+    "url": "https://www.town-takachiho.jp/top/soshiki/gikaijimukyoku/gikai/honkaigi/R7.html"
+   }
+  ]
  },
  "45442": {
   "name": "日之影町議会",
@@ -9043,11 +9954,15 @@
   "name": "三島村議会",
   "area": "鹿児島県",
   "status": "limited",
-  "detail": "",
-  "source": "https://mishimamura.com/",
+  "detail": "村公式トップと行政関連の案内を確認。会議録本文の公開ページと速報版の有無は未確認。",
+  "source": "https://mishimamura.com/gyousei",
   "pages": 1,
   "tried": 1,
-  "checked": "2026-12-29T22:02:16+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 2,
+  "seeds": [
+   "https://mishimamura.com/"
+  ]
  },
  "46304": {
   "name": "十島村議会",
@@ -9182,12 +10097,17 @@
  "46524": {
   "name": "宇検村議会",
   "area": "鹿児島県",
-  "status": "limited",
-  "detail": "",
-  "source": "https://www.uken.net/",
+  "status": "saved",
+  "detail": "村民向け公式ページとサイトマップを確認。農業委員会定例総会の議事録は対象外。現行PDFは取得不可。保存済みの原典を台帳と照合。",
+  "source": "https://www.uken.net/home.html",
   "pages": 1,
   "tried": 1,
-  "checked": "2026-12-29T22:02:21+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 7,
+  "seeds": [
+   "https://www.uken.net/",
+   "https://www.uken.net/kajuyasai/noui_gijiroku/gijiroku.html"
+  ]
  },
  "46525": {
   "name": "瀬戸内町議会",
@@ -9303,11 +10223,16 @@
   "name": "東村議会",
   "area": "沖縄県",
   "status": "error",
-  "detail": "",
+  "detail": "会議録検索・閲覧画面と案内がHTTP 503。議案と会期日程は収録対象外。",
   "source": "https://ssp.kaigiroku.net/tenant/higashi/MinuteSearch.html",
   "pages": 0,
   "tried": 6,
-  "checked": "2026-12-29T22:02:50+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://ssp.kaigiroku.net/tenant/higashi/pg/index.html",
+   "https://ssp.kaigiroku.net/tenant/higashi/MinuteBrowse.html"
+  ]
  },
  "47306": {
   "name": "今帰仁村議会",
@@ -9473,51 +10398,72 @@
   "name": "粟国村議会",
   "area": "沖縄県",
   "status": "limited",
-  "detail": "",
+  "detail": "議会事務局、村政情報、公式サイトマップを確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://www.vill.aguni.okinawa.jp/soshiki/gikaijimu/index.html",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T22:02:56+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.vill.aguni.okinawa.jp/sitemap.html",
+   "https://www.vill.aguni.okinawa.jp/"
+  ]
  },
  "47356": {
   "name": "渡名喜村議会",
   "area": "沖縄県",
   "status": "limited",
-  "detail": "",
+  "detail": "「行政・議会」欄、行政情報、サイトマップを確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "http://www.vill.tonaki.okinawa.jp/menuIndex.jsp?id=57466&menuid=12281&funcid=28",
   "pages": 4,
   "tried": 4,
-  "checked": "2026-12-29T22:02:53+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 4
  },
  "47357": {
   "name": "南大東村議会",
   "area": "沖縄県",
   "status": "limited",
-  "detail": "",
-  "source": "https://www.vill.minamidaito.okinawa.jp/page/1531.html",
+  "detail": "定例会・臨時会の会議結果と議会事務局を確認。会議録本文の公開ページと速報版の有無は未確認。",
+  "source": "https://www.vill.minamidaito.okinawa.jp/life/5/20/91/",
   "pages": 10,
   "tried": 10,
-  "checked": "2026-12-29T22:02:53+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.vill.minamidaito.okinawa.jp/page/1531.html",
+   "https://www.vill.minamidaito.okinawa.jp/soshiki/10/"
+  ]
  },
  "47358": {
   "name": "北大東村議会",
   "area": "沖縄県",
   "status": "limited",
-  "detail": "",
+  "detail": "議会事務局、行政・議会、村政情報を確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://vill.kitadaito.okinawa.jp/category/division/gikai/",
   "pages": 6,
   "tried": 6,
-  "checked": "2026-12-29T22:02:53+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://vill.kitadaito.okinawa.jp/soshiki/gikai/",
+   "https://vill.kitadaito.okinawa.jp/sitemap.html"
+  ]
  },
  "47359": {
   "name": "伊平屋村議会",
   "area": "沖縄県",
-  "status": "limited",
-  "detail": "",
-  "source": "https://www.vill.iheya.okinawa.jp/site/gikai-subsaite/3649.html",
+  "status": "saved",
+  "detail": "定例会情報・一般質問の公開資料を確認。速報版の有無は未確認。現行PDFは取得不可。保存済みの原典を台帳と照合。",
+  "source": "https://www.vill.iheya.okinawa.jp/life/5/24/100/",
   "pages": 11,
   "tried": 11,
-  "checked": "2026-12-29T22:03:00+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 7,
+  "seeds": [
+   "https://www.vill.iheya.okinawa.jp/site/gikai-subsaite/3649.html",
+   "https://www.vill.iheya.okinawa.jp/soshiki/11/1157.html"
+  ]
  },
  "47360": {
   "name": "伊是名村議会",
@@ -9553,11 +10499,16 @@
   "name": "多良間村議会",
   "area": "沖縄県",
   "status": "limited",
-  "detail": "",
+  "detail": "行政情報の議会欄を確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://www.vill.tarama.okinawa.jp/gyousei/gikai/",
   "pages": 3,
   "tried": 3,
-  "checked": "2026-12-29T22:02:49+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 3,
+  "seeds": [
+   "https://www.vill.tarama.okinawa.jp/",
+   "https://www.vill.tarama.okinawa.jp/gyousei/"
+  ]
  },
  "47381": {
   "name": "竹富町議会",
@@ -9573,10 +10524,15 @@
   "name": "与那国町議会",
   "area": "沖縄県",
   "status": "limited",
-  "detail": "",
+  "detail": "議会事務局、議会組織、町政情報を確認。会議録本文の公開ページと速報版の有無は未確認。",
   "source": "https://www.town.yonaguni.okinawa.jp/category/bunya/chosei/gikai/",
   "pages": 7,
   "tried": 7,
-  "checked": "2026-12-29T22:02:53+09:00"
+  "checked": "2026-12-29T22:53:00+09:00",
+  "rechecked": 6,
+  "seeds": [
+   "https://www.town.yonaguni.okinawa.jp/sitemap.html",
+   "https://www.town.yonaguni.okinawa.jp/docs/2025100100038/"
+  ]
  }
 }

@@ -14,9 +14,9 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from lxml import html
 
 if __package__:
-    from . import identity
+    from . import identity, prompt
 else:
-    import identity
+    import identity, prompt
 
 SOURCES = {
     "13111": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.html",
@@ -38,6 +38,7 @@ _HOSTS = {urlsplit(s).netloc: c for c, s in SOURCES.items()}
 _HOSTS["www.city.koganei.lg.jp"] = "13210"
 _DATE = re.compile(r"令和(元|\d+)年(\d+)月(\d+)日")
 _SUFFIX = "（速報版）"
+_UNOFFICIAL = re.compile(r"速報|未定稿|暫定|仮会議録|未校正|校正前|未確定版|不確定原稿|UDトーク")
 
 
 def _norm(text):
@@ -165,18 +166,20 @@ def _parse(code, source, page):
             continue
         if _site(url) != code:
             raise ValueError(url)
+        label, published = prompt.split_publication(label)
         day, title = _meeting(code, label, url, year)
         rows.append(dict(date=day, title=title + _SUFFIX, type=_kind(title), url=url,
-                         source=source, origin="PDF", published=""))
+                         source=source, origin="PDF", published=published))
     if not rows and not koganei and not re.search(r"(?:現在|ただいま).{0,50}(?:ありません|ございません|掲載していません)", _norm(page)):
         raise ValueError(f"PDF list unexpectedly empty: {source}")
     return rows
 
 
-def discover(code):
+def discover(code,source=None):
     """Read listings only. Empty, missing and unparseable are distinct states."""
     code = str(code)
-    source = SOURCES[code]
+    source = source or SOURCES[code]
+    if _site(source)!=code:raise ValueError("議会コード不一致")
     page = _html(source)
     if code != "13206":
         rows = _parse(code, source, page)
@@ -295,7 +298,7 @@ def _dbsr_rows(code, source, page):
         if len(links) != 1 or len(dates) != 1:
             raise ValueError(f"Incomplete DBSR result: {source}")
         label = _norm(links[0].text_content())
-        if not label.endswith("本文") or re.search(r"速報|未定稿|抄録|要点", label):
+        if not label.endswith("本文") or _UNOFFICIAL.search(label) or re.search(r"抄録|要点", label):
             continue
         stamp = re.search(r"\d{4}-\d\d-\d\d", dates[0].text_content())
         url = urljoin(source, links[0].get("href"))
@@ -341,7 +344,7 @@ def _dbsr_fetch(row):
 def _formal_metadata(code, label):
     label = _norm(label).replace("−", "-")
     m = re.fullmatch(r"令和(元|\d+)年(?:\d+月)?(.+?)-(\d+)月(\d+)日-(\d+)号", label)
-    if not m or re.search(r"速報|未定稿|暫定", label):
+    if not m or _UNOFFICIAL.search(label):
         raise ValueError(f"Unrecognized formal meeting: {label}")
     day = date(_year(m[1]), int(m[3]), int(m[4]))
     title = m[2]
@@ -367,7 +370,7 @@ def _formal_page(code, year, source, page):
         if not m:
             raise ValueError(f"Unexpected VOICES link: {source}")
         label = unquote(m[2], encoding="cp932", errors="strict")
-        if label.endswith("目次"):
+        if label.endswith("目次") or _UNOFFICIAL.search(_norm(label)):
             continue
         day, title, kind = _formal_metadata(code, label)
         if int(day[:4]) != year:
@@ -381,6 +384,8 @@ def _formal_page(code, year, source, page):
 def finals(code, years, drafts=None):
     """Read listing metadata only. Supply active drafts to limit committee lookups."""
     code = str(code)
+    if drafts == []:
+        return []
     if code in DBSR:
         return _dbsr_listings(code, set(map(int, years)), drafts)
     base = VOICES[code]
@@ -390,6 +395,11 @@ def finals(code, years, drafts=None):
             raise ValueError(f"Unexpected formal year: {year}")
         groups = ("1,2", "3") if code == "13112" else ("1,2",)
         for group in groups:
+            if drafts is not None and not any(
+                int(r["date"][:4]) == year and ("委員会" in r["type"]) == (group == "3")
+                for r in drafts
+            ):
+                continue
             options = "KTYP=2,3,0" if code == "13112" else "KTYP=0,1,2,3"
             source = f"{base}?ACT=100&{options}&KGTP={group}&FYY={year}&TYY={year}&SORT=1"
             index, seen, total = source, 0, None
@@ -419,6 +429,8 @@ def finals(code, years, drafts=None):
 
 def fetch_final(row):
     """Always fetch the original text anew and verify the indexed meeting."""
+    if _UNOFFICIAL.search(_norm(row["title"])):
+        raise ValueError("Unconfirmed official title")
     url = row["url"]
     if any(url.startswith(urljoin(base, "/")) for base in DBSR.values()):
         return _dbsr_fetch(row)
@@ -436,6 +448,9 @@ def fetch_final(row):
         raise ValueError(f"VOICES text contains unresolved images: {url}")
     raw = re.sub(r"<BR\s*/?>", "\n", section[1], flags=re.I)
     text = unescape(re.sub(r"<[^>]+>", "", raw)).replace("\r", "").strip()
+    preamble = re.split(r"(?m)^\s*[○◯◆◎●◇]", text[:500], maxsplit=1)[0]
+    if _UNOFFICIAL.search(_norm(preamble)):
+        raise ValueError(f"VOICES transcript is still provisional: {url}")
     if (len(text) < 300 or "�" in text or not re.search(r"(?m)^\s*[○◯◆◎●◇]", text) or
             not re.search("散会|延会|閉会|閉議|終了|休憩|流会|閉じ", _norm(text[-800:]))):
         raise ValueError(f"Invalid or incomplete VOICES transcript: {url}")

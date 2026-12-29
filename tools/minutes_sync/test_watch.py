@@ -19,6 +19,7 @@ TEXT = '○委員長　速報版の用語です。\n'*40
 CORRECTED = '○委員長　正式な表記です。\n'*40
 NOW = '2026-12-29T06:32:00+09:00'
 LATER = '2026-12-30T06:32:00+09:00'
+NEXT_DAY = '2026-12-31T06:32:00+09:00'
 
 
 def pdf(text=TEXT, row=DRAFT):
@@ -42,6 +43,7 @@ class Cycle(TestCase):
         self.rid = self.rows[0]['id']
         self.rec = self.state['records'][self.rid]
         self.get.reset_mock()
+        self.finals.reset_mock()
 
     def sync(self,now=NOW,daily=False):
         plan = watch.prepare(self.rows,self.state,now,daily)
@@ -57,15 +59,101 @@ class Cycle(TestCase):
         self.assertEqual(self.rec['firstSeen'],NOW)
         self.sync()
         self.get.assert_not_called()
+        self.finals.assert_not_called()
         self.get.return_value = pdf(None)
         self.sync(LATER)
         self.get.assert_called_once()
+        self.finals.assert_called_once_with([2026])
         self.assertFalse(self.delta)
         self.get.return_value = pdf(CORRECTED)
         self.sync(LATER,daily=True)
         self.assertEqual(self.texts[self.rid],CORRECTED)
         self.assertEqual(self.rows[0]['edition'],'速報版')
-        self.finals.assert_not_called()
+        self.assertEqual(self.finals.call_count,2)
+
+    def test_promote_while_listed_and_do_not_downgrade_next_day(self):
+        self.get.return_value = pdf(None)
+        self.finals.return_value = [FINAL]
+        self.assertFalse(self.sync(LATER))
+        self.finals.assert_called_once_with([2026])
+        self.read.assert_called_once_with(FINAL)
+        self.assertEqual(self.delta,{self.rid:CORRECTED})
+        self.assertEqual(self.rec['promoted'],LATER)
+        self.assertEqual(self.rec['draftTextSHA256'],watch.digest(TEXT))
+        self.assertEqual(self.rec['formalTextSHA256'],watch.digest(CORRECTED))
+        self.assertNotIn('delistedAt',self.rec)
+        self.assertNotIn('removedAt',self.rec)
+        self.get.reset_mock()
+        # The council still links the PDF even after a temporary loss of its search result.
+        self.finals.return_value = []
+        self.assertFalse(self.sync(NEXT_DAY))
+        self.get.assert_not_called()
+        self.read.assert_called_once()
+        row, = self.rows
+        self.assertEqual((row['id'],row['edition'],row['url']),(self.rid,'正式版',FINAL['url']))
+        self.assertEqual(self.rec['promoted'],LATER)
+        self.assertEqual(self.texts,{self.rid:CORRECTED})
+        self.assertFalse(self.delta)
+        self.assertEqual(len(self.state['records']),1)
+        self.assertFalse(watch.prepare(self.rows,self.state,NEXT_DAY)['needed'])
+
+    def test_new_bulletin_and_final_in_the_same_daily_run(self):
+        second = dict(DRAFT,date='2026-12-15',url=DRAFT['url']+'?new',published='2026-12-28')
+        official = dict(FINAL,date=second['date'],url=FINAL['url']+'?new',published='2026-12-30')
+        self.listing.return_value = [second,DRAFT]
+        self.get.side_effect = lambda row,previous=None: pdf(None if previous else TEXT,row)
+        self.finals.return_value = [official]
+        self.assertFalse(self.sync(LATER))
+        self.finals.assert_called_once_with([2026])
+        self.read.assert_called_once_with(official)
+        self.assertEqual(len(self.rows),2)
+        self.assertEqual(self.state['formalCheckedCount'],2)
+        new, = [r for r in self.rows if r['date']==second['date']]
+        self.assertEqual((new['edition'],new['url']),('正式版',official['url']))
+        rec = self.state['records'][new['id']]
+        self.assertEqual((rec['firstSeen'],rec['promoted']),(LATER,LATER))
+        self.assertEqual((new['published'],rec['formalPublished']),(second['published'],official['published']))
+        self.assertEqual(rec['meta']['url'],second['url'])
+        self.assertEqual(rec['draftTextSHA256'],watch.digest(TEXT))
+        self.assertEqual(self.delta,{new['id']:CORRECTED})
+        self.assertEqual(self.texts[self.rid],TEXT)
+
+    def test_formal_service_outage_preserves_listed_draft_then_retries(self):
+        self.get.return_value = pdf(None)
+        self.finals.side_effect = TimeoutError('official listing unavailable')
+        self.assertTrue(self.sync(LATER))
+        self.read.assert_not_called()
+        self.assertEqual(self.rows[0]['edition'],'速報版')
+        self.assertFalse(self.rows[0]['sourceMissing'])
+        self.assertNotIn('promoted',self.rec)
+        self.assertFalse(self.delta)
+        self.assertEqual(self.texts,{self.rid:TEXT})
+        self.assertEqual(self.state['dailyFailures'],1)
+        self.assertEqual(self.rec['lastFormalCheck'],NOW)
+        self.finals.side_effect = None
+        self.finals.return_value = [FINAL]
+        self.assertFalse(self.sync(NEXT_DAY))
+        self.assertEqual(self.finals.call_count,2)
+        self.assertEqual(self.texts,{self.rid:CORRECTED})
+        self.assertEqual(self.state['dailyFailures'],0)
+        self.assertEqual(self.rec['lastFormalCheck'],NEXT_DAY)
+
+    def test_final_body_must_be_verified_even_if_text_is_unchanged(self):
+        self.get.return_value = pdf(None)
+        self.finals.return_value = [FINAL]
+        self.read.side_effect = TimeoutError('official body unavailable')
+        self.assertTrue(self.sync(LATER))
+        self.assertNotIn('promoted',self.rec)
+        self.assertEqual(self.rows[0]['url'],DRAFT['url'])
+        self.assertEqual(self.texts,{self.rid:TEXT})
+        self.read.side_effect = None
+        self.read.return_value = TEXT
+        self.assertFalse(self.sync(NEXT_DAY))
+        self.assertEqual(self.read.call_count,2)
+        self.assertFalse(self.rec['textChanged'])
+        self.assertEqual(self.rows[0]['url'],FINAL['url'])
+        self.assertEqual(self.rows[0]['edition'],'正式版')
+        self.assertEqual(self.texts,{self.rid:TEXT})
 
     def test_new_url_and_explicit_publication_date(self):
         revised = dict(DRAFT,url=DRAFT['url']+'?v=2',published='2026-12-28')
@@ -92,10 +180,11 @@ class Cycle(TestCase):
 
     def test_network_error_is_not_deletion(self):
         for exc in [missing(403),missing(503),TimeoutError('temporary')]:
+            self.finals.reset_mock()
             self.get.side_effect = exc
             self.assertTrue(self.sync(LATER,True))
             self.assertFalse(self.rows[0]['sourceMissing'])
-            self.finals.assert_not_called()
+            self.finals.assert_called_once_with([2026])
         self.listing.side_effect = ValueError('layout changed')
         self.get.side_effect = None
         self.get.return_value = pdf(None)
@@ -146,7 +235,7 @@ class Cycle(TestCase):
         previous_page = (root/'13204/index.html').read_text()
         self.assertEqual(publish.body(root,saved),TEXT)
         self.assertIn(DRAFT['url'],(root/'index.html').read_text())
-        self.get.side_effect = missing()
+        self.get.return_value = pdf(None)
         self.finals.return_value = [FINAL]
         self.sync(LATER)
         publish.build(root,self.rows,self.delta)

@@ -95,7 +95,7 @@ async function fetchPack(path){
 """
 
 
-def render(root: Path, code: str, name: str, rows: list[dict]) -> str:
+def render(root: Path, code: str, name: str, rows: list[dict], *, supplement=False) -> str:
     """Return HTML for <code>/bulletins.html, leaving the source tree untouched."""
     if not re.fullmatch('[0-9]{5}', code):
         raise ValueError('自治体コードが不正です')
@@ -111,7 +111,7 @@ def render(root: Path, code: str, name: str, rows: list[dict]) -> str:
     link = next((m.get('source') for m in records if m.get('source') and m['source'] != m['url']), '')
     origin = (f'<a href="{escape(link)}" rel="noopener noreferrer" target="_blank">掲載元を開く ↗</a>'
               if link else '')
-    return f"""<!doctype html>
+    page = f"""<!doctype html>
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{council}｜会議録の速報版と正式版</title>
@@ -172,3 +172,16 @@ const digests={json.dumps(digests)};
 <!-- /meeting-bundle -->
 </body></html>
 """
+
+    if supplement:
+        if any(row.get('promoted') or row['edition']!='正式版' for row in records):
+            raise ValueError('追加収録分には速報版・移行履歴を含めません')
+        page=page.replace('会議録の速報版と正式版','追加収録した会議録')
+        start=page.index('<p>このページでは')
+        end=page.index('<p>空白で区切ると',start)
+        period=records[-1]['date']+' ～ '+records[0]['date'] if len(records)>1 else records[0]['date']
+        page=page[:start]+f"""<p>追加収録した会議録の本文を検索できます。開催日は {period} です。複数日分をまとめた資料は初日を表示しています。掲載期間中でも未収録の会議があります。</p>
+<p class="lead" id="summary"></p>
+"""+page[end:]
+        page=page.replace('開催日別 ','資料 ')
+    return page

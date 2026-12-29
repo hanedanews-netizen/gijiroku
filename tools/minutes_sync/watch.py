@@ -67,6 +67,7 @@ def prepare(rows, state, now, force=False, discover=None):
     changed = any(
         (r['url'] not in old and (r['url'],r['date']) not in retired)
         or (r['url'] in old and (key(r)!=key(old[r['url']]) or
+            (r.get('source') and r.get('source')!=old[r['url']].get('source')) or
             (r.get('published') and r['published'] != old[r['url']].get('published'))))
         for r in listed)
     for r in drafts:
@@ -139,6 +140,12 @@ def reconcile(rows, state, plan, read_body, pause=time.sleep, provider=None):
                 rec.pop('published',None)
             rec.update(meta=meta, acquiredAt=now)
             rec.pop('removedAt',None)
+        if src.get('source'):
+            row['source']=src['source']
+            locations=rec.setdefault('locations',[])
+            if not locations or locations[-1]['url']!=src['source']:
+                locations.append(dict(url=src['source'],observed=now))
+        rec.update(meetingDate=row['date'],meetingType=row['type'])
         if src.get('published'):
             rec['published'] = src['published']
 
@@ -177,12 +184,18 @@ def reconcile(rows, state, plan, read_body, pause=time.sleep, provider=None):
             row['delistedAt'] = rec['delistedAt']
         else:
             row.pop('delistedAt',None)
-        if check and (rec.get('removedAt') or rec.get('delistedAt')):
+        # The official DB can go live before (or without) PDF removal.
+        # Include freshly acquired records and those whose PDF still returns 200.
+        if daily or rec.get('delistedAt')==now:
             pending.append(row)
 
     if pending:
         try:
             finals = list_finals(sorted({int(r['date'][:4]) for r in pending}))
+            state['lastFormalCheck']=now
+            state['formalCheckedCount']=len(pending)
+            for row in pending:
+                records[row['id']]['lastFormalCheck']=now
         except Exception as exc:
             problem({},exc)
             finals = []
@@ -205,9 +218,17 @@ def reconcile(rows, state, plan, read_body, pause=time.sleep, provider=None):
                 problem(row,exc)
                 continue
             rec = records[rid]
+            rec.setdefault('meetingDate',row['date'])
+            rec.setdefault('meetingType',row['type'])
+            if row.get('source'):
+                rec.setdefault('locations',[dict(url=row['source'],observed=rec['firstSeen'])])
+            if final.get('published'):
+                rec['formalPublished']=final['published']
             rec.update(formalURL=final['url'], promoted=now, draftTextSHA256=digest(before),
                        formalTextSHA256=digest(text), textChanged=(before!=text))
-            row.update(final,edition='正式版',promoted=now,sourceMissing=False)
+            row.update(final,edition='正式版',promoted=now,sourceMissing=False,
+                       published=rec.get('published',''))
+            row.pop('delistedAt',None)
             by_url[final['url']] = row
             print('正式版に更新',row['date'],row['title'],'本文差異',rec['textChanged'])
     if daily:

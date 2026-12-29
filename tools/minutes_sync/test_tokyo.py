@@ -100,6 +100,23 @@ class TestTokyo(unittest.TestCase):
                 tokyo.fetch_final(candidates[0])
 
     @patch.object(tokyo.time, "sleep")
+    def test_active_committee_is_checked_without_accepting_another_draft(self, sleep):
+        row = listed("13112", "企画総務常任委員会 令和8年11月25日")
+        title = "令和８年 １１月 企画総務常任委員会－11月25日-01号"
+        listing = ("会議日程一覧 2件の日程がヒット" + voice_link(title, 991)
+                   + voice_link(title.replace("委員会", "委員会（未定稿）"), 992))
+        with patch.object(tokyo, "_html", return_value=listing) as read:
+            candidates = tokyo.finals("13112", [2026], [row])
+            self.assertEqual(read.call_count, 1)
+            self.assertIn("KGTP=3", read.call_args.args[0])
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(tokyo.match(row, candidates), candidates)
+        doc = (f'<TITLE>{title}</TITLE><A NAME="HUID414"></A>会議録（校正前）<BR>○委員長　'
+               + "会議。" * 150 + '<BR>閉会<FORM METHOD="POST">')
+        with patch.object(tokyo, "_html", return_value=doc), self.assertRaises(ValueError):
+            tokyo.fetch_final(candidates[0])
+
+    @patch.object(tokyo.time, "sleep")
     def test_dbsr_follows_only_active_committee(self, sleep):
         root = tokyo.DBSR["13203"]
         source = root + "100000?Template=list&QueryType=New&Cabinet=3&TermStart=2026-01-01&TermEnd=2026-12-31"

@@ -7,7 +7,7 @@ from threading import Lock
 from urllib.parse import urlsplit
 import argparse, copy, json, os, re, shutil, tempfile, time
 
-from . import generic, identity, overview, prompt, survey, tokyo, towns, watch
+from . import generic, identity, routes, overview, prompt, survey, tokyo, towns, watch
 from .register import REGISTRY, LIBRARIES, FOLDER, CANDIDATE
 from .watch import ROOT, JST
 
@@ -33,9 +33,9 @@ class Provider:
         self.module=towns if code in towns.SOURCES else tokyo
         self.cache=cache if cache is not None else {}
 
-    def discover(self):
-        if self.module is towns:return towns.discover(self.code,known=self.rows,cache=self.cache)
-        return tokyo.discover(self.code)
+    def discover(self,source=None):
+        if self.module is towns:return towns.discover(self.code,known=self.rows,cache=self.cache,source=source)
+        return tokyo.discover(self.code,source=source)
 
     def fetch(self,row,previous=None):
         if previous is None and row['url'] in self.cache:
@@ -43,13 +43,9 @@ class Provider:
         return self.module.fetch(row,previous)
 
     def finals(self,years):
-        if self.code=='07303':
-            # The public search may be unavailable or may show only a JS form.
-            # Neither response authorizes the replacement of a multi-day booklet.
-            return towns.kunimi_finals(self.rows)
-        if self.module is tokyo:
-            return tokyo.finals(self.code,years,[r for r in self.rows if r.get('sourceMissing') or r.get('delistedAt')])
-        return towns.finals(self.code,years,[r for r in self.rows if r.get("sourceMissing") or r.get("delistedAt")])
+        active=[r for r in self.rows if r.get('edition')=='速報版']
+        if self.code=='07303':return towns.kunimi_finals(active)
+        return self.module.finals(self.code,years,active)
 
     def match(self,draft,finals):
         if self.module is tokyo:return tokyo.match(draft,finals)
@@ -65,34 +61,41 @@ class Provider:
 def inspect(root,now,force=False):
     registry=load(root/REGISTRY)
     last=load(root/DAILY,{})
-    all_due=(now[11:16]>='08:00' and last.get('date','')!=now[:10])
+    all_due=force or last.get('date','')!=now[:10]
+    if not all_due:
+        return dict(plans={},errors=[],daily=None)
     results,errors,scans={},[],{}
     locks={urlsplit(item['source']).netloc:Lock() for item in registry.values()}
     previous={}
+    review={}
     blocked=set()
-    def sample(url):
+    def sample(url,**options):
         host=urlsplit(url).netloc
         with locks[host]:
             if host in blocked:return dict(error='rate limited')
             if host in previous:time.sleep(max(0,1-(time.monotonic()-previous[host])))
             previous[host]=time.monotonic()
-            page=survey.read(url)
-            if page.get('status')=='429':blocked.add(host)
+            page=survey.read(url,**options)
+            if page.get('status') in ('429','403','503'):blocked.add(host)
             return page
     def probe(code):
         entry=registry[code]
         rows,state=library(root,code)
         provider=None
-        if code=='13210' and not (all_due or force or (rows and now[11:16]>='06:30' and state.get('lastDaily','')[:10]!=now[:10])):
-            return
-        if code=='13204':discover=prompt.discover
-        elif code in tokyo.SOURCES or code in towns.SOURCES:
-            provider=Provider(code,rows)
-            discover=provider.discover
-        elif entry['status']=='yes' or all_due:
+        primary=entry['source']
+        widen=True
+        if code=='13204' or code in tokyo.SOURCES or code in towns.SOURCES:
+            if code!='13204':provider=Provider(code,rows)
+            def discover():
+                nonlocal primary
+                items,primary=routes.specialized(entry,provider.discover if provider else prompt.discover,sample,widen)
+                return items
+        else:
             try:
-                data=sample(entry['source'])
-                scans[code]='error' if data.get('error') else 'review' if CANDIDATE.search(data['text']) else 'ok'
+                data=routes.general(entry,sample,widen)
+                primary=data.get('final') or primary
+                scans[code]='error' if data.get('error') else 'review' if data.get('review') or CANDIDATE.search(data['text']) else 'ok'
+                if data.get('review'):review[code]=data['review']
                 provider=generic.General(entry,data)
                 if not rows and (data.get('error') or not provider.discover()):return
                 discover=provider.discover
@@ -101,10 +104,10 @@ def inspect(root,now,force=False):
                 if not rows:return
                 def discover():
                     raise ValueError('unavailable listing')
-        else:return
         try:
-            plan=watch.prepare(rows,state,now,force,discover)
-            if plan['needed']:
+            plan=watch.prepare(rows,state,now,True,discover)
+            if plan['needed'] or primary!=entry['source']:
+                plan['primary']=primary
                 if isinstance(provider,generic.General):
                     plan['listing']={k:v for k,v in provider.page.items() if k in ('final','links','error')}
                 if code in towns.SOURCES:
@@ -116,12 +119,12 @@ def inspect(root,now,force=False):
     with ThreadPoolExecutor(16) as pool:list(pool.map(probe,registry))
     record=None
     if all_due:
-        record=dict(date=now[:10],checkedAt=now,checks=scans,active=sorted(set(registry)-set(scans)))
+        record=dict(date=now[:10],checkedAt=now,checks=scans,review=review,active=sorted(set(registry)-set(scans)))
     print('議会数',len(registry),'収録点検',len(results),'全体巡回',len(scans),'要確認',len(errors))
     return dict(plans=results,errors=errors,daily=record)
 
 
-def build_one(root,code,entry,rows,bodies):
+def build_one(root,code,entry,rows,bodies,*,supplement=False):
     from . import viewer
     from tools.pack_meeting_library import generate
     dest=root/code
@@ -154,8 +157,8 @@ def build_one(root,code,entry,rows,bodies):
                 raise ValueError('incomplete search pack')
             if any(group[k]!=bodies[k] for k in group.keys() & bodies.keys()):
                 raise ValueError('stale search pack')
-    page=viewer.render(root,code,entry['name'],rows)
-    (dest/'bulletins.html').write_text(page)
+    page=viewer.render(root,code,entry['name'],rows,supplement=supplement)
+    (dest/('minutes.html' if supplement else 'bulletins.html')).write_text(page)
 
 
 def read_block(root,code,file):
@@ -173,6 +176,10 @@ def publish_overview(root):
     overview.report(root)
     checks={name:digest for digest,name in (line.split('  ',1) for line in (root/MANIFEST).read_text().splitlines())}
     keys=['index.html','assets/bulletin-survey.html']
+    for code,rows in load(root/overview.SUPPLEMENT,{}).items():
+        if not rows or code not in registry or not re.fullmatch('[0-9]{5}',code):raise ValueError(code)
+        keys.append(code+'/minutes.html')
+        keys.extend(sorted({code+'/data/'+r['pack'] for r in rows}))
     for file in (root/LIBRARIES).glob('*.json'):
         code=file.stem
         rows=load(file)['rows']
@@ -213,6 +220,8 @@ def apply(root,inspection,cache=None,regenerate=False):
         print(code,entry['name'],len(rows),'資料','本文更新',len(delta),'失敗',len(failures),flush=True)
         errors.extend(code+' '+e for e in failures)
         if not {r['id'] for r in before}.issubset({r['id'] for r in rows}):raise ValueError('lost records')
+        if routes.remember(entry,plan.get('primary',entry['source']),rows,plan):
+            changed=True
         if code=='13204':
             if rows!=before or delta:
                 publish.build(root,rows,delta)

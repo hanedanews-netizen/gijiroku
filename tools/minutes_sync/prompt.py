@@ -75,7 +75,20 @@ def _iso(m):
     return date(year, int(m['month']), int(m['day'])).isoformat()
 
 
-def parse_listing(data):
+def split_publication(label):
+    # Only a date explicitly tied to this item's 掲載/公開 label qualifies.
+    dates=[]
+    for m in _DATE.finditer(label):
+        prefix=re.search(r'(?:掲載日|公開日)[:：]?$',label[:m.start()])
+        suffix=re.match(r'(?:掲載|公開)',label[m.end():])
+        if prefix or suffix:
+            dates.append((_iso(m),prefix.start() if prefix else m.start(),m.end()+(suffix.end() if suffix else 0)))
+    if not dates:return label,''
+    if len(dates)!=1:raise ValueError('複数の掲載日')
+    day,start,end=dates[0]
+    return (label[:start]+label[end:]).replace('()','').replace('【】',''),day
+
+def parse_listing(data,source=SOURCE):
     """Use the displayed meeting date, never the server timestamp or PDF filename."""
     try:
         page = data.decode('utf-8-sig')
@@ -88,7 +101,7 @@ def parse_listing(data):
     parser.close()
     rows = {}
     for href, label in parser.links:
-        url = urldefrag(urljoin(SOURCE,href)).url
+        url = urldefrag(urljoin(source,href)).url
         text = _compact(label)
         if not urlsplit(url).path.lower().endswith('.pdf'):
             if '委員会' in text and '速報版' in text:
@@ -115,7 +128,7 @@ def parse_listing(data):
             if re.search(r'(?:公開日|掲載日):?$',tail[:m.start()]) or re.match(r'(?:掲載|公開)',tail[m.end():]):
                 published = _iso(m)
         row = dict(date=day,title=name+_SUFFIX,type='特別委員会' if '特別' in name else '常任委員会',
-                   url=url,source=SOURCE,origin='PDF',published=published)
+                   url=url,source=source,origin='PDF',published=published)
         key = day,name
         revised = bool(re.search('差替|差し替|訂正|修正版',text))
         if key in rows and rows[key][0]['url'] != url:
@@ -132,8 +145,8 @@ def parse_listing(data):
     return result
 
 
-def discover():
-    return parse_listing(_read(SOURCE, 2*1024*1024)[0])
+def discover(source=SOURCE):
+    return parse_listing(_read(source, 2*1024*1024)[0],source)
 
 
 def _extract(raw,row):
