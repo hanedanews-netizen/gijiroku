@@ -1,0 +1,36 @@
+{
+ "rows": [
+  {
+   "date": "2026-12-04",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "269643244bbbd3b3",
+   "origin": "PDF",
+   "pack": "2026-82a967d57f25484c.bin",
+   "published": "",
+   "size": 158141,
+   "source": "https://www.town.tsubata.lg.jp/page/1738.html",
+   "sourceMissing": false,
+   "speeches": 259,
+   "title": "12月会議（速報版）",
+   "type": "本会議",
+   "url": "https://www.town.tsubata.lg.jp/uploaded/attachment/8584.pdf"
+  }
+ ],
+ "state": {
+  "dailyFailures": 0,
+  "lastDaily": "2026-12-29T22:06:59+09:00",
+  "records": {
+   "269643244bbbd3b3": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "",
+     "sha256": "e4a66ea45de3f24ee8c81b734889967eea28a71e2673b6a9dc8bf5676aa8b515",
+     "url": "https://www.town.tsubata.lg.jp/uploaded/attachment/8584.pdf"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,296 @@
+{
+ "rows": [
+  {
+   "date": "2026-12-07",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "c436bccbe5eb9f83",
+   "origin": "PDF",
+   "pack": "2026-c22b0de671291c0b.bin",
+   "published": "",
+   "size": 75869,
+   "source": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.html",
+   "sourceMissing": false,
+   "speeches": 141,
+   "title": "第4回定例会（第3日）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.files/081207.pdf"
+  },
+  {
+   "date": "2026-11-27",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "1d27c10628e5b9f9",
+   "origin": "PDF",
+   "pack": "2026-c22b0de671291c0b.bin",
+   "published": "",
+   "size": 140907,
+   "source": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.html",
+   "sourceMissing": false,
+   "speeches": 167,
+   "title": "第4回定例会（第2日）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.files/081127.pdf"
+  },
+  {
+   "date": "2026-11-26",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "e6296b5a01ca7a66",
+   "origin": "PDF",
+   "pack": "2026-c22b0de671291c0b.bin",
+   "published": "",
+   "size": 80952,
+   "source": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.html",
+   "sourceMissing": false,
+   "speeches": 49,
+   "title": "第4回定例会（第1日）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.files/081126.pdf"
+  },
+  {
+   "date": "2026-10-15",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "c09439a2cd5427c5",
+   "origin": "PDF",
+   "pack": "2026-c22b0de671291c0b.bin",
+   "published": "",
+   "size": 44300,
+   "source": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.html",
+   "sourceMissing": false,
+   "speeches": 45,
+   "title": "第3回定例会（第4日）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.files/081015.pdf"
+  },
+  {
+   "date": "2026-09-29",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "73a21353adc802ff",
+   "origin": "PDF",
+   "pack": "2026-c22b0de671291c0b.bin",
+   "published": "",
+   "size": 30165,
+   "source": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.html",
+   "sourceMissing": false,
+   "speeches": 57,
+   "title": "第3回定例会（第3日）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.files/080929.pdf"
+  },
+  {
+   "date": "2026-09-16",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "a56f76211dd2023d",
+   "origin": "PDF",
+   "pack": "2026-c22b0de671291c0b.bin",
+   "published": "",
+   "size": 97279,
+   "source": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.html",
+   "sourceMissing": false,
+   "speeches": 118,
+   "title": "第3回定例会（第2日）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.files/080916.pdf"
+  },
+  {
+   "date": "2026-09-15",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "7aa2ea1e37bd2c36",
+   "origin": "PDF",
+   "pack": "2026-c22b0de671291c0b.bin",
+   "published": "",
+   "size": 87161,
+   "source": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.html",
+   "sourceMissing": false,
+   "speeches": 33,
+   "title": "第3回定例会（第1日）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.files/080915.pdf"
+  },
+  {
+   "date": "2026-07-21",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "880b7aa2ae1945f1",
+   "origin": "PDF",
+   "pack": "2026-c22b0de671291c0b.bin",
+   "published": "",
+   "size": 24085,
+   "source": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.html",
+   "sourceMissing": false,
+   "speeches": 49,
+   "title": "第2回臨時会（速報版）",
+   "type": "本会議・臨時会",
+   "url": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.files/080721.pdf"
+  },
+  {
+   "date": "2026-06-25",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "61e77bd5fd6a86cd",
+   "origin": "PDF",
+   "pack": "2026-c22b0de671291c0b.bin",
+   "published": "",
+   "size": 45250,
+   "source": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.html",
+   "sourceMissing": false,
+   "speeches": 76,
+   "title": "第2回定例会（第3日）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.files/080625.pdf"
+  },
+  {
+   "date": "2026-06-17",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "7dce3a59b5a03142",
+   "origin": "PDF",
+   "pack": "2026-c22b0de671291c0b.bin",
+   "published": "",
+   "size": 151010,
+   "source": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.html",
+   "sourceMissing": false,
+   "speeches": 169,
+   "title": "第2回定例会（第2日）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.files/080617.pdf"
+  },
+  {
+   "date": "2026-06-16",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "c2a87fadb8432fce",
+   "origin": "PDF",
+   "pack": "2026-c22b0de671291c0b.bin",
+   "published": "",
+   "size": 77932,
+   "source": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.html",
+   "sourceMissing": false,
+   "speeches": 34,
+   "title": "第2回定例会（第1日）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.files/080616.pdf"
+  }
+ ],
+ "state": {
+  "dailyFailures": 0,
+  "lastDaily": "2026-12-29T22:06:59+09:00",
+  "records": {
+   "1d27c10628e5b9f9": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "Tue, 15 Dec 2026 07:19:00 GMT",
+     "sha256": "32d8ca287d09b5a3671677e980c7ca7b55bee3b204d33e4e48161e8a839df413",
+     "url": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.files/081127.pdf"
+    }
+   },
+   "61e77bd5fd6a86cd": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "Fri, 10 Jul 2026 00:42:00 GMT",
+     "sha256": "2d008a99e0f1775d62174be9dcb0efe364e1559170afdd2e255e09b84031a7f5",
+     "url": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.files/080625.pdf"
+    }
+   },
+   "73a21353adc802ff": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "Fri, 09 Oct 2026 01:27:00 GMT",
+     "sha256": "ce7b9bcf25145299ae7afe3be9fcffcc2df7a1d3d9405fd7b5b31984e550b40a",
+     "url": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.files/080929.pdf"
+    }
+   },
+   "7aa2ea1e37bd2c36": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "Thu, 01 Oct 2026 07:31:00 GMT",
+     "sha256": "d9444f293d2122d25ad54ba7e50a914e3b76eed8fd97cbf27ffa7562e0d2649b",
+     "url": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.files/080915.pdf"
+    }
+   },
+   "7dce3a59b5a03142": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "Mon, 06 Jul 2026 07:35:00 GMT",
+     "sha256": "d1d6553f5ccccd2b51db293ae5f0fde90e63da60efa6cb311198b9fe450eddde",
+     "url": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.files/080617.pdf"
+    }
+   },
+   "880b7aa2ae1945f1": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "Mon, 03 Aug 2026 00:36:00 GMT",
+     "sha256": "e951c470a7518af642b9b0a5318f9e699c8da463b7ba0509b74dcb0361141151",
+     "url": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.files/080721.pdf"
+    }
+   },
+   "a56f76211dd2023d": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "Thu, 01 Oct 2026 07:31:00 GMT",
+     "sha256": "0fcb695680a185bfa35e4b148dcc0447f6471f458ee5fd7d43ae231bd690164b",
+     "url": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.files/080916.pdf"
+    }
+   },
+   "c09439a2cd5427c5": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "Fri, 30 Oct 2026 03:31:00 GMT",
+     "sha256": "76d3218999e42d60cce5a38c76b1db61e7fae887fef9f1f9badb339cb981299f",
+     "url": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.files/081015.pdf"
+    }
+   },
+   "c2a87fadb8432fce": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "Fri, 03 Jul 2026 00:41:00 GMT",
+     "sha256": "2e7790025a85ae5df5d51fdf7e3b52d74f6f1bd17810df823c6893899be1f985",
+     "url": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.files/080616.pdf"
+    }
+   },
+   "c436bccbe5eb9f83": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "Wed, 23 Dec 2026 04:35:00 GMT",
+     "sha256": "ae71353a69d651f0f121f9806ad9647ea866f75bc1064dddd2624ee1bc861212",
+     "url": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.files/081207.pdf"
+    }
+   },
+   "e6296b5a01ca7a66": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "Thu, 10 Dec 2026 01:08:00 GMT",
+     "sha256": "b5fe80addd81c23daca6d9a9546f0bf1e75dc6b2ca3242f1d02fbe0e7a287060",
+     "url": "https://www.city.ota.tokyo.jp/gikai/kugikai_katsudou/honkaigirokusokuhouban.files/081126.pdf"
+    }
+   }
+  }
+ }
+}

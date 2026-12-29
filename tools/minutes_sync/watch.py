@@ -37,18 +37,23 @@ def validate(rows, state):
         if len({r[field] for r in rows}) != len(rows):
             raise ValueError(f'duplicate {field}')
     active = {k:v for k,v in state['records'].items() if not v.get('promoted')}
-    drafts = [r for r in rows if r['origin']=='PDF' and '速報版' in r['title']]
+    drafts = [r for r in rows if r.get('edition')=='速報版' or '速報版' in r['title']]
     if ({r['id']:r['url'] for r in drafts} != {k:v['meta']['url'] for k,v in active.items()}
             or len({key(r) for r in drafts}) != len(drafts)):
         raise ValueError('速報監視台帳とカタログが不一致')
     return drafts
 
 
-def prepare(rows, state, now, force=False):
+def retired_keys(rows,state):
+    dates={r['id']:r['date'] for r in rows}
+    return {(v['meta']['url'],dates[k]) for k,v in state['records'].items() if v.get('promoted')}
+
+
+def prepare(rows, state, now, force=False, discover=None):
     drafts = validate(rows, state)
     daily = force or (now[11:16] >= '06:30' and state.get('lastDaily','')[:10] != now[:10])
     try:
-        listed = prompt.discover()
+        listed = (discover or prompt.discover)()
     except Exception as exc:
         if not daily:
             raise
@@ -58,9 +63,9 @@ def prepare(rows, state, now, force=False):
         return dict(now=now,daily=True,listed=listed,needed=True,listingError=str(exc))
     old = {r['url']:r for r in drafts}
     seen = {r['url'] for r in listed}
-    retired = {v['meta']['url'] for v in state['records'].values() if v.get('promoted')}
+    retired = retired_keys(rows,state)
     changed = any(
-        (r['url'] not in old and r['url'] not in retired)
+        (r['url'] not in old and (r['url'],r['date']) not in retired)
         or (r['url'] in old and (key(r)!=key(old[r['url']]) or
             (r.get('published') and r['published'] != old[r['url']].get('published'))))
         for r in listed)
@@ -70,41 +75,47 @@ def prepare(rows, state, now, force=False):
     return dict(now=now, daily=daily, listed=listed, needed=daily or changed)
 
 
-def reconcile(rows, state, plan, read_body, pause=time.sleep):
+def reconcile(rows, state, plan, read_body, pause=time.sleep, provider=None):
     """Only stage valid revisions. Keep already published text on source failures."""
     drafts = validate(rows, state)
     now, daily = plan['now'], plan['daily']
     by_key = {key(r):r for r in drafts}
     by_url = {r['url']:r for r in rows}
     records = state['records']
-    retired = {v['meta']['url'] for v in records.values() if v.get('promoted')}
+    retired = retired_keys(rows,state)
     listed = {key(r):r for r in plan['listed']}
     if len(listed) != len(plan['listed']):
         raise ValueError('ambiguous draft list')
     bodies, errors, pending = {}, [], []
     if plan.get("listingError"):
         errors.append(plan["listingError"])
-    official = [r for r in rows if r['origin']=='公式HTML']
+    official = [r for r in rows if r.get('edition')=='正式版' or r['origin']=='公式HTML']
+    get_pdf = provider.fetch if provider else prompt.fetch
+    list_finals = provider.finals if provider else formal.discover
+    get_final = provider.fetch_final if provider else formal.fetch
+    match = provider.match if provider else identity.match
     def problem(row, exc):
         errors.append(f"{row.get('date','')} {row.get('title','')} {type(exc).__name__} {exc}")
     def set_body(row, text):
         if len(text.strip()) < 300 or '�' in text:
             raise ValueError('invalid transcript')
-        row.update(size=len(text), speeches=len(re.findall(r'^\s*[○◯◆◎●◇]',text,re.M)))
+        row.update(size=len(text), speeches=len(re.findall(r'^\s*[○◯〇◆◎●◇]',text,re.M)))
         bodies[row['id']] = text
 
     for k, src in listed.items():
-        if src['url'] in retired:
+        if (src['url'],src['date']) in retired:
             continue
         row = by_key.get(k)
         if src['url'] in by_url and by_url[src['url']] is not row:
             raise ValueError('速報URLが別の会議に再利用されています')
-        if row is None and identity.match(src,official):
+        if row is None and match(src,official):
             # An old PDF may be relisted after final publication.
             continue
         new = row is None
         rid = digest(src['url'])[:16] if new else row['id']
         rec = dict(firstSeen=now) if new else records[rid]
+        if new and rid in records and records[rid].get('promoted'):
+            rid = digest(src['date']+' '+src['url'])[:16]
         if new and rid in records:
             raise ValueError('id collision')
         moved = not new and src['url'] != row['url']
@@ -112,7 +123,7 @@ def reconcile(rows, state, plan, read_body, pause=time.sleep):
         if new or moved or reposted:
             try:
                 pause(1)
-                text, meta = prompt.fetch(src)
+                text, meta = get_pdf(src)
                 updated = dict(src, id=rid)
                 set_body(updated, text)
             except Exception as exc:
@@ -145,11 +156,12 @@ def reconcile(rows, state, plan, read_body, pause=time.sleep):
         if check and row['id'] not in bodies:
             try:
                 pause(1)
-                text, meta = prompt.fetch(row,rec['meta'])
-                if text is not None:
+                text, meta = get_pdf(row,rec['meta'])
+                if text is not None and on_list:
                     set_body(row,text)
                     rec['acquiredAt'] = now
-                rec['meta'] = meta
+                if text is None or on_list:
+                    rec['meta'] = meta
                 rec.pop('removedAt',None)
             except HTTPError as exc:
                 if exc.code in (404,410):
@@ -170,23 +182,23 @@ def reconcile(rows, state, plan, read_body, pause=time.sleep):
 
     if pending:
         try:
-            finals = formal.discover(sorted({int(r['date'][:4]) for r in pending}))
+            finals = list_finals(sorted({int(r['date'][:4]) for r in pending}))
         except Exception as exc:
             problem({},exc)
             finals = []
         for row in pending:
-            candidates = identity.match(row, finals)
+            candidates = match(row, finals)
             if not candidates:
                 print('正式版照合待ち', row['date'], row['title'])
                 continue
             final = candidates[0]
-            if (len(candidates)!=1 or final['url'] in by_url or
-                    sum(bool(identity.match(d,[final])) for d in drafts)!=1):
+            if (len(candidates)!=1 or (final['url'] in by_url and by_url[final['url']] is not row) or
+                    sum(bool(match(d,[final])) for d in drafts)!=1):
                 problem(row, ValueError('正式版の対応が一意でないため保留'))
                 continue
             rid = row['id']
             try:
-                text = formal.fetch(final)
+                text = get_final(final)
                 before = bodies[rid] if rid in bodies else read_body(row)
                 set_body(row,text)
             except Exception as exc:

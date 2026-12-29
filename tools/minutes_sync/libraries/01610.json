@@ -1,0 +1,452 @@
+{
+ "rows": [
+  {
+   "date": "2025-12-12",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "3c44a51b95e13d89",
+   "origin": "PDF",
+   "pack": "2025-41573d939392ff72.bin",
+   "published": "",
+   "size": 30385,
+   "source": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html",
+   "sourceMissing": false,
+   "speeches": 87,
+   "title": "第7回定例会（第4日目）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171718.pdf"
+  },
+  {
+   "date": "2025-12-11",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "de2249b7fcc2dcc5",
+   "origin": "PDF",
+   "pack": "2025-41573d939392ff72.bin",
+   "published": "",
+   "size": 91449,
+   "source": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html",
+   "sourceMissing": false,
+   "speeches": 384,
+   "title": "第7回定例会（第3日目）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171702.pdf"
+  },
+  {
+   "date": "2025-12-10",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "c2da92e882220be9",
+   "origin": "PDF",
+   "pack": "2025-41573d939392ff72.bin",
+   "published": "",
+   "size": 79544,
+   "source": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html",
+   "sourceMissing": false,
+   "speeches": 325,
+   "title": "第7回定例会（第2日目）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171647.pdf"
+  },
+  {
+   "date": "2025-12-09",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "60f615d1366a1ac7",
+   "origin": "PDF",
+   "pack": "2025-41573d939392ff72.bin",
+   "published": "",
+   "size": 9156,
+   "source": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html",
+   "sourceMissing": false,
+   "speeches": 41,
+   "title": "第7回定例会（第1日目）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171630.pdf"
+  },
+  {
+   "date": "2025-11-05",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "08ed4cb0b02646c1",
+   "origin": "PDF",
+   "pack": "2025-41573d939392ff72.bin",
+   "published": "",
+   "size": 7631,
+   "source": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html",
+   "sourceMissing": false,
+   "speeches": 43,
+   "title": "第6回臨時会（速報版）",
+   "type": "本会議・臨時会",
+   "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171731.pdf"
+  },
+  {
+   "date": "2025-09-11",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "342fc55a8504dd9c",
+   "origin": "PDF",
+   "pack": "2025-41573d939392ff72.bin",
+   "published": "",
+   "size": 20713,
+   "source": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html",
+   "sourceMissing": false,
+   "speeches": 82,
+   "title": "第5回定例会（第3日目）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171817.pdf"
+  },
+  {
+   "date": "2025-09-10",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "de72e053f6e4ba89",
+   "origin": "PDF",
+   "pack": "2025-41573d939392ff72.bin",
+   "published": "",
+   "size": 75837,
+   "source": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html",
+   "sourceMissing": false,
+   "speeches": 295,
+   "title": "第5回定例会（第2日目）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171802.pdf"
+  },
+  {
+   "date": "2025-09-09",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "0a9fc833e5566c20",
+   "origin": "PDF",
+   "pack": "2025-41573d939392ff72.bin",
+   "published": "",
+   "size": 62657,
+   "source": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html",
+   "sourceMissing": false,
+   "speeches": 251,
+   "title": "第5回定例会（第1日目）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171747.pdf"
+  },
+  {
+   "date": "2025-06-19",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "b690ab394340caa5",
+   "origin": "PDF",
+   "pack": "2025-41573d939392ff72.bin",
+   "published": "",
+   "size": 32531,
+   "source": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html",
+   "sourceMissing": false,
+   "speeches": 113,
+   "title": "第4回定例会（第3日目）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250728145438.pdf"
+  },
+  {
+   "date": "2025-06-18",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "d4f59b27f9b5ecd2",
+   "origin": "PDF",
+   "pack": "2025-41573d939392ff72.bin",
+   "published": "",
+   "size": 88184,
+   "source": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html",
+   "sourceMissing": false,
+   "speeches": 439,
+   "title": "第4回定例会（第2日目）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250728145421.pdf"
+  },
+  {
+   "date": "2025-06-17",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "5247721cf2046f9b",
+   "origin": "PDF",
+   "pack": "2025-41573d939392ff72.bin",
+   "published": "",
+   "size": 74786,
+   "source": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html",
+   "sourceMissing": false,
+   "speeches": 309,
+   "title": "第4回定例会（第1日目）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250728145405.pdf"
+  },
+  {
+   "date": "2025-05-23",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "c1b79bf09c504d08",
+   "origin": "PDF",
+   "pack": "2025-41573d939392ff72.bin",
+   "published": "",
+   "size": 11648,
+   "source": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html",
+   "sourceMissing": false,
+   "speeches": 60,
+   "title": "第3回臨時会（速報版）",
+   "type": "本会議・臨時会",
+   "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250616100340.pdf"
+  },
+  {
+   "date": "2025-03-12",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "6f190d82583c3435",
+   "origin": "PDF",
+   "pack": "2025-41573d939392ff72.bin",
+   "published": "",
+   "size": 31029,
+   "source": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html",
+   "sourceMissing": false,
+   "speeches": 135,
+   "title": "第2回定例会（第4日目）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250516161303.pdf"
+  },
+  {
+   "date": "2025-03-10",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "5595a35ee521b59c",
+   "origin": "PDF",
+   "pack": "2025-41573d939392ff72.bin",
+   "published": "",
+   "size": 47872,
+   "source": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html",
+   "sourceMissing": false,
+   "speeches": 189,
+   "title": "第2回定例会（第3日目）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250516161248.pdf"
+  },
+  {
+   "date": "2025-03-07",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "c0216af8b8f278db",
+   "origin": "PDF",
+   "pack": "2025-41573d939392ff72.bin",
+   "published": "",
+   "size": 89804,
+   "source": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html",
+   "sourceMissing": false,
+   "speeches": 339,
+   "title": "第2回定例会（第2日目）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250516161232.pdf"
+  },
+  {
+   "date": "2025-03-06",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "224c1d81e9c7a08d",
+   "origin": "PDF",
+   "pack": "2025-41573d939392ff72.bin",
+   "published": "",
+   "size": 67536,
+   "source": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html",
+   "sourceMissing": false,
+   "speeches": 157,
+   "title": "第2回定例会（第1日目）（速報版）",
+   "type": "本会議・定例会",
+   "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250516161214.pdf"
+  },
+  {
+   "date": "2025-01-28",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "3d674f599963a5fb",
+   "origin": "PDF",
+   "pack": "2025-41573d939392ff72.bin",
+   "published": "",
+   "size": 14797,
+   "source": "https://www.shinhidaka-hokkaido.jp/gikai/detail/00000185.html",
+   "sourceMissing": false,
+   "speeches": 78,
+   "title": "第1回臨時会（速報版）",
+   "type": "本会議・臨時会",
+   "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250228163441.pdf"
+  }
+ ],
+ "state": {
+  "dailyFailures": 0,
+  "lastDaily": "2026-12-29T22:06:59+09:00",
+  "records": {
+   "08ed4cb0b02646c1": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "",
+     "sha256": "21be3208d0b18ba2e28a4bbde3eccaaf2b37994fbfec89cb7f63cf0a83fd70aa",
+     "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171731.pdf"
+    }
+   },
+   "0a9fc833e5566c20": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "",
+     "sha256": "7528a9709a6b4db1f0b89de0fb6649d8e120d594e7ae508036244a1e5c8aaaad",
+     "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171747.pdf"
+    }
+   },
+   "224c1d81e9c7a08d": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "",
+     "sha256": "b0f88664426d31676e91178fd6352dca51e3284e586832bbf1e87be14bd9bc8e",
+     "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250516161214.pdf"
+    }
+   },
+   "342fc55a8504dd9c": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "",
+     "sha256": "f674fc1543010cffb5152d952196164c28d4399e58b9475604b7f271beb237bd",
+     "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171817.pdf"
+    }
+   },
+   "3c44a51b95e13d89": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "",
+     "sha256": "c1cf56b71288ba8cf57431df0f6165f56e0dfef6f2bca0ffbfb93e68fe0fe6d4",
+     "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171718.pdf"
+    }
+   },
+   "3d674f599963a5fb": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "",
+     "sha256": "e8f760c4a6f63931d4446abbd2f0a21ca68a2493e06e4be5f515f2775bbc4815",
+     "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250228163441.pdf"
+    }
+   },
+   "5247721cf2046f9b": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "",
+     "sha256": "6e7f1ac6805ad1185cf2a12ebf87204a4308775bf12d9e0f41818bb2410fa338",
+     "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250728145405.pdf"
+    }
+   },
+   "5595a35ee521b59c": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "",
+     "sha256": "a7803d606269c05deedf503c7b25b6ffb68b74ab927cebe2f796cd25067fdac5",
+     "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250516161248.pdf"
+    }
+   },
+   "60f615d1366a1ac7": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "",
+     "sha256": "c497084ecce30b3e94808dc32d1befa5f54a510e9e3a7160588e040c4356df3c",
+     "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171630.pdf"
+    }
+   },
+   "6f190d82583c3435": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "",
+     "sha256": "3f766e7b2828a1d643b0fee7827b0a7509680e5f04ed38d00ced520c087ab113",
+     "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250516161303.pdf"
+    }
+   },
+   "b690ab394340caa5": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "",
+     "sha256": "1d83e83df07dce33f20a3a8f2630b50a84334dc0e50b59c1c9587eec9fbf9b97",
+     "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250728145438.pdf"
+    }
+   },
+   "c0216af8b8f278db": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "",
+     "sha256": "09dacda3b0191705baed8e8bd382934a56b5d7a5034f26041dba5e7171df9791",
+     "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250516161232.pdf"
+    }
+   },
+   "c1b79bf09c504d08": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "",
+     "sha256": "546dd0b67b5a5f39e7ac15b2ac1134ca20ce26109a1f4ba454daefc79a2663c4",
+     "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250616100340.pdf"
+    }
+   },
+   "c2da92e882220be9": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "",
+     "sha256": "0c96d28e4bc4ee707e3c465fb1cc7d5c3a466e205c57023abe199e6b038a7cc4",
+     "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171647.pdf"
+    }
+   },
+   "d4f59b27f9b5ecd2": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "",
+     "sha256": "02e72befcad11229792e017e1d69ef2e261927e2aabea65285059ab54b7e9c4a",
+     "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250728145421.pdf"
+    }
+   },
+   "de2249b7fcc2dcc5": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "",
+     "sha256": "e3dd042801608b573bbbd87c467d734ea940778c42358b090c0abba3a00b15bf",
+     "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171702.pdf"
+    }
+   },
+   "de72e053f6e4ba89": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "",
+     "sha256": "fcb9209ff111f67e8868d4d4160750d1e9866f85ac6089ec120425742846203c",
+     "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171802.pdf"
+    }
+   }
+  }
+ }
+}

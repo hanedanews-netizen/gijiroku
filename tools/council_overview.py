@@ -148,6 +148,9 @@ def build(s):
     if (ROOT/'13204/catalog.js').is_file():
         from minutes_sync.directory import refresh
         content=refresh(content,json.loads((ROOT/'13204/catalog.js').read_text()[15:-2]))
+    if (ROOT/'tools/minutes_sync/registry.json').exists():
+        from minutes_sync.overview import refresh as bulletins
+        content=bulletins(ROOT,content)
     s=re.sub(r'\d+議会の本文を横断検索',f'{sum(bool(x["years"]) for x in items.values())}議会の本文を横断検索',s)
     return s[:s.index('<section id="all-councils"')]+content+'\n'+s[s.index('</main>'):]
 

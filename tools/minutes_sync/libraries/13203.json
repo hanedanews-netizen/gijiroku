@@ -1,0 +1,140 @@
+{
+ "rows": [
+  {
+   "date": "2026-11-17",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "18bdd4a6b8c38ba3",
+   "origin": "PDF",
+   "pack": "2026-24d704956eace067.bin",
+   "published": "",
+   "size": 44151,
+   "source": "https://www.city.musashino.lg.jp/shigikai/kaigi_kekka/1001445.html",
+   "sourceMissing": false,
+   "speeches": 7,
+   "title": "外環道路特別委員会（速報版）",
+   "type": "特別委員会",
+   "url": "https://www.city.musashino.lg.jp/_res/projects/default_project/_page_/001/001/445/261117gaikan.pdf"
+  },
+  {
+   "date": "2026-11-16",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "210bf46961866f5a",
+   "origin": "PDF",
+   "pack": "2026-24d704956eace067.bin",
+   "published": "",
+   "size": 45359,
+   "source": "https://www.city.musashino.lg.jp/shigikai/kaigi_kekka/1001445.html",
+   "sourceMissing": false,
+   "speeches": 7,
+   "title": "建設委員会（速報版）",
+   "type": "常任委員会",
+   "url": "https://www.city.musashino.lg.jp/_res/projects/default_project/_page_/001/001/445/261116kensetsu.pdf"
+  },
+  {
+   "date": "2026-11-13",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "202e00569fd55e71",
+   "origin": "PDF",
+   "pack": "2026-24d704956eace067.bin",
+   "published": "",
+   "size": 79337,
+   "source": "https://www.city.musashino.lg.jp/shigikai/kaigi_kekka/1001445.html",
+   "sourceMissing": false,
+   "speeches": 9,
+   "title": "厚生委員会（速報版）",
+   "type": "常任委員会",
+   "url": "https://www.city.musashino.lg.jp/_res/projects/default_project/_page_/001/001/445/261113kousei.pdf"
+  },
+  {
+   "date": "2026-11-10",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "e71ddba23ffffc33",
+   "origin": "PDF",
+   "pack": "2026-24d704956eace067.bin",
+   "published": "",
+   "size": 86858,
+   "source": "https://www.city.musashino.lg.jp/shigikai/kaigi_kekka/1001445.html",
+   "sourceMissing": false,
+   "speeches": 9,
+   "title": "文教委員会（速報版）",
+   "type": "常任委員会",
+   "url": "https://www.city.musashino.lg.jp/_res/projects/default_project/_page_/001/001/445/261110bunkyo.pdf"
+  },
+  {
+   "date": "2026-11-09",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "9fdcadbd219af0b5",
+   "origin": "PDF",
+   "pack": "2026-24d704956eace067.bin",
+   "published": "",
+   "size": 46242,
+   "source": "https://www.city.musashino.lg.jp/shigikai/kaigi_kekka/1001445.html",
+   "sourceMissing": false,
+   "speeches": 7,
+   "title": "総務委員会（速報版）",
+   "type": "常任委員会",
+   "url": "https://www.city.musashino.lg.jp/_res/projects/default_project/_page_/001/001/445/261109soumu.pdf"
+  }
+ ],
+ "state": {
+  "dailyFailures": 0,
+  "lastDaily": "2026-12-29T22:06:59+09:00",
+  "records": {
+   "18bdd4a6b8c38ba3": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "\"7c0ae-662a314895600\"",
+     "last_modified": "Tue, 15 Dec 2026 02:40:24 GMT",
+     "sha256": "d240c798ea7827bf5e0f26fb9acbde2455af90139eaaa7570a5a840277d67eac",
+     "url": "https://www.city.musashino.lg.jp/_res/projects/default_project/_page_/001/001/445/261117gaikan.pdf"
+    }
+   },
+   "202e00569fd55e71": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "\"ada29-662a3116fe100\"",
+     "last_modified": "Tue, 15 Dec 2026 02:39:32 GMT",
+     "sha256": "25b3059e5537563e41988cc20f68998fd07c4a76f22c999c07443b96ce01b4a8",
+     "url": "https://www.city.musashino.lg.jp/_res/projects/default_project/_page_/001/001/445/261113kousei.pdf"
+    }
+   },
+   "210bf46961866f5a": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "\"867d3-662a312ced4c0\"",
+     "last_modified": "Tue, 15 Dec 2026 02:39:55 GMT",
+     "sha256": "a8d5743571f7f33ce58d028038dbdac334a7cb91e164f5de8f94d6350e6ee510",
+     "url": "https://www.city.musashino.lg.jp/_res/projects/default_project/_page_/001/001/445/261116kensetsu.pdf"
+    }
+   },
+   "9fdcadbd219af0b5": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "\"7d519-662a30a0bca00\"",
+     "last_modified": "Tue, 15 Dec 2026 02:37:28 GMT",
+     "sha256": "bfcdef4e53c44b75cd665e9ab70d644d6532b38c577f02053e1555b4a334869c",
+     "url": "https://www.city.musashino.lg.jp/_res/projects/default_project/_page_/001/001/445/261109soumu.pdf"
+    }
+   },
+   "e71ddba23ffffc33": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "\"ad968-662a3104df640\"",
+     "last_modified": "Tue, 15 Dec 2026 02:39:13 GMT",
+     "sha256": "738bf1c8cb2c08a0f5cb8acdfea2fcf007245ec527eb27489f03abaf835f073f",
+     "url": "https://www.city.musashino.lg.jp/_res/projects/default_project/_page_/001/001/445/261110bunkyo.pdf"
+    }
+   }
+  }
+ }
+}

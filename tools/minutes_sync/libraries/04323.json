@@ -1,0 +1,140 @@
+{
+ "rows": [
+  {
+   "date": "2026-12-11",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "d2b3e7e4e959af6d",
+   "origin": "PDF",
+   "pack": "2026-e51e67436bc069fc.bin",
+   "published": "",
+   "size": 36867,
+   "source": "https://www.town.shibata.miyagi.jp/index.cfm/82,45463,169,297,html",
+   "sourceMissing": false,
+   "speeches": 203,
+   "title": "12月会議（速報版）",
+   "type": "本会議",
+   "url": "https://www.town.shibata.miyagi.jp/index.cfm/82,45463,c,html/45463/r08-12t-05-1211-cleaned.pdf"
+  },
+  {
+   "date": "2026-12-10",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "1288bdf5306a0712",
+   "origin": "PDF",
+   "pack": "2026-e51e67436bc069fc.bin",
+   "published": "",
+   "size": 47107,
+   "source": "https://www.town.shibata.miyagi.jp/index.cfm/82,45463,169,297,html",
+   "sourceMissing": false,
+   "speeches": 219,
+   "title": "12月会議（速報版）",
+   "type": "本会議",
+   "url": "https://www.town.shibata.miyagi.jp/index.cfm/82,45463,c,html/45463/r08-12t-04-1210-cleaned.pdf"
+  },
+  {
+   "date": "2026-12-09",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "f1b9ecc3b1bae6b3",
+   "origin": "PDF",
+   "pack": "2026-e51e67436bc069fc.bin",
+   "published": "",
+   "size": 54392,
+   "source": "https://www.town.shibata.miyagi.jp/index.cfm/82,45463,169,297,html",
+   "sourceMissing": false,
+   "speeches": 239,
+   "title": "12月会議（速報版）",
+   "type": "本会議",
+   "url": "https://www.town.shibata.miyagi.jp/index.cfm/82,45463,c,html/45463/r08-12t-03-1209-cleaned.pdf"
+  },
+  {
+   "date": "2026-12-08",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "775183c39229b154",
+   "origin": "PDF",
+   "pack": "2026-e51e67436bc069fc.bin",
+   "published": "",
+   "size": 57212,
+   "source": "https://www.town.shibata.miyagi.jp/index.cfm/82,45463,169,297,html",
+   "sourceMissing": false,
+   "speeches": 331,
+   "title": "12月会議（速報版）",
+   "type": "本会議",
+   "url": "https://www.town.shibata.miyagi.jp/index.cfm/82,45463,c,html/45463/r08-12t-02-1208-cleaned.pdf"
+  },
+  {
+   "date": "2026-12-07",
+   "edition": "速報版",
+   "firstSeen": "2026-12-29T22:06:59+09:00",
+   "id": "361d4fad26a90ba5",
+   "origin": "PDF",
+   "pack": "2026-e51e67436bc069fc.bin",
+   "published": "",
+   "size": 25678,
+   "source": "https://www.town.shibata.miyagi.jp/index.cfm/82,45463,169,297,html",
+   "sourceMissing": false,
+   "speeches": 75,
+   "title": "12月会議（速報版）",
+   "type": "本会議",
+   "url": "https://www.town.shibata.miyagi.jp/index.cfm/82,45463,c,html/45463/r08-12t-01-1207-cleaned.pdf"
+  }
+ ],
+ "state": {
+  "dailyFailures": 0,
+  "lastDaily": "2026-12-29T22:06:59+09:00",
+  "records": {
+   "1288bdf5306a0712": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "",
+     "sha256": "8a44eb3cc1b632c418eb3fc79565874a668828f9b1bfcf805f63b4f73ae0a847",
+     "url": "https://www.town.shibata.miyagi.jp/index.cfm/82,45463,c,html/45463/r08-12t-04-1210-cleaned.pdf"
+    }
+   },
+   "361d4fad26a90ba5": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "",
+     "sha256": "9c6873c7132f79de7410492f1a2020ca0f9cbc42bd8d2742198c2a91e11a6338",
+     "url": "https://www.town.shibata.miyagi.jp/index.cfm/82,45463,c,html/45463/r08-12t-01-1207-cleaned.pdf"
+    }
+   },
+   "775183c39229b154": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "",
+     "sha256": "94013b3a68864c5ba45c108a222ad3d6e147f0d6a5d9b7837022dbbe9c9863f3",
+     "url": "https://www.town.shibata.miyagi.jp/index.cfm/82,45463,c,html/45463/r08-12t-02-1208-cleaned.pdf"
+    }
+   },
+   "d2b3e7e4e959af6d": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "",
+     "sha256": "cbecb21823a44ecc2296219080ba5707768b8f880031979da847bde540d4e30a",
+     "url": "https://www.town.shibata.miyagi.jp/index.cfm/82,45463,c,html/45463/r08-12t-05-1211-cleaned.pdf"
+    }
+   },
+   "f1b9ecc3b1bae6b3": {
+    "acquiredAt": "2026-12-29T22:06:59+09:00",
+    "firstSeen": "2026-12-29T22:06:59+09:00",
+    "meta": {
+     "etag": "",
+     "last_modified": "",
+     "sha256": "cc46f26e1f44302683162d7c192bc9ec28807325484debcc4fc13a2ec812f6ee",
+     "url": "https://www.town.shibata.miyagi.jp/index.cfm/82,45463,c,html/45463/r08-12t-03-1209-cleaned.pdf"
+    }
+   }
+  }
+ }
+}

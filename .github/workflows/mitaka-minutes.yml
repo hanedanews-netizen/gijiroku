@@ -1,4 +1,4 @@
-name: Mitaka preliminary and official minutes
+name: Council bulletin and official minutes sync
 on:
   schedule:
     - cron: '2,12,22,32,42,52 * * * *'
@@ -17,7 +17,7 @@ jobs:
   sync:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     env:
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
@@ -31,17 +31,18 @@ jobs:
       - name: Check the listing and schedule the first daily inspection after 06:30 JST
         id: probe
         run: |
-          flags=()
-          if [[ "$GITHUB_EVENT_NAME" != schedule ]]; then flags+=(--daily); fi
-          python3 -m tools.minutes_sync.watch --probe "$RUNNER_TEMP/plan.json" "${flags[@]}"
-      - name: Load the public search files and test the importer
-        if: steps.probe.outputs.needed == 'true'
-        run: |
-          git sparse-checkout set --no-cone '/tools/minutes_sync/' '/tools/pack_meeting_library.py' '/13204/' '/13208/' '/13220/catalog.js' '/index.html' '/assets/' '/tests/meeting-library.test.mjs'
+          python3 -c 'import lxml.html' 2>/dev/null || python3 -m pip install --disable-pip-version-check 'lxml>=5,<7'
           if ! command -v pdftotext; then
             sudo apt-get update -qq
             sudo apt-get install -y poppler-utils
           fi
+          flags=()
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then flags+=(--daily); fi
+          python3 -m tools.minutes_sync.network --probe "$RUNNER_TEMP/plan.json" "${flags[@]}"
+      - name: Load the public search files and test the importer
+        if: steps.probe.outputs.needed == 'true'
+        run: |
+          git sparse-checkout set --no-cone '/tools/minutes_sync/' '/tools/pack_meeting_library.py' '/[0-9][0-9][0-9][0-9][0-9]/bulletins.html' '/[0-9][0-9][0-9][0-9][0-9]/data/' '/13204/' '/13208/' '/13220/catalog.js' '/index.html' '/assets/' '/tests/meeting-library.test.mjs'
           python3 -m pip install --disable-pip-version-check zstandard==0.25.0
           python3 -m unittest discover -s tools/minutes_sync
           sha256sum --quiet -c assets/meeting-library.sha256
@@ -50,21 +51,24 @@ jobs:
         run: |
           set -euo pipefail
           result=0
-          python3 -m tools.minutes_sync.watch --apply "$RUNNER_TEMP/plan.json" || result=$?
+          python3 -m tools.minutes_sync.network --apply "$RUNNER_TEMP/plan.json" || result=$?
           # Exit 2 records individual source failures. Keep verified updates to other meetings.
           if [[ "$result" != 0 && "$result" != 2 ]]; then exit "$result"; fi
-          git add -A -- 13204 index.html assets/meeting-library.sha256 tools/minutes_sync/mitaka.json
+          git add -A -- 13204 index.html assets/meeting-library.sha256 assets/bulletin-survey.html tools/minutes_sync/*.json tools/minutes_sync/libraries/
+          for page in [0-9][0-9][0-9][0-9][0-9]/bulletins.html; do
+            git add -- "$page" "${page%/*}/data"
+          done
           if ! git diff --cached --quiet; then
             base=$(git rev-parse HEAD)
-            if ! git diff --cached --quiet -- 13204 index.html assets/meeting-library.sha256; then
+            if ! git diff --cached --quiet -- ':!tools/'; then
               sha256sum --quiet -c assets/meeting-library.sha256
               node --test tests/meeting-library.test.mjs
-              tag="refs/tags/backup/mitaka-$base"
+              tag="refs/tags/backup/bulletins-$base"
               git push origin "$base:$tag"
               test "$(git ls-remote origin "$tag" | cut -f1)" = "$base"
             fi
             test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$base"
-            git -c user.name='HDI Minutes Sync' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m '三鷹市議会の速報・正式版の巡回結果を記録'
+            git -c user.name='HDI Minutes Sync' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m '掲載議会の速報・正式版の巡回結果を記録'
             git push origin HEAD:refs/heads/main
             test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)"
           fi
