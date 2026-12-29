@@ -145,6 +145,9 @@ def overview(items):
 def build(s):
     items=inventory()
     content=overview(items)
+    if (ROOT/'13204/catalog.js').is_file():
+        from minutes_sync.directory import refresh
+        content=refresh(content,json.loads((ROOT/'13204/catalog.js').read_text()[15:-2]))
     s=re.sub(r'\d+議会の本文を横断検索',f'{sum(bool(x["years"]) for x in items.values())}議会の本文を横断検索',s)
     return s[:s.index('<section id="all-councils"')]+content+'\n'+s[s.index('</main>'):]
 

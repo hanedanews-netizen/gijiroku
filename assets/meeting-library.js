@@ -10,6 +10,37 @@
  for(const [v,t] of views.minutes)$('mode').add(new Option(t,v));
  const count=meetings.filter(m=>m.type!=='目次').length;
  $('summary').textContent='開催日別 '+count+'件　／　目次 '+(meetings.length-count)+'件　／　原典 '+new Set(meetings.map(m=>m.url)).size+'件';
+ // A cached Mitaka catalog may still have only the original title marker.
+ const isDraft=m=>m.edition==='速報版'||(!m.edition&&!!$('draftCount')&&/[（(]速報版[）)]/.test(m.title));
+ function period(id,items){
+  $(id+'Count').textContent=items.length.toLocaleString('ja-JP')+'件';
+  const dates=items.map(m=>m.date).filter(Boolean).sort();
+  $(id+'Period').textContent=dates.length?'開催日　'+dates[0]+(dates[0]!==dates.at(-1)?'〜'+dates.at(-1):''):'';
+ }
+ if($('draftCount')){
+  period('draft',meetings.filter(isDraft));
+  period('official',meetings.filter(m=>!isDraft(m)));
+ }
+ const jst=value=>value?value.slice(0,16).replace('T',' '):'記録なし';
+ function editionInfo(m){
+  const draft=isDraft(m);
+  if(!draft&&m.edition!=='正式版')return null;
+  const info=document.createElement('p');
+  info.className='edition-info'+(draft?' draft':'');
+  const label=document.createElement('b');
+  label.textContent=draft?'速報版（校正前）':'正式版';
+  info.append(label);
+  const add=text=>{const span=document.createElement('span');span.textContent=text;info.append(span);return span};
+  if(draft){
+   if(m.sourceMissing)add('正式版照合待ち（速報版は保存分を表示）').className='missing';
+   else if(m.delistedAt)add('市議会の速報一覧から削除・正式版照合待ち').className='missing';
+   add('速報掲載日　'+(m.published||'公表なし'));
+   add('初回確認（JST）　'+jst(m.firstSeen));
+  }else if(m.promoted){
+   add('速報版から正式版に更新（JST）　'+jst(m.promoted));
+  }
+  return info;
+ }
  const recent=meetings.filter(m=>m.origin!=='PDF');
  if(recent.length&&$('recent'))$('recent').textContent='検索システムから取得した'+recent.length+'件を収録。';
  let raw=null,rows=[],offset=0,words=[],current=null,marks=[],markIndex=0;
@@ -77,7 +108,10 @@
   for(const m of rows.slice(offset,end)){
    const a=document.createElement('article');a.className='row';
    a.innerHTML='<time>'+esc(m.date)+'</time><strong>'+esc(m.title)+'</strong><div><a target="_blank" rel="noopener">'+esc(m.origin)+' ↗</a></div>';
-   const link=a.querySelector('a');link.href=m.url;
+   const link=a.querySelector('a');
+   if(!m.sourceMissing)link.href=m.url;
+   const info=editionInfo(m);
+   if(info)a.append(info);
    if(raw||online){
     const btn=document.createElement('button');btn.textContent='本文を読む';
     btn.onclick=async()=>{
@@ -95,6 +129,7 @@
      const preview=document.createElement('p');preview.textContent=snippets.get(m.id);a.append(preview);
     }
    }
+   if(m.sourceMissing)link.remove();
    $('items').append(a);
   }
   offset=end;$('more').hidden=offset>=rows.length;
@@ -130,8 +165,14 @@
  }
  function render(){
   const m=current,b=selected,mode=$('mode').value;
-  $('meeting').textContent=m.date+'　'+m.title;$('source').href=m.url;
-  $('notice').textContent=m.origin+'からの抽出・発言区切りは自動処理です。表や改行、発言者は公式原典と照合してください。';
+  $('meeting').textContent=m.date+'　'+m.title;
+  $('source').hidden=!!m.sourceMissing;
+  if(m.sourceMissing)$('source').removeAttribute('href');
+  else $('source').href=m.url;
+  $('editionInfo')?.remove();
+  const info=editionInfo(m);
+  if(info){info.id='editionInfo';$('meeting').after(info)}
+  $('notice').textContent=m.origin+'からの抽出・発言区切りは自動処理です。'+(m.sourceMissing?'速報版の原典リンクは現在確認できません。':'表や改行、発言者は公式原典と照合してください。');
   const label=x=>esc(x.name),content=x=>esc(x.s),blank=()=>'';
   $('body').innerHTML=mode==='raw'?'<pre>'+esc(b)+'</pre>':views.render(mode,speeches(b),{
    label,content,tag:blank,meta:blank,src:blank,jumpAttr:blank,date:()=>esc(m.date),

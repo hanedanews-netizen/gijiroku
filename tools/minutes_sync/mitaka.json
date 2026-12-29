@@ -1,0 +1,177 @@
+{
+  "dailyFailures": 0,
+  "lastDaily": "2026-12-29T20:58:02+09:00",
+  "records": {
+    "053c2edaed864746": {
+      "firstSeen": "2026-12-29T02:41:59+09:00",
+      "meta": {
+        "etag": "\"15e07-65e62b540e940\"",
+        "last_modified": "Thu, 22 Oct 2026 00:11:41 GMT",
+        "sha256": "e602d400473559b930a73fe6bde316a2e2c15c8f0db011a15a4a30ae91357335",
+        "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260930matikanprompt.pdf"
+      }
+    },
+    "06f752e3c3573692": {
+      "firstSeen": "2026-12-29T02:41:59+09:00",
+      "meta": {
+        "etag": "\"ecca8-65c998e373b80\"",
+        "last_modified": "Tue, 29 Sep 2026 06:47:26 GMT",
+        "sha256": "cc70f0b31aa9bbe1fc7ac8e4a071b36a20bfb5600f7fcc2c36aadd86bf76770e",
+        "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260909kouseiprompt.pdf"
+      }
+    },
+    "074b73a7ade83311": {
+      "firstSeen": "2026-12-29T02:41:59+09:00",
+      "meta": {
+        "etag": "\"806d6-659eec22bc1c0\"",
+        "last_modified": "Wed, 26 Aug 2026 08:10:55 GMT",
+        "sha256": "2ef58f419437fa1392eaf3750781738e64636fda80b251bfe2fc5f3cec34cce9",
+        "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260804kouseiprompt.pdf"
+      }
+    },
+    "0c948d17779bebf1": {
+      "firstSeen": "2026-12-29T02:41:59+09:00",
+      "meta": {
+        "etag": "\"bb13d-65a1800b76d80\"",
+        "last_modified": "Fri, 28 Aug 2026 09:23:18 GMT",
+        "sha256": "27388129c7ac87d0fc614af8d15aa897da058bb19fe68ce32442215420671c55",
+        "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260806soumuprompt.pdf"
+      }
+    },
+    "163109ca733ecbdf": {
+      "firstSeen": "2026-12-29T02:41:59+09:00",
+      "meta": {
+        "etag": "\"c769b-6619c8b2c6980\"",
+        "last_modified": "Wed, 02 Dec 2026 01:27:18 GMT",
+        "sha256": "c2f487b42a67b4ebe80d13c96dcf6a2e7b111ce28b8dc81be058c68ca91b3c66",
+        "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20261113kouseiprompt.pdf"
+      }
+    },
+    "3b6490f18967556f": {
+      "firstSeen": "2026-12-29T02:41:59+09:00",
+      "meta": {
+        "etag": "\"90e0d-65daf40145c00\"",
+        "last_modified": "Tue, 13 Oct 2026 02:05:36 GMT",
+        "sha256": "426cabf325b3b351e3f85e3d2d6d00c4ca8cc11202ed3d71d0fee28b67b85830",
+        "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260918airport-Tenmondaiprompt.pdf"
+      }
+    },
+    "3bdb9770eec2d4a0": {
+      "firstSeen": "2026-12-29T02:41:59+09:00",
+      "meta": {
+        "etag": "\"f17ca-6619c86493100\"",
+        "last_modified": "Wed, 02 Dec 2026 01:25:56 GMT",
+        "sha256": "6f42aa52466a0697b7bb01d99132c2f56fdb062560021b0472682a39a1ac4b4a",
+        "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20261112soumuprompt.pdf"
+      }
+    },
+    "60870d23845b1e1c": {
+      "firstSeen": "2026-12-29T02:41:59+09:00",
+      "meta": {
+        "etag": "\"9e35d-6613eee1cdec0\"",
+        "last_modified": "Fri, 27 Nov 2026 09:46:11 GMT",
+        "sha256": "13bba97d6e23522b56ed694bc72c29e0f489d9b2c5afae605d7190757b766234",
+        "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20261112bunkyouprompt.pdf"
+      }
+    },
+    "66c0d12b2f97d3ae": {
+      "firstSeen": "2026-12-29T02:41:59+09:00",
+      "meta": {
+        "etag": "\"b89fc-65d263bc26540\"",
+        "last_modified": "Tue, 06 Oct 2026 06:37:33 GMT",
+        "sha256": "29ef06805d209c2ab7cfd6db0e329462f5626251fc62d3fbbf18009d72d30f24",
+        "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260911matikanprompt.pdf"
+      }
+    },
+    "6ead2a0f84ffb3af": {
+      "firstSeen": "2026-12-29T02:41:59+09:00",
+      "meta": {
+        "etag": "\"6a684-65d266632a740\"",
+        "last_modified": "Tue, 06 Oct 2026 06:49:25 GMT",
+        "sha256": "8c6940b14421329d8ea320b5b51d3c1a66e1361cddae049334b5b3515ea3c5ca",
+        "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260918gaikanprompt.pdf"
+      }
+    },
+    "72f1e6ddfb4981c6": {
+      "firstSeen": "2026-12-29T02:41:59+09:00",
+      "meta": {
+        "etag": "\"43ca7-65dc3d60631c0\"",
+        "last_modified": "Wed, 14 Oct 2026 02:39:11 GMT",
+        "sha256": "cf54b51ee18251359b34dd6e54b31ba487e77ce14d4576e89fef92179ea42074",
+        "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260930bunkyouprompt.pdf"
+      }
+    },
+    "7d5031bf3aabdc3d": {
+      "firstSeen": "2026-12-29T02:41:59+09:00",
+      "meta": {
+        "etag": "\"9ad8e-6610e4ad25a40\"",
+        "last_modified": "Tue, 24 Nov 2026 23:44:33 GMT",
+        "sha256": "4b35c81e2cddefda62b1aaa9a774b6e8b8915a92da8a7c7f12cb3653bbc43e6b",
+        "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20261111matikanprompt.pdf"
+      }
+    },
+    "9c0a908988defef4": {
+      "firstSeen": "2026-12-29T02:41:59+09:00",
+      "meta": {
+        "etag": "\"169c3-65dc4077efd40\"",
+        "last_modified": "Wed, 14 Oct 2026 02:53:01 GMT",
+        "sha256": "48a5571f44afc9201fc37e82a6278f10b89506d4b9e6878815c21722fa3ff71b",
+        "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260930soumuprompt.pdf"
+      }
+    },
+    "9d4d4a1a1df41f24": {
+      "firstSeen": "2026-12-29T02:41:59+09:00",
+      "meta": {
+        "etag": "\"17068-65a16c3526040\"",
+        "last_modified": "Fri, 28 Aug 2026 07:54:33 GMT",
+        "sha256": "c9ffccc3200ad0e6ab4f9d4f7ab951f9ebf9e5405ae854b4e6d5f1928b465367",
+        "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260807matikanprompt.pdf"
+      }
+    },
+    "a181973af2d90670": {
+      "firstSeen": "2026-12-29T02:41:59+09:00",
+      "meta": {
+        "etag": "\"125982-65dc3cc307e80\"",
+        "last_modified": "Wed, 14 Oct 2026 02:36:26 GMT",
+        "sha256": "4436a27f34586116fa2dddedbe9f893ea842283ddfe910618df77b60cb23e5f6",
+        "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260908soumuprompt.pdf"
+      }
+    },
+    "abff862bdb1f7965": {
+      "firstSeen": "2026-12-29T02:41:59+09:00",
+      "meta": {
+        "etag": "\"f3107-65daf16f3cb80\"",
+        "last_modified": "Tue, 13 Oct 2026 01:54:06 GMT",
+        "sha256": "a257f6a52bdcbd9c582644f2d8baa11d4c53a6395ad2a3197fbf70ac860b6d06",
+        "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260910bunkyouprompt.pdf"
+      }
+    },
+    "b781477e265a4ef5": {
+      "firstSeen": "2026-12-29T02:41:59+09:00",
+      "meta": {
+        "etag": "\"a3ce5-659fc03a46500\"",
+        "last_modified": "Wed, 26 Aug 2026 23:59:48 GMT",
+        "sha256": "c2b84be48b0fcf511800e9affa8ededaadf0bb30f1cb2cc8466b488e3b1e6965",
+        "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260803bunkyouprompt.pdf"
+      }
+    },
+    "e1b559976724a9cd": {
+      "firstSeen": "2026-12-29T02:41:59+09:00",
+      "meta": {
+        "etag": "\"166ca-65dc40a79edc0\"",
+        "last_modified": "Wed, 14 Oct 2026 02:53:51 GMT",
+        "sha256": "62b54afb3d3f27fdf19f0505735f10a1f5438c9dc1d35ff3e44a831923f12c4d",
+        "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260930kouseiprompt.pdf"
+      }
+    },
+    "fef631d2132b210a": {
+      "firstSeen": "2026-12-29T02:41:59+09:00",
+      "meta": {
+        "etag": "\"d0ec2-65d49347f07c0\"",
+        "last_modified": "Thu, 08 Oct 2026 00:20:55 GMT",
+        "sha256": "cf40f1b384a2701b0003754c6db91a9994a3fdfabc05094a85afe561f7a6bff9",
+        "url": "https://www.gikai.city.mitaka.tokyo.jp/reference/pdf/20260924ekimaeprompt.pdf"
+      }
+    }
+  }
+}

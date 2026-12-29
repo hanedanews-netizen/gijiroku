@@ -4,15 +4,26 @@
 <title>三鷹市議会｜会議録を探す</title>
 <link rel="stylesheet" href="../assets/transcript-views.css">
 <link rel="stylesheet" href="../assets/meeting-library.css">
+<style>
+.edition-info{display:flex;align-items:center;gap:4px 16px;flex-wrap:wrap;margin:8px 0;color:#455f69;font-size:14px}
+.edition-info b{background:#e0f2ee;color:#145851;border-radius:5px;padding:2px 8px}
+.edition-info.draft b{background:#fff1cc;color:#734205}
+.edition-info .missing{font-weight:700;color:#873d0b}
+</style>
 </head><body>
 <header class="mast"><div><a href="../#all-councils">← 全国の議会一覧</a><span>東京都　13204　／　非公式</span></div></header>
 <main>
 <h1>三鷹市議会の会議録</h1>
 <p class="lead" id="summary"></p>
 <div class="periods">
-<section><h2>2026年8〜11月 <small>PDF</small></h2>
-<p>常任・特別委員会の速報版19件。校正前の資料で、正式版の掲載後に市が速報版を削除します。</p><a href="https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html" target="_blank" rel="noopener">委員会速報版一覧 ↗</a></section>
-<section><h2>2006年以降 <small>公式HTML</small></h2><p>本会議・委員会など2,316件。公式検索のみで公開される1995〜2005年の本会議と2004〜2005年の委員会は未収録です。</p><a href="https://www.gikai.city.mitaka.tokyo.jp/reference/inspection.html" target="_blank" rel="noopener">市議会の閲覧一覧 ↗</a>　
+<section><h2>委員会の速報版 <small id="draftCount"></small></h2>
+<p id="draftPeriod"></p>
+<p>速報版は校正前の資料です。市議会が正式版を公開し、同じ会議の記録と確認できたら、正式版に差し替えます。照合中は保存した速報版を表示します。</p>
+<p>「速報掲載日」は市議会が公表した日付です。「初回確認」は当サイトが速報版を初めて確認した日時です。監視開始時の19件には、初回収録の記録日時を使用しています。</p>
+<a href="https://www.gikai.city.mitaka.tokyo.jp/reference/prompt.html" target="_blank" rel="noopener">委員会速報版一覧 ↗</a></section>
+<section><h2>本会議・委員会などの正式版 <small id="officialCount"></small></h2>
+<p id="officialPeriod"></p>
+<p>開催日は収録した会議の範囲を示します。期間内にも未収録の会議がある場合があります。1995〜2005年の本会議と2004〜2005年の委員会は未収録です。市議会の公式検索をご利用ください。</p><a href="https://www.gikai.city.mitaka.tokyo.jp/reference/inspection.html" target="_blank" rel="noopener">市議会の閲覧一覧 ↗</a>　
 <a href="https://www.city.mitaka.tokyo.dbsr.jp/index.php/?Template=search-simple" target="_blank" rel="noopener">公式検索を開く ↗</a></section>
 </div>
 <p>空白で区切るとすべての語を含む会議を検索します。初回の全期間検索は約61 MBを読み込みます。開催年で絞ると通信量を減らせます。</p>
@@ -31,7 +42,7 @@
 <dialog id="reader" aria-labelledby="meeting"><div class="actions"><button id="close">閉じる</button><select id="mode" aria-label="表示形式"></select><a id="source" target="_blank" rel="noopener">原典 ↗</a><button id="back">前へ</button><output id="position"></output><button id="next">次へ</button></div>
 <div class="page"><h2 id="meeting"></h2><p id="notice">本文抽出・発言区切りは自動処理です。表や改行、発言者に誤認の可能性があります。</p><div id="body" class="hdi-common-view"></div></div></dialog>
 <script src="../assets/transcript-views.js"></script>
-<script src="catalog.js"></script>
+<script src="catalog.js?v=474b1c5149c0beee"></script>
 <script src="../assets/fzstd.js"></script>
-<script src="../assets/meeting-library.js"></script>
+<script src="../assets/meeting-library.js?v=6eef3412467df8e5"></script>
 </body></html>
