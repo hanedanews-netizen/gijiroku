@@ -7,7 +7,7 @@ const page=read('index.html');
 const codes=k=>[...page.matchAll(new RegExp('data-'+k+'="([0-9]{5})"','g'))].map(m=>m[1]);
 test('掲載総数は全台帳の自治体コードの和集合。本文検索件数とは独立',()=>{
  const listed=codes('listed'),full=codes('council');
- const expected=[...new Set(['town-code','tokyo','source-code','council'].flatMap(codes))].sort();
+ const expected=[...new Set(['town-code','tokyo','source-code','official','council'].flatMap(codes))].sort();
  assert.deepEqual(listed,expected);
  assert.ok(page.includes('掲載議会一覧（全'+listed.length.toLocaleString('ja')+'議会）'));
  assert.ok(page.includes(''+full.length+'議会の本文を横断検索'));
@@ -45,5 +45,13 @@ test('無償提供の目的、導入時の注意、更新手順、体験・配�
  const intro=page.split('<section id="all-councils"')[0];
  for(const text of ['無償で、全国の議会へ。','議会事務局の負担を軽く','運用保守','新しい会議録の更新イメージ','体験できること','公開プログラムについて','Apache License 2.0']){
   assert.ok(intro.includes(text),text);
+ }
+});
+
+test('特別区の公式検索と当サイトの全文検索を区別する',()=>{
+ for(const code of ['13108','13111','13112','13115']){
+  const entry=page.split('data-listed="'+code+'"')[1].split('</article>')[0];
+  assert.match(entry,/公式会議録検索/);
+  assert.match(entry,/公式検索の掲載期間/);
  }
 });

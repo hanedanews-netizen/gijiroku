@@ -14,7 +14,7 @@ def rows(file):
 
 def inventory():
     councils = {}
-    for file in ['town-councils.csv','tokyo-cities.csv','archive120/収録状況.csv','公開会議録.csv']:
+    for file in ['town-councils.csv','tokyo-cities.csv','archive120/収録状況.csv','公開会議録.csv','tools/official-search.csv']:
         seen = set()
         for r in rows(file):
             if file=='tokyo-cities.csv':
@@ -26,7 +26,9 @@ def inventory():
             item = councils.setdefault(code,dict(area=area,name=name,method='',files=set(),years=[],notes=[]))
             if (area,name)!=(item['area'],item['name']):
                 raise ValueError(f'議会名の不一致 {code}')
-            if file=='公開会議録.csv':
+            if file=='tools/official-search.csv':
+                item['official']=r[3:]
+            elif file=='公開会議録.csv':
                 item['files'].add(r[3])
             elif file.startswith('archive120/'):
                 item['url']=r[3]
@@ -48,11 +50,13 @@ def overview(items):
     for code,body in re.findall(r'<article data-(?:tokyo|town-code|source-code)="(\d+)"[^>]*>(.*?)</article>',official_records(),re.S):
         for url,label in re.findall(r'<a [^>]*href="(https://[^"]+)"[^>]*>(.*?)</a>',body):
             sources[code].setdefault(url,label)
-    for code,search,guide,description in rows('tools/official-search.csv'):
+    for code,item in items.items():
+        if 'official' not in item: continue
+        search,guide,description=item['official']
         if not all(url.startswith('https://') for url in (search,guide)):
             raise ValueError(code)
         sources[code]={escape(search):'公式会議録検索',escape(guide):'公式検索の案内',**sources[code]}
-        items[code]['detail']=description
+
     kinds=json.loads((ROOT/'archive120/会議種別.json').read_text())
     documents=defaultdict(dict)
     for code,_,_,fmt,year,title,url,*rest in rows('公開会議録.csv'):
@@ -83,6 +87,8 @@ def overview(items):
         flags=[]
         links=[]
         attrs=[]
+        if 'official' in item:
+            attrs.append(f'data-official="{code}"')
         if method:
             attrs.append(f'data-{"tokyo" if code in city_notes else "town-code"}="{code}" data-kind="{method}"')
             if method=='判定保留': flags.append('pending')
@@ -121,6 +127,9 @@ def overview(items):
         flags.extend(sorted(x.lower() for x in item['files']))
         if note:coverage+=f'<small>{escape(note)}</small>'
         if code in city_notes:coverage+=f'<small>{escape(city_notes[code])}</small>'
+        if 'official' in item:
+            coverage+=f'<b>公式検索の掲載期間</b> {escape(item["official"][2])}'
+            if 'archive' not in flags: coverage+='<small>本文は区議会の公式サイトで検索できます。当サイトの横断検索には含まれません。</small>'
         if item.get('detail'):coverage+=f'<small>{escape(item["detail"])}</small>'
         if not coverage:coverage='公式サイトで公開状況を確認できます。' if method!='判定保留' else '公開形式を確認中です。'
         for url,caption in sources[code].items():
