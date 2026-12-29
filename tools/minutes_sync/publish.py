@@ -1,4 +1,5 @@
 """Build only affected annual packs. A single git revision publishes the complete set."""
+from base64 import b64encode
 import csv
 import json
 import re
@@ -88,24 +89,32 @@ def build(root,rows,bodies):
     total = sum((root/SITE/'data'/p).stat().st_size for p in files)
     viewer = root/SITE/'index.html'
     page = re.sub(r'約\d+ MB',f'約{round(total/1e6)} MB',viewer.read_text())
-    # Content-addressed files cannot be confused with the previous generation by
-    # caches that retain old assets across deployments, even with query strings.
-    versions = root/SITE/'versions'
-    versions.mkdir(exist_ok=True)
-    keep = set(re.findall(r'src="versions/((?:catalog|viewer)-[0-9a-f]{16}\.js)"',page))
-    for label, original, path in [('catalog','catalog.js',catalog),
-                                  ('viewer','../assets/meeting-library.js',root/'assets/meeting-library.js')]:
-        content = path.read_bytes()
-        name = label+'-'+sha256(content).hexdigest()[:16]+'.js'
-        (versions/name).write_bytes(content)
-        keep.add(name)
-        pattern = r'src="(?:'+re.escape(original)+r'(?:\?v=[0-9a-f]+)?|versions/'+label+r'-[0-9a-f]{16}\.js)"'
-        page, n = re.subn(pattern,f'src="versions/{name}"',page)
-        if n!=1:
-            raise ValueError(label)
-    for file in versions.glob('*.js'):
-        if file.name not in keep and re.fullmatch(r'(catalog|viewer)-[0-9a-f]{16}\.js',file.name):
-            file.unlink()
+    # Some CDN paths can stay stale after publication. Deliver the catalog,
+    # the downloadable CSV and the corresponding viewer in the same HTML response.
+    def compressed(data):
+        return b64encode(zstandard.ZstdCompressor(level=10).compress(data)).decode('ascii')
+    data = compressed(catalog.read_bytes()[15:-2])
+    csv_data = compressed((root/SITE/'sources.csv').read_bytes())
+    script = (root/'assets/meeting-library.js').read_text()
+    if '</script' in script.lower():
+        raise ValueError('invalid inline script')
+    bundle = """<!-- meeting-bundle -->
+<script src="../assets/fzstd.js"></script>
+<script>
+'use strict';
+const unpackMinutes=s=>fzstd.decompress(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
+const meetings=JSON.parse(new TextDecoder().decode(unpackMinutes('%s')));
+const csvLink=document.getElementById('csv');
+csvLink.download='sources.csv';
+csvLink.href=URL.createObjectURL(new Blob([unpackMinutes('%s')],{type:'text/csv;charset=utf-8'}));
+%s
+</script>
+<!-- /meeting-bundle -->""" % (data,csv_data,script)
+    page,n = re.subn(r'<!-- meeting-bundle -->.*?<!-- /meeting-bundle -->',lambda _:bundle,page,flags=re.S)
+    if n!=1:
+        raise ValueError('missing meeting bundle')
+    # Retain immutable scripts referenced by pages already in the cache.
+    keep = [p.name for p in (root/SITE/'versions').glob('*.js')]
     csv_hash = sha256((root/SITE/'sources.csv').read_bytes()).hexdigest()[:16]
     page, n = re.subn(r'href="sources\.csv(?:\?v=[a-f0-9]+)?"',f'href="sources.csv?v={csv_hash}"',page)
     if n!=1:

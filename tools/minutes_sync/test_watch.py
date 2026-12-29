@@ -139,15 +139,11 @@ class Cycle(TestCase):
         (root/'assets').mkdir()
         for name in ('index.html','13204/index.html','assets/meeting-library.js'):
             shutil.copyfile(watch.ROOT/name,root/name)
-        page = root/'13204/index.html'
-        html = re.sub(r'versions/catalog-[a-f0-9]+[.]js','catalog.js',page.read_text())
-        page.write_text(re.sub(r'versions/viewer-[a-f0-9]+[.]js','../assets/meeting-library.js',html))
         (root/'13204/catalog.js').write_text('const meetings=[];\n')
         (root/publish.MANIFEST).write_text('old  13204/catalog.js\nold  index.html\n')
         publish.build(root,self.rows,self.delta)
         saved = watch.load_rows(root)[0]
-        previous, = (root/'13204/versions').glob('catalog-*.js')
-        self.assertIn(previous.name,(root/'13204/index.html').read_text())
+        previous_page = (root/'13204/index.html').read_text()
         self.assertEqual(publish.body(root,saved),TEXT)
         self.assertIn(DRAFT['url'],(root/'index.html').read_text())
         self.get.side_effect = missing()
@@ -155,10 +151,13 @@ class Cycle(TestCase):
         self.sync(LATER)
         publish.build(root,self.rows,self.delta)
         live, = watch.load_rows(root)
-        current, = [p for p in (root/'13204/versions').glob('catalog-*.js') if p!=previous]
-        self.assertTrue(previous.exists())
-        self.assertIn(current.name,(root/'13204/index.html').read_text())
-        self.assertEqual(current.read_bytes(),(root/'13204/catalog.js').read_bytes())
+        page = (root/'13204/index.html').read_text()
+        self.assertNotEqual(previous_page,page)
+        from base64 import b64decode
+        import zstandard
+        parts = re.findall(r"unpackMinutes\('([^']+)'\)",page)
+        decoded = [zstandard.ZstdDecompressor().decompress(b64decode(p)) for p in parts]
+        self.assertEqual(decoded,[(root/'13204/catalog.js').read_bytes()[15:-2],(root/'13204/sources.csv').read_bytes()])
         self.assertEqual(publish.body(root,live),CORRECTED)
         self.assertNotEqual(live['pack'],saved['pack'])
         self.assertEqual(publish.body(root,saved),TEXT)
