@@ -88,11 +88,28 @@ def build(root,rows,bodies):
     total = sum((root/SITE/'data'/p).stat().st_size for p in files)
     viewer = root/SITE/'index.html'
     page = re.sub(r'約\d+ MB',f'約{round(total/1e6)} MB',viewer.read_text())
-    for name, path in [('catalog.js',catalog),('../assets/meeting-library.js',root/'assets/meeting-library.js')]:
-        version = sha256(path.read_bytes()).hexdigest()[:16]
-        page, n = re.subn(re.escape('src="'+name)+r'(?:\?v=[a-f0-9]+)?"',f'src="{name}?v={version}"',page)
+    # Content-addressed files cannot be confused with the previous generation by
+    # caches that retain old assets across deployments, even with query strings.
+    versions = root/SITE/'versions'
+    versions.mkdir(exist_ok=True)
+    keep = set(re.findall(r'src="versions/((?:catalog|viewer)-[0-9a-f]{16}\.js)"',page))
+    for label, original, path in [('catalog','catalog.js',catalog),
+                                  ('viewer','../assets/meeting-library.js',root/'assets/meeting-library.js')]:
+        content = path.read_bytes()
+        name = label+'-'+sha256(content).hexdigest()[:16]+'.js'
+        (versions/name).write_bytes(content)
+        keep.add(name)
+        pattern = r'src="(?:'+re.escape(original)+r'(?:\?v=[0-9a-f]+)?|versions/'+label+r'-[0-9a-f]{16}\.js)"'
+        page, n = re.subn(pattern,f'src="versions/{name}"',page)
         if n!=1:
-            raise ValueError(name)
+            raise ValueError(label)
+    for file in versions.glob('*.js'):
+        if file.name not in keep and re.fullmatch(r'(catalog|viewer)-[0-9a-f]{16}\.js',file.name):
+            file.unlink()
+    csv_hash = sha256((root/SITE/'sources.csv').read_bytes()).hexdigest()[:16]
+    page, n = re.subn(r'href="sources\.csv(?:\?v=[a-f0-9]+)?"',f'href="sources.csv?v={csv_hash}"',page)
+    if n!=1:
+        raise ValueError('sources.csv')
     viewer.write_text(page)
     # Keep the preceding release readable by browsers with a cached catalog.
     old = {r['pack'] for r in previous}
@@ -105,7 +122,8 @@ def build(root,rows,bodies):
     files |= old
     manifest = root/MANIFEST
     lines = []
-    paths = sorted([SITE/'catalog.js',SITE/'index.html',SITE/'sources.csv',*(SITE/'data'/p for p in files)])
+    paths = sorted([SITE/'catalog.js',SITE/'index.html',SITE/'sources.csv',*(SITE/'data'/p for p in files),
+                    *(SITE/'versions'/p for p in keep)])
     def entry(p):
         return sha256((root/p).read_bytes()).hexdigest()+'  '+str(p)
     for line in manifest.read_text().splitlines():
