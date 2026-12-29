@@ -48,6 +48,11 @@ def overview(items):
     for code,body in re.findall(r'<article data-(?:tokyo|town-code|source-code)="(\d+)"[^>]*>(.*?)</article>',official_records(),re.S):
         for url,label in re.findall(r'<a [^>]*href="(https://[^"]+)"[^>]*>(.*?)</a>',body):
             sources[code].setdefault(url,label)
+    for code,search,guide,description in rows('tools/official-search.csv'):
+        if not all(url.startswith('https://') for url in (search,guide)):
+            raise ValueError(code)
+        sources[code]={escape(search):'公式会議録検索',escape(guide):'公式検索の案内',**sources[code]}
+        items[code]['detail']=description
     kinds=json.loads((ROOT/'archive120/会議種別.json').read_text())
     documents=defaultdict(dict)
     for code,_,_,fmt,year,title,url,*rest in rows('公開会議録.csv'):

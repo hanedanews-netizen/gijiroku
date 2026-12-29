@@ -8,7 +8,7 @@ test('公式会議録の掲載順・自治体・形式とリンクを検証',()=
  for(const [,code,body] of html.matchAll(/<article [^>]*data-source-code="(\d{5})"[^>]*>([\s\S]*?)<\/article>/g)){
   codes.push(code);
   const name=body.match(/<strong>([^<]+)<\/strong>/)[1];
-  assert.match(name,code.startsWith('132')?/市議会$/:/[町村]議会$/);
+  assert.match(name,code.startsWith('131')?/区議会$/:code.startsWith('132')?/市議会$/:/[町村]議会$/);
   const formats=[...body.matchAll(/data-format="(Word|PDF)" class="pr-file" href="(https:\/\/[^"]+)"/g)];
   assert.ok(formats.length>0);
   assert.equal(formats.length,new Set(formats.map(m=>m[1])).size);

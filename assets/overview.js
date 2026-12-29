@@ -5,7 +5,7 @@
  const groups=Array.from(root.querySelectorAll('.area'),group=>{
   const name=group.querySelector('summary span').textContent;
   const rows=Array.from(group.querySelectorAll('[data-listed]'),row=>({
-   row,key:fold(row.textContent),features:row.dataset.features.split(' '),
+   row,key:fold(row.textContent+" "+name+row.querySelector("strong").textContent),features:row.dataset.features.split(' '),
    kind:row.querySelector('strong').textContent.match(/([市区町村])議会$/)?.[1]||'その他'
   }));
   const types=[];

@@ -118,7 +118,7 @@ def build():
         next(rows)
         for code,pref,name,fmt,year,kind,url,source,sha in rows:
             assert re.fullmatch('[0-9]{5}',code) and re.fullmatch('[a-f0-9]{64}',sha)
-            assert name.endswith(('町議会','村議会')) or (pref=='東京都' and name.endswith('市議会'))
+            assert name.endswith(('町議会','村議会')) or (pref=='東京都' and name.endswith(('市議会','区議会')))
             assert fmt in ['Word','PDF'] and (not year or re.fullmatch('[0-9]{4}',year))
             assert all(urlsplit(u).scheme=='https' and (urlsplit(u).hostname.endswith('.jp') or urlsplit(u).hostname==official_hosts.get(code)) for u in (url,source))
             p,n,docs=files.setdefault(code,(pref,name,{}))
