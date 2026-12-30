@@ -3,6 +3,7 @@ import csv
 import io
 import json
 import re
+from urllib.parse import urlsplit
 from base64 import b64encode
 from collections import Counter
 from html import escape
@@ -150,6 +151,37 @@ def refresh(root,html):
     return html.replace('<option value="archive">',options+'<option value="archive">',1)
 
 
+REVIEW_GROUPS={'location':'会議録掲載先の再調査','formal':'正式版の再確認','maintenance':'計画メンテナンスの告知を確認'}
+
+def review_fields(item):
+    """Retain the date of the last manual review independently of daily checks."""
+    batch=item.get('reviewBatch')
+    if not batch:return '', ['', '', '', '', '', ''], ''
+    kind=batch['kind']
+    if kind not in ('location','formal'):raise ValueError('invalid review group')
+    groups=[kind]
+    end=batch.get('maintenanceEnd','')
+    if end:groups.append('maintenance')
+    url=batch.get('evidence','')
+    if url:
+        ref=urlsplit(url)
+        if (ref.scheme not in ('https','http') or not ref.hostname or ref.username is not None
+                or re.search(r'[\s\\]',url)):raise ValueError('invalid review source')
+    note=batch['note']
+    when=batch['at']
+    n=batch['locations']
+    label=REVIEW_GROUPS[kind]
+    lines=[f'<small>{escape(when[:10])}　{label}（{n}か所）</small>']
+    if url and url!=item['source']:
+        caption='正式版の確認先' if kind=='formal' else '確認資料・関連ページ'
+        lines.append(f'<a href="{escape(url)}" rel="noopener" target="_blank">{caption} ↗</a>')
+    if end:
+        lines.append(f'<small>告知時のメンテナンス終了予定　{escape(end)}</small>')
+    if note and note!=item['detail']:
+        lines.append('<small>'+escape(note)+'</small>')
+    return ' '.join(groups), [label,when,n,note,url,end], '<br>'.join(lines)
+
+
 def report(root):
     data=summary(root,json.loads((root/REGISTRY).read_text()))
     extra=additions(root)
@@ -157,40 +189,55 @@ def report(root):
     stream=io.StringIO()
     writer=csv.writer(stream)
     columns=['自治体コード','都道府県','議会名','調査結果','掲載内容・備考','速報資料数','正式移行数','初回調査の取得ページ数','調査日時（日本時間）','公式確認先','検索ページ','追加収録数','追加収録検索','公式案内の目安と出典']
+    columns+=['再調査の対象','再調査日時（日本時間）','再調査の確認先数','再調査時の記録','再調査の出典','告知時のメンテナンス終了予定（日本時間）']
+    groups=Counter()
     writer.writerow(columns)
     for r in data:
         code=r['code']
         addition=len(extra.get(code,[]))
+        membership,fields,detail=review_fields(r)
+        groups.update(membership.split())
         extra_link=f'{code}/minutes.html' if addition else ''
         guide=' | '.join(' '.join([i['type'],'速報',i['draft'] or '未確認','正式',i['formal'] or '未確認',i['url']]) for i in r.get('guidance',[]))
         writer.writerow([r['code'],r['area'],r['name'],LABEL[r['status']],r['detail'],r['draft'],r['final'],
                          r['pages'],r['checked'],r['source'],'https://hanedanews.com/gijiroku/'+r['link'] if r['link'] else '',addition,
-                         'https://hanedanews.com/gijiroku/'+extra_link if extra_link else '',guide])
+                         'https://hanedanews.com/gijiroku/'+extra_link if extra_link else '',guide]+fields)
         target=f'<a href="../{r["link"]}">検索する</a>' if r['link'] else '—'
         if addition:target=f'<a href="../{extra_link}">追加収録 {addition}資料を検索</a>' if not r['link'] else target+f'<br><a href="../{extra_link}">追加収録 {addition}資料を検索</a>'
         timing=schedule(root,code,r)
         if not r['source'].startswith(('https://','http://')):raise ValueError('invalid source')
-        table.append(f"""<tr data-status="{r['status']}"><td>{r['code']}　{escape(r['area'])}<br><b>{escape(r['name'])}</b></td>
+        table.append(f"""<tr data-status="{r['status']}" data-review="{membership}"><td>{r['code']}　{escape(r['area'])}<br><b>{escape(r['name'])}</b></td>
 <td>{LABEL[r['status']]}<br><small>{escape(r['detail'])}{('<br>'+timing) if timing else ''}</small></td><td>{r['draft']} ／ {r['final']}<br>{target}</td>
-<td><a href="{escape(r['source'])}" rel="noopener" target="_blank">公式サイト ↗</a><br><small>{r['checked'][:10]}</small></td></tr>""")
+<td><a href="{escape(r['source'])}" rel="noopener" target="_blank">公式サイト ↗</a><br>{detail or '<small>'+escape(r['checked'][:10])+'</small>'}</td></tr>""")
     options=''
     count=Counter(r['status'] for r in data)
     for key,num in count.items():
         options+=f'<option value="{key}">{LABEL[key]}（{num}議会）</option>'
+    filters=''.join(f'<option value="{key}">{label}（{groups[key]}議会）</option>'
+                    for key,label in REVIEW_GROUPS.items() if groups[key])
     payload=b64encode(stream.getvalue().encode('utf-8-sig')).decode()
     doc=f"""<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>会議録の速報版　公開状況調査</title><link rel="icon" href="../favicon.svg">
-<style>body{{margin:2em auto;padding:0 5%;max-width:1050px;color:#153249;background:#f8fbfd;font:16px/1.8 system-ui,sans-serif}}h1{{font-size:clamp(23px,4vw,32px)}}a{{color:#076b72}}form{{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:1.3em 0}}input,select{{font:inherit;background:white;max-width:100%;padding:8px;border-radius:5px;border:1px solid #98aebc}}table{{border-collapse:collapse;width:100%;background:white}}td,th{{text-align:left;padding:12px;border-bottom:1px solid #cedfe3}}th{{color:white;background:#16495a}}small{{color:#486674}}@media(max-width:660px){{tr:not([hidden]){{display:grid;grid-template-columns:1fr 1fr}}tr{{border-bottom:3px solid #bdd7dc}}td,th{{font-size:14px;padding:9px}}}}</style>
+<style>body{{margin:2em auto;padding:0 5%;max-width:1050px;color:#153249;background:#f8fbfd;font:16px/1.8 system-ui,sans-serif}}h1{{font-size:clamp(23px,4vw,32px)}}a{{color:#076b72}}form{{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:1.3em 0}}input,select{{font:inherit;background:white;max-width:100%;padding:8px;border-radius:5px;border:1px solid #98aebc}}table{{border-collapse:collapse;width:100%;background:white}}td,th{{overflow-wrap:anywhere;text-align:left;padding:12px;border-bottom:1px solid #cedfe3}}th{{color:white;background:#16495a}}small{{color:#486674}}@media(max-width:660px){{tr:not([hidden]){{display:grid;grid-template-columns:1fr 1fr}}tr{{border-bottom:3px solid #bdd7dc}}td,th{{font-size:14px;padding:9px}}}}</style>
 <a href="../#all-councils">← 掲載議会一覧</a><h1>会議録の速報版　公開状況調査</h1>
 <p>全{len(data):,}議会の公式ページを調べました。「速報版」には、未定稿など校正前に公開される会議録を含みます。採決結果、議会だより、録画の速報は対象外です。</p>
-<p>「確認範囲で速報の記載なし」は、調査したページに記載が見当たらなかったことを示します。過去の掲載や今回確認できなかったページでの公開の可能性があります。国見町は公式検索の応答を確認できず、正式版との自動照合は未検証です。府中市など、分割された資料で対応が一意に決まらない場合は自動で置き換えません。</p>
+<p>「確認範囲で速報の記載なし」は、調査したページに記載が見当たらなかったことを示します。過去の掲載や今回確認できなかったページでの公開の可能性があります。府中市など、分割された資料で対応が一意に決まらない場合は自動で置き換えません。</p>
 <p>毎日1回、速報版が掲載されたままでも正式な会議録を確認します。同じ会議の正式本文を特定できるまで保存済みの速報版を残します。数値は資料単位で、複数日分をまとめたものや会議の一部だけを掲載したものがあります。</p>
 <p>掲載時期の目安は各議会の公式案内によります。実績は会議ごとの掲載日が公表された資料だけを集計し、当サイトの初回確認日は掲載日として扱いません。「追加収録」には一般質問だけを公開した資料や、正式版かどうかを確認できない原典を含みます。各検索ページに範囲を明記しています。</p>
 <a id="download" download="速報版公開状況.csv">全件の調査結果をCSVでダウンロード</a>
-<form onsubmit="return false"><input type="search" aria-label="議会を検索" placeholder="議会名・都道府県・コード"><select aria-label="調査結果"><option value="">すべての結果</option>{options}</select><output aria-live="polite">{len(data)}議会</output></form>
+<form onsubmit="return false"><input type="search" aria-label="議会を検索" placeholder="議会名・都道府県・コード"><select id="result" aria-label="調査結果"><option value="">すべての結果</option>{options}</select><select id="review" aria-label="再調査の対象"><option value="">全ての調査対象</option>{filters}</select><output aria-live="polite">{len(data)}議会</output></form>
 <table><thead><tr><th>自治体・議会</th><th>調査結果</th><th>速報 ／ 正式移行</th><th>出典・調査日</th></tr></thead><tbody>{''.join(table)}</tbody></table>
-<script>const select=document.querySelector("select"),input=document.querySelector("input");
+<script>const select=document.getElementById("result"),review=document.getElementById("review"),input=document.querySelector("input");
 document.getElementById('download').href=URL.createObjectURL(new Blob([Uint8Array.from(atob('{payload}'),c=>c.charCodeAt(0))],{{type:'text/csv;charset=utf-8'}}));
-function filter(){{let n=0;for(const r of document.querySelectorAll('tbody tr')){{r.hidden=!!((select.value&&select.value!==r.dataset.status)||!r.cells[0].textContent.includes(input.value.trim().normalize('NFKC')));if(!r.hidden)n++}}document.querySelector('output').textContent=n+'議会'}}
-input.oninput=select.onchange=filter;</script></html>"""
+function filter(){{let n=0;for(const r of document.querySelectorAll('tbody tr')){{r.hidden=!!((select.value&&select.value!==r.dataset.status)||(review.value&&!r.dataset.review.split(' ').includes(review.value))||!r.cells[0].textContent.includes(input.value.trim().normalize('NFKC')));if(!r.hidden)n++}}document.querySelector('output').textContent=n+'議会'}}
+const group=new URLSearchParams(location.search).get('review');
+if([...review.options].some(o=>o.value===group))review.value=group;
+input.oninput=select.onchange=filter;
+review.onchange=()=>{{
+ const url=new URL(location.href);
+ if(review.value)url.searchParams.set('review',review.value);else url.searchParams.delete('review');
+ if(location.protocol==='https:'||location.protocol==='http:')history.replaceState(null,'',url);
+ filter()
+}};
+filter();</script></html>"""
     (root/'assets/bulletin-survey.html').write_text(doc)

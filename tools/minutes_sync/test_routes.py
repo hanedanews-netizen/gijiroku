@@ -101,6 +101,26 @@ class Routes(TestCase):
         run(row,proof)
         self.assertTrue((root/'01234/catalog.js').is_file())
 
+    def test_recheck_evidence(self):
+        item=dict(source='https://town.example/',detail='会議録の案内')
+        self.assertEqual(overview.review_fields(item),('', ['']*6, ''))
+        batch=dict(kind='location',at='2026-12-30T12:00:00+09:00',locations=3,
+                   note='資料 <標題>',evidence='https://town.example/list?a=1&x=2',
+                   maintenanceEnd='2027-01-04 08:00')
+        item['reviewBatch']=batch
+        membership,cols,html=overview.review_fields(item)
+        self.assertEqual(membership,'location maintenance')
+        self.assertEqual(cols[1:4],[batch['at'],3,batch['note']])
+        self.assertIn('資料 &lt;標題&gt;',html)
+        self.assertIn('a=1&amp;x=2',html)
+        self.assertIn('2027-01-04 08:00',html)
+        batch.pop('maintenanceEnd')
+        batch['kind']='formal'
+        self.assertEqual(overview.review_fields(item)[0],'formal')
+        for bad in ('javascript:alert(1)','//host/path','https://a@b/c','https://a/b c'):
+            batch['evidence']=bad
+            with self.assertRaises(ValueError):overview.review_fields(item)
+
     def test_published_supplement(self):
         root=network.ROOT
         extra=overview.additions(root)
