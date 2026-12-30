@@ -14,14 +14,38 @@ SUPPLEMENT=FOLDER/'supplement.json'
 def additions(root):
     return json.loads((root/SUPPLEMENT).read_text()) if (root/SUPPLEMENT).exists() else {}
 
-def supplemental_card(block,code,docs):
+def supplemental_card(block,code,docs,source):
     block=re.sub(r'<small data-addition>.*?</small>|<a data-library="additional".*?</a>','',block)
     if not docs:return block
     dates=sorted(m['date'] for m in docs)
     period=dates[0]+(' ～ '+dates[-1] if dates[0]!=dates[-1] else '')
     kinds='、'.join(sorted(set(m['type'] for m in docs)))
-    caption=f'<small data-addition>追加収録　{escape(period)}　{escape(kinds)}　{len(docs)}資料</small>'
+    editions={m['edition'] for m in docs}
+    # Keep the dated survey files unchanged. Use the latest evidence on live cards.
+    if 'data-kind="判定保留"' in block and '正式版' in editions:
+        block=block.replace('判定保留','会議録PDFを確認')
+        block=re.sub(r'<small>[^<]*(会議録本文の公開方法は未確認|公開形式を確認中です)。</small>','',block)
+        block=block.replace('data-kind="会議録PDFを確認"','data-kind="会議録PDFを確認" data-addition-source')
+    if 'data-addition-source' in block:
+        sample=max(docs,key=lambda d:d['date'])
+        links=f'<a href="{escape(source)}" target="_blank" rel="noopener noreferrer">会議録掲載元</a>'
+        links+=f' <a href="{escape(sample["url"])}" target="_blank" rel="noopener noreferrer">PDF {escape(sample["date"])}</a>'
+        if source.startswith('http://'):
+            # Retain the municipality's own HTTPS gateway to the council website.
+            gateway=re.search(r'<a href="https://[^"]+"[^>]*>公式サイト</a>',block)
+            if gateway:links=gateway[0]+' '+links
+        block=block[:block.rindex('</div><div>')]+'</div><div>'+links+'</div></article>'
+    def flags(m):
+        values=m[1].split()
+        if 'data-addition-source' in block:
+            values=[x for x in values if x!='pending']+['file','pdf']
+        return 'data-features="'+' '.join(dict.fromkeys(values+['pages','archive']))+'"'
+    block=re.sub(r'data-features="([^"]*)"',flags,block)
+    cond='　正式版かどうか未確認' if '正式版未確認' in editions else ''
+    caption=f'<small data-addition>追加収録　{escape(period)}　{escape(kinds)}　{len(docs)}資料{cond}</small>'
     block=block.replace('公式サイトで公開状況を確認できます。','').replace('<small>再調査で公式PDFを取得。</small>','')
+    if editions-{'正式版'}:
+        block=re.sub(r'<small>[^<>]{0,100}(?:開催年は未確認|再質問までの収録は未確認|答弁を収録したPDF)。</small>','',block)
     i=block.rindex('</div><div>')
     link=f'<a data-library="additional" href="{code}/minutes.html">追加収録分を全文検索</a>'
     return block[:i]+caption+block[i:].replace('</div></article>',link+'</div></article>')
@@ -34,7 +58,14 @@ def schedule(root,code,item):
     if item['status']=='yes':
         if code=='13204':state=json.loads((root/FOLDER/'mitaka.json').read_text())
         else:state=json.loads((root/LIBRARIES/(code+'.json')).read_text())['state']
+        check=item.get('formalReview')
+        if check and state.get('lastFormalCheck','')<check['at']:
+            lines.append(escape(check['at'][:10]+'　速報'+str(check['count'])+'件を確認。正式版の検索先はHTTP '+str(check['http'])+'のため照合を継続。'))
         groups=timings(library(root,code),state['records'])
+        notices={(v.get('published'),v.get('publishedSource')) for v in state['records'].values()
+                 if v.get('published') and v.get('publishedSource','').startswith('https://')}
+        for day,url in sorted(notices,reverse=True)[:3]:
+            lines.append(f'<a href="{escape(url)}" rel="noopener" target="_blank">{escape(day)}の速報掲載告知 ↗</a>')
         for kind,summary in sorted(groups.items()):
             facts=[]
             for key,label in [('draft','速報掲載'),('formal','正式掲載')]:
@@ -73,7 +104,7 @@ def refresh(root,html):
         if code in seen:raise ValueError(code)
         seen.add(code)
         if code not in info:return block
-        block=supplemental_card(block,code,extra.get(code))
+        block=supplemental_card(block,code,extra.get(code),info[code]['source'])
         v=info[code]
         block=re.sub(r'<small data-bulletin>.*?</small>','',block,flags=re.S)
         block=re.sub(r'<a data-library="bulletin".*?</a>','',block)
@@ -154,7 +185,7 @@ def report(root):
 <p>全{len(data):,}議会の公式ページを調べました。「速報版」には、未定稿など校正前に公開される会議録を含みます。採決結果、議会だより、録画の速報は対象外です。</p>
 <p>「確認範囲で速報の記載なし」は、調査したページに記載が見当たらなかったことを示します。過去の掲載や今回確認できなかったページでの公開の可能性があります。国見町は公式検索の応答を確認できず、正式版との自動照合は未検証です。府中市など、分割された資料で対応が一意に決まらない場合は自動で置き換えません。</p>
 <p>毎日1回、速報版が掲載されたままでも正式な会議録を確認します。同じ会議の正式本文を特定できるまで保存済みの速報版を残します。数値は資料単位で、複数日分をまとめたものや会議の一部だけを掲載したものがあります。</p>
-<p>掲載時期の目安は各議会の公式案内によります。実績は会議ごとの掲載日が公表された資料だけを集計し、当サイトの初回確認日は掲載日として扱いません。「追加収録」は速報版とは別に本文を収録した会議録です。</p>
+<p>掲載時期の目安は各議会の公式案内によります。実績は会議ごとの掲載日が公表された資料だけを集計し、当サイトの初回確認日は掲載日として扱いません。「追加収録」には一般質問だけを公開した資料や、正式版かどうかを確認できない原典を含みます。各検索ページに範囲を明記しています。</p>
 <a id="download" download="速報版公開状況.csv">全件の調査結果をCSVでダウンロード</a>
 <form onsubmit="return false"><input type="search" aria-label="議会を検索" placeholder="議会名・都道府県・コード"><select aria-label="調査結果"><option value="">すべての結果</option>{options}</select><output aria-live="polite">{len(data)}議会</output></form>
 <table><thead><tr><th>自治体・議会</th><th>調査結果</th><th>速報 ／ 正式移行</th><th>出典・調査日</th></tr></thead><tbody>{''.join(table)}</tbody></table>

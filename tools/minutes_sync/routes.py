@@ -10,7 +10,11 @@ from .register import CANDIDATE
 def allowed(primary,url):
     try:
         target=urlsplit(url)
-        return (target.scheme=='https' and target.netloc==urlsplit(primary).netloc
+        trusted=urlsplit(primary)
+        # A few official directories still serve their public links over HTTP.
+        # Never downgrade an HTTPS listing. Document downloads remain HTTPS-only.
+        return ((target.scheme=='https' or target.scheme==trusted.scheme=='http')
+                and target.netloc==trusted.netloc and target.hostname
                 and not target.username and not re.search(r'[\s\\]',url)
                 and not re.search(survey.FILE,url,re.I))
     except ValueError:return False
@@ -31,7 +35,7 @@ def alternatives(entry,primary,read,initial=None,limit=4):
         expand(initial)
     for url in entry.get('previousSources',[]):add(url,78)
     for url in entry.get('seeds',[]):add(url,40)
-    if entry.get('status') in ('yes','notice','limited','error','review','saved','linked'):
+    if entry.get('status') in ('yes','notice','limited','error','review','saved','linked','partial'):
         add(urljoin(primary,'./'),21)
         add(urljoin(primary,'/'),20)
     for _ in range(limit):

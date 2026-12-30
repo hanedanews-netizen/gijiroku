@@ -40,6 +40,14 @@ class Routes(TestCase):
             self.assertFalse(routes.allowed(CURRENT,u))
         self.assertEqual(list(routes.alternatives(ENTRY,CURRENT,self.fail,{'status':'429'})),[])
 
+    def test_legacy_official_directory(self):
+        legacy='http://town.example/gikai/'
+        self.assertTrue(routes.allowed(legacy,legacy+'minutes/'))
+        self.assertTrue(routes.allowed(legacy,NEW))
+        self.assertFalse(routes.allowed(NEW,legacy))
+        self.assertFalse(routes.allowed(legacy,'http://outside.example/'))
+        self.assertEqual(generic.candidates(page(legacy,{legacy+'1.pdf':LABEL})),[])
+
     def test_linked_notice_and_publication_date(self):
         def read(url,**kwargs):
             return page(url,{NEW:'会議録（速報版）','https://unrelated.example/':'速報版'}) if url==CURRENT else page(url,{NEW+'1.pdf':LABEL})
@@ -76,6 +84,22 @@ class Routes(TestCase):
         with patch.object(network.tokyo,'finals',return_value=[]) as search:
             network.Provider('13111',[draft,dict(DRAFT,edition='正式版')]).finals([2026])
             search.assert_called_once_with('13111',[2026],[draft])
+
+    def test_http_exception_binds_source_url_and_exact_text(self):
+        import json
+        from tools.pack_meeting_library import generate
+        row=dict(DRAFT,body='収録済みの本文',speeches=1,id='1234567890abcdef',
+                 source='http://town.example/list',url='http://town.example/record.pdf')
+        root=Path(self.enterContext(TemporaryDirectory()))
+        def run(data,approved=None):
+            generate('01234',[json.dumps(data)],root,reviewed_http=approved)
+        key=('01234',row['source'],row['url'])
+        proof={key:network.sha256(row['body'].encode()).hexdigest()}
+        with self.assertRaises(ValueError):run(row)
+        with self.assertRaises(ValueError):run(dict(row,body='未照合'),proof)
+        with self.assertRaises(ValueError):run(dict(row,url='http://other.example/a.pdf'),proof)
+        run(row,proof)
+        self.assertTrue((root/'01234/catalog.js').is_file())
 
     def test_published_supplement(self):
         root=network.ROOT

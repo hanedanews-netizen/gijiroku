@@ -16,7 +16,13 @@ def sha(buf):
     return hashlib.sha256(buf).hexdigest()[:16]
 
 
-def generate(c, source, stage, level=12):
+def generate(c, source, stage, level=12, *, reviewed_http=None):
+    """Pack existing text without fetching anything.
+
+    For an official listing still on HTTP, require an explicit per-record
+    review of the source, link and UTF-8 text digest. Never infer approval
+    of other files on the same host.
+    """
     if not re.fullmatch(r'[0-9]{5}', c):
         raise ValueError('council code')
     groups = collections.defaultdict(list)
@@ -29,8 +35,16 @@ def generate(c, source, stage, level=12):
             raise ValueError(r['id'])
         if not body.strip() or '�' in body:
             raise ValueError('missing text or decoding error')
-        if any(urlsplit(r[k]).scheme!='https' for k in ('source','url')):
-            raise ValueError('expected HTTPS')
+        origin,link=(urlsplit(r[k]) for k in ('source','url'))
+        if any(not u.hostname or u.username is not None or u.scheme not in ('http','https')
+               for u in (origin,link)):
+            raise ValueError('invalid URL')
+        if 'http' in (origin.scheme,link.scheme):
+            reviewed=(reviewed_http or {}).get((c,r['source'],r['url']))
+            if (origin.netloc!=link.netloc or origin.scheme!='http'
+                    or not link.path.lower().endswith('.pdf') or
+                    reviewed!=hashlib.sha256(body.encode('utf-8')).hexdigest()):
+                raise ValueError('expected HTTPS or separately verified public PDF')
         ids.add(r['id'])
         urls.add(r['url'])
         r['size'] = len(body)

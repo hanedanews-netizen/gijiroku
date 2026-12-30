@@ -22,12 +22,14 @@ _FIELDS = {
 }
 
 
-def _public_catalog(rows):
+SUPPLEMENT_EDITIONS={'委員会会議記録','一般質問・答弁','一般質問（掲載用）','正式版未確認','一般質問全文'}
+
+def _public_catalog(rows, supplement=False):
     records = []
     seen = set()
     for row in rows:
         record = {key: row[key] for key in (*_FIELDS, 'pack') if key in row}
-        if record['edition'] not in ('速報版', '正式版'):
+        if record['edition'] not in (SUPPLEMENT_EDITIONS | {'正式版'} if supplement else {'速報版','正式版'}):
             raise ValueError('版が不明です')
         if record['id'] in seen or not record['id']:
             raise ValueError('資料IDが未設定または重複しています')
@@ -95,12 +97,12 @@ async function fetchPack(path){
 """
 
 
-def render(root: Path, code: str, name: str, rows: list[dict], *, supplement=False) -> str:
+def render(root: Path, code: str, name: str, rows: list[dict], *, supplement=False, notice='') -> str:
     """Return HTML for <code>/bulletins.html, leaving the source tree untouched."""
     if not re.fullmatch('[0-9]{5}', code):
         raise ValueError('自治体コードが不正です')
     council = escape(name if name.endswith('議会') else name + '議会')
-    records = _public_catalog(rows)
+    records = _public_catalog(rows,supplement)
     data = _compressed(json.dumps(records, ensure_ascii=False, separators=(',', ':')).encode())
     csv_data = _compressed(_csv(records))
     digests = {}
@@ -108,6 +110,11 @@ def render(root: Path, code: str, name: str, rows: list[dict], *, supplement=Fal
         file = root / code / 'data' / filename
         digests[filename] = sha256(file.read_bytes()).hexdigest() if file.is_file() else ''
     script = _asset(root, 'meeting-library.js').replace('市議会の速報一覧', '議会の速報一覧')
+    if supplement:
+        # Supplemental material may be partial or of unknown editorial status.
+        # The data table and reader must agree on its label.
+        script=script.replace("if(!draft&&m.edition!=='正式版')return null;", "if(!m.edition)return null;")
+        script=script.replace("label.textContent=draft?'速報版（校正前）':'正式版';","label.textContent=m.edition;")
     link = next((m.get('source') for m in records if m.get('source') and m['source'] != m['url']), '')
     origin = (f'<a href="{escape(link)}" rel="noopener noreferrer" target="_blank">掲載元を開く ↗</a>'
               if link else '')
@@ -174,13 +181,14 @@ const digests={json.dumps(digests)};
 """
 
     if supplement:
-        if any(row.get('promoted') or row['edition']!='正式版' for row in records):
+        if not records or any(row.get('promoted') for row in records):
             raise ValueError('追加収録分には速報版・移行履歴を含めません')
         page=page.replace('会議録の速報版と正式版','追加収録した会議録')
         start=page.index('<p>このページでは')
         end=page.index('<p>空白で区切ると',start)
         period=records[-1]['date']+' ～ '+records[0]['date'] if len(records)>1 else records[0]['date']
-        page=page[:start]+f"""<p>追加収録した会議録の本文を検索できます。開催日は {period} です。複数日分をまとめた資料は初日を表示しています。掲載期間中でも未収録の会議があります。</p>
+        intro=escape(notice) if notice else '追加収録した会議録の本文を検索できます。複数日分をまとめた資料は初日を表示しています。'
+        page=page[:start]+f"""<p>{intro}</p><p>収録資料の日付　{period}。期間中でも未収録の会議があります。</p>
 <p class="lead" id="summary"></p>
 """+page[end:]
         page=page.replace('開催日別 ','資料 ')

@@ -124,7 +124,7 @@ def inspect(root,now,force=False):
     return dict(plans=results,errors=errors,daily=record)
 
 
-def build_one(root,code,entry,rows,bodies,*,supplement=False):
+def build_one(root,code,entry,rows,bodies,*,supplement=False,reviewed_http=None):
     from . import viewer
     from tools.pack_meeting_library import generate
     dest=root/code
@@ -144,7 +144,7 @@ def build_one(root,code,entry,rows,bodies,*,supplement=False):
                 yield json.dumps(dict(r,body=body),ensure_ascii=False)
         with tempfile.TemporaryDirectory() as temp:
             stage=Path(temp)
-            generate(code,source(),stage,level=10)
+            generate(code,source(),stage,level=10,reviewed_http=reviewed_http if supplement else None)
             index=json.loads((stage/code/'catalog.js').read_text()[15:-2])
             packed={r['id']:r['pack'] for r in index}
             for file in (stage/code/'data').glob('*.bin'):
@@ -157,7 +157,7 @@ def build_one(root,code,entry,rows,bodies,*,supplement=False):
                 raise ValueError('incomplete search pack')
             if any(group[k]!=bodies[k] for k in group.keys() & bodies.keys()):
                 raise ValueError('stale search pack')
-    page=viewer.render(root,code,entry['name'],rows,supplement=supplement)
+    page=viewer.render(root,code,entry['name'],rows,supplement=supplement,notice=entry.get('additionNote',''))
     (dest/('minutes.html' if supplement else 'bulletins.html')).write_text(page)
 
 

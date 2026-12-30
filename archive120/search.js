@@ -4,11 +4,15 @@ const cache=new Map(),dialog=$('dialog');
 const fold=s=>s.normalize('NFKC').replace(/[\s\u200b]+/g,'').toLowerCase();
 const number=n=>n.toLocaleString('ja');
 let serial=0,results=[],terms=[],offset=0,marks=[],current=0;
-document.title='会議録を探す｜全文検索対象 '+number(catalog.length)+'議会';
-$('h1').textContent=number(catalog.length)+'議会の会議録を探す';
-$('#c').options[0].textContent='全'+number(catalog.length)+'議会';
+function updateHeading(council){
+ const name=council?.[2]||'地方議会';
+ document.title=$('h1').textContent=name+'の会議録を探す';
+ const counts=council?council.slice(4):catalog.flatMap(row=>row.slice(4));
+ const scope=council?'この議会':'全'+number(catalog.length)+'議会';
+ $('#total').textContent=scope+'の収録資料 '+number(counts.reduce((a,b)=>a+b,0))+' 件　｜　一部の年・会議は未収録です';
+}
 $('a[href="収録点検.csv"]').textContent=number(catalog.length*5)+'区分の点検 CSV';
-$('#total').textContent='収録 '+number(catalog.reduce((s,r)=>s+r.slice(4).reduce((a,b)=>a+b,0),0))+' 資料　｜　一部の年・会議は未収録です';
+updateHeading();
 const displayTitle=title=>title.replace(/([［[(（])\s*(Word|PDF|docx?)\s*$/iu,(_,open,format)=>'（'+format+'）');
 let displayed=[];
 function groupMatches(rows){
@@ -23,7 +27,7 @@ function groupMatches(rows){
  return items;
 }
 const covered=catalog.reduce((s,r)=>s+r.slice(4).filter(Boolean).length,0);
-$('#span').textContent='2021～2025年の'+number(catalog.length*5)+'区分中、'+covered+'区分に本文あり。未収録は'+(catalog.length*5-covered)+'区分です。各年の収録範囲は下の一覧をご覧ください。';
+$('#span').textContent='全収録議会の状況　2021～2025年の'+number(catalog.length*5)+'区分中、'+covered+'区分に本文あり。未収録は'+(catalog.length*5-covered)+'区分です。各年の収録範囲は下の一覧をご覧ください。';
 for(const [code,pref,name,url,...counts] of catalog){
  $('#c').add(new Option(pref+' '+name,code));
  const tr=el('tr',''),b=el('button',name),td=el('td',''),a=el('a','公式');
@@ -142,6 +146,7 @@ function show(){
 async function search(){
  const id=++serial,code=$('#c').value,y=Number($('#y').value),bar=$('progress');
  const list=catalog.filter(r=>!code||r[0]===code);
+ updateHeading(code?list[0]:null);
  terms=[...new Set($('#q').value.split(/\s+/).map(fold).filter(Boolean))];
  results=[];offset=0;$('#results').replaceChildren();$('#more').hidden=true;
  bar.max=list.length;bar.value=0;bar.hidden=false;

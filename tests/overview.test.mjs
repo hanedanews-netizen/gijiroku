@@ -55,3 +55,15 @@ test('特別区の公式検索と当サイトの全文検索を区別する',()=
   assert.match(entry,/公式検索の掲載期間/);
  }
 });
+test('会議録検索の見出しとタブ名は選択中の議会名に合わせ、全体表示に戻せる',()=>{
+ const src=read('archive120/search.js');
+ const items={h1:{},'#total':{}},catalog=[['01303','北海道','当別町議会','',1,2],['01331','北海道','松前町議会','',4,5]];
+ const ctx=vm.createContext({catalog,document:{},$:s=>items[s],number:String});
+ vm.runInContext(src.slice(src.indexOf('function updateHeading('),src.indexOf("$('a[href=")),ctx);
+ for(const [row,name,count] of [[catalog[0],'当別町議会',3],[catalog[1],'松前町議会',9],[null,'地方議会',12]]){
+  ctx.updateHeading(row);
+  assert.equal(items.h1.textContent,name+'の会議録を探す');
+  assert.equal(ctx.document.title,items.h1.textContent);
+  assert.ok(items['#total'].textContent.includes(' '+count+' 件'));
+ }
+});

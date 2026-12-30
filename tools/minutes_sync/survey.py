@@ -57,7 +57,7 @@ def read(url,*,redirects=5):
     for el in doc.xpath('//script|//style|//noscript'):el.drop_tree()
     title=' '.join(doc.xpath('//title/text()'))[:128]
     text=compact(doc.text_content())
-    if len(text)<15 or re.search(r'404NotFound|ページが見つかりません|アクセスが拒否され|Justamoment|アクセス制限中',compact(title)):
+    if len(text)<15 or re.search(r'404NotFound|ページが見つかりません|アクセスが拒否され|Justamoment|アクセス制限中|一時的にアクセスできません|メンテナンス中',compact(title)):
         item['error']='empty or error page'
     links={}
     for a in doc.xpath('//a[@href]|//area[@href]|//iframe[@src]|//frame[@src]'):

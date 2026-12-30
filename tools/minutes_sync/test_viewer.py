@@ -71,6 +71,20 @@ class BulletinPage(unittest.TestCase):
         with self.assertRaises(ValueError):
             render(ROOT, '13111', '大田区', [DRAFT, DRAFT])
 
+    def test_supplement_does_not_mislabel_other_material_as_final(self):
+        for label in ('一般質問・答弁','一般質問（掲載用）','一般質問全文','正式版未確認'):
+            row=dict(DRAFT,edition=label,title='会議の公開資料')
+            page=render(ROOT,'01454','甲町議会',[row],supplement=True,notice='一般質問のみ <sample>')
+            rows,ledger=decode(page)
+            self.assertEqual(rows[0]['edition'],label)
+            self.assertEqual(ledger[0]['版'],label)
+            self.assertIn('一般質問のみ &lt;sample&gt;',page)
+            self.assertIn("label.textContent=m.edition;",page)
+            with self.assertRaises(ValueError):
+                render(ROOT,'01454','甲町議会',[row])
+        with self.assertRaises(ValueError):
+            render(ROOT,'01454','甲町議会',[DRAFT],supplement=True)
+
     def test_existing_body_hash_and_retry(self):
         row = json.loads((ROOT/'13204/catalog.js').read_text(encoding='utf8').split('=',1)[1].strip().rstrip(';'))[0]
         page = render(ROOT, '13204', '三鷹市議会', [dict(row, edition='速報版')])
