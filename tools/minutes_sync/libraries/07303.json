@@ -1074,8 +1074,8 @@
   }
  ],
  "state": {
-  "dailyFailures": 0,
-  "lastDaily": "2026-12-29T22:06:59+09:00",
+  "dailyFailures": 1,
+  "lastDaily": "2026-12-31T03:31:29+09:00",
   "records": {
    "078702695aa290fc": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
@@ -1305,8 +1305,8 @@
     "meetingDate": "2026-07-15",
     "meetingType": "本会議・臨時会",
     "meta": {
-     "etag": "",
-     "last_modified": "",
+     "etag": "\"3354b-66295bc493000\"",
+     "last_modified": "Mon, 14 Dec 2026 10:45:08 GMT",
      "sha256": "ed5fdaedbdafb401d95b625b2d8117431e728227d1feaa56f69c4de50dbc4f6a",
      "url": "https://www.town.kunimi.fukushima.jp/uploaded/attachment/16064.pdf"
     }

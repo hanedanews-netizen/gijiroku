@@ -275,11 +275,14 @@
  ],
  "state": {
   "dailyFailures": 0,
-  "lastDaily": "2026-12-29T22:06:59+09:00",
+  "formalCheckedCount": 17,
+  "lastDaily": "2026-12-31T03:31:29+09:00",
+  "lastFormalCheck": "2026-12-31T03:31:29+09:00",
   "records": {
    "08ed4cb0b02646c1": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -289,8 +292,8 @@
     "meetingDate": "2025-11-05",
     "meetingType": "本会議・臨時会",
     "meta": {
-     "etag": "",
-     "last_modified": "",
+     "etag": "\"74759d83\"",
+     "last_modified": "Thu, 14 May 2026 08:16:45 GMT",
      "sha256": "21be3208d0b18ba2e28a4bbde3eccaaf2b37994fbfec89cb7f63cf0a83fd70aa",
      "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171731.pdf"
     }
@@ -298,6 +301,7 @@
    "0a9fc833e5566c20": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -307,8 +311,8 @@
     "meetingDate": "2025-09-09",
     "meetingType": "本会議・定例会",
     "meta": {
-     "etag": "",
-     "last_modified": "",
+     "etag": "\"70ea1722\"",
+     "last_modified": "Thu, 14 May 2026 08:16:45 GMT",
      "sha256": "7528a9709a6b4db1f0b89de0fb6649d8e120d594e7ae508036244a1e5c8aaaad",
      "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171747.pdf"
     }
@@ -316,6 +320,7 @@
    "224c1d81e9c7a08d": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -325,8 +330,8 @@
     "meetingDate": "2025-03-06",
     "meetingType": "本会議・定例会",
     "meta": {
-     "etag": "",
-     "last_modified": "",
+     "etag": "\"77069c6b\"",
+     "last_modified": "Thu, 14 May 2026 08:16:45 GMT",
      "sha256": "b0f88664426d31676e91178fd6352dca51e3284e586832bbf1e87be14bd9bc8e",
      "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250516161214.pdf"
     }
@@ -334,6 +339,7 @@
    "342fc55a8504dd9c": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -343,8 +349,8 @@
     "meetingDate": "2025-09-11",
     "meetingType": "本会議・定例会",
     "meta": {
-     "etag": "",
-     "last_modified": "",
+     "etag": "\"68b2c4f3\"",
+     "last_modified": "Thu, 14 May 2026 08:16:45 GMT",
      "sha256": "f674fc1543010cffb5152d952196164c28d4399e58b9475604b7f271beb237bd",
      "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171817.pdf"
     }
@@ -352,6 +358,7 @@
    "3c44a51b95e13d89": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -361,8 +368,8 @@
     "meetingDate": "2025-12-12",
     "meetingType": "本会議・定例会",
     "meta": {
-     "etag": "",
-     "last_modified": "",
+     "etag": "\"732c39a1\"",
+     "last_modified": "Thu, 14 May 2026 08:16:45 GMT",
      "sha256": "c1cf56b71288ba8cf57431df0f6165f56e0dfef6f2bca0ffbfb93e68fe0fe6d4",
      "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171718.pdf"
     }
@@ -370,6 +377,7 @@
    "3d674f599963a5fb": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -379,8 +387,8 @@
     "meetingDate": "2025-01-28",
     "meetingType": "本会議・臨時会",
     "meta": {
-     "etag": "",
-     "last_modified": "",
+     "etag": "\"a10014a2\"",
+     "last_modified": "Thu, 14 May 2026 08:16:45 GMT",
      "sha256": "e8f760c4a6f63931d4446abbd2f0a21ca68a2493e06e4be5f515f2775bbc4815",
      "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250228163441.pdf"
     }
@@ -388,6 +396,7 @@
    "5247721cf2046f9b": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -397,8 +406,8 @@
     "meetingDate": "2025-06-17",
     "meetingType": "本会議・定例会",
     "meta": {
-     "etag": "",
-     "last_modified": "",
+     "etag": "\"5d75f96b\"",
+     "last_modified": "Thu, 14 May 2026 08:16:45 GMT",
      "sha256": "6e7f1ac6805ad1185cf2a12ebf87204a4308775bf12d9e0f41818bb2410fa338",
      "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250728145405.pdf"
     }
@@ -406,6 +415,7 @@
    "5595a35ee521b59c": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -416,7 +426,7 @@
     "meetingType": "本会議・定例会",
     "meta": {
      "etag": "",
-     "last_modified": "",
+     "last_modified": "Thu, 14 May 2026 08:16:45 GMT",
      "sha256": "a7803d606269c05deedf503c7b25b6ffb68b74ab927cebe2f796cd25067fdac5",
      "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250516161248.pdf"
     }
@@ -424,6 +434,7 @@
    "60f615d1366a1ac7": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -433,8 +444,8 @@
     "meetingDate": "2025-12-09",
     "meetingType": "本会議・定例会",
     "meta": {
-     "etag": "",
-     "last_modified": "",
+     "etag": "\"4a39715a\"",
+     "last_modified": "Thu, 14 May 2026 08:16:45 GMT",
      "sha256": "c497084ecce30b3e94808dc32d1befa5f54a510e9e3a7160588e040c4356df3c",
      "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171630.pdf"
     }
@@ -442,6 +453,7 @@
    "6f190d82583c3435": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -451,8 +463,8 @@
     "meetingDate": "2025-03-12",
     "meetingType": "本会議・定例会",
     "meta": {
-     "etag": "",
-     "last_modified": "",
+     "etag": "\"76cd54b0\"",
+     "last_modified": "Thu, 14 May 2026 08:16:45 GMT",
      "sha256": "3f766e7b2828a1d643b0fee7827b0a7509680e5f04ed38d00ced520c087ab113",
      "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250516161303.pdf"
     }
@@ -460,6 +472,7 @@
    "b690ab394340caa5": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -469,8 +482,8 @@
     "meetingDate": "2025-06-19",
     "meetingType": "本会議・定例会",
     "meta": {
-     "etag": "",
-     "last_modified": "",
+     "etag": "\"da6fc93c\"",
+     "last_modified": "Thu, 14 May 2026 08:16:45 GMT",
      "sha256": "1d83e83df07dce33f20a3a8f2630b50a84334dc0e50b59c1c9587eec9fbf9b97",
      "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250728145438.pdf"
     }
@@ -478,6 +491,7 @@
    "c0216af8b8f278db": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -487,8 +501,8 @@
     "meetingDate": "2025-03-07",
     "meetingType": "本会議・定例会",
     "meta": {
-     "etag": "",
-     "last_modified": "",
+     "etag": "\"998f1306\"",
+     "last_modified": "Thu, 14 May 2026 08:16:45 GMT",
      "sha256": "09dacda3b0191705baed8e8bd382934a56b5d7a5034f26041dba5e7171df9791",
      "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250516161232.pdf"
     }
@@ -496,6 +510,7 @@
    "c1b79bf09c504d08": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -505,8 +520,8 @@
     "meetingDate": "2025-05-23",
     "meetingType": "本会議・臨時会",
     "meta": {
-     "etag": "",
-     "last_modified": "",
+     "etag": "\"50c0a412\"",
+     "last_modified": "Thu, 14 May 2026 08:16:45 GMT",
      "sha256": "546dd0b67b5a5f39e7ac15b2ac1134ca20ce26109a1f4ba454daefc79a2663c4",
      "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250616100340.pdf"
     }
@@ -514,6 +529,7 @@
    "c2da92e882220be9": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -523,8 +539,8 @@
     "meetingDate": "2025-12-10",
     "meetingType": "本会議・定例会",
     "meta": {
-     "etag": "",
-     "last_modified": "",
+     "etag": "\"01e8f6eb\"",
+     "last_modified": "Thu, 14 May 2026 08:16:45 GMT",
      "sha256": "0c96d28e4bc4ee707e3c465fb1cc7d5c3a466e205c57023abe199e6b038a7cc4",
      "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171647.pdf"
     }
@@ -532,6 +548,7 @@
    "d4f59b27f9b5ecd2": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -541,8 +558,8 @@
     "meetingDate": "2025-06-18",
     "meetingType": "本会議・定例会",
     "meta": {
-     "etag": "",
-     "last_modified": "",
+     "etag": "\"c4bcc964\"",
+     "last_modified": "Thu, 14 May 2026 08:16:45 GMT",
      "sha256": "02e72befcad11229792e017e1d69ef2e261927e2aabea65285059ab54b7e9c4a",
      "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20250728145421.pdf"
     }
@@ -550,6 +567,7 @@
    "de2249b7fcc2dcc5": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -559,8 +577,8 @@
     "meetingDate": "2025-12-11",
     "meetingType": "本会議・定例会",
     "meta": {
-     "etag": "",
-     "last_modified": "",
+     "etag": "\"64617cf8\"",
+     "last_modified": "Thu, 14 May 2026 08:16:45 GMT",
      "sha256": "e3dd042801608b573bbbd87c467d734ea940778c42358b090c0abba3a00b15bf",
      "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171702.pdf"
     }
@@ -568,6 +586,7 @@
    "de72e053f6e4ba89": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -578,7 +597,7 @@
     "meetingType": "本会議・定例会",
     "meta": {
      "etag": "",
-     "last_modified": "",
+     "last_modified": "Thu, 14 May 2026 08:16:45 GMT",
      "sha256": "fcb9209ff111f67e8868d4d4160750d1e9866f85ac6089ec120425742846203c",
      "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171802.pdf"
     }

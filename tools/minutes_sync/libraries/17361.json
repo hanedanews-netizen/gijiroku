@@ -19,11 +19,14 @@
  ],
  "state": {
   "dailyFailures": 0,
-  "lastDaily": "2026-12-29T22:06:59+09:00",
+  "formalCheckedCount": 1,
+  "lastDaily": "2026-12-31T03:31:29+09:00",
+  "lastFormalCheck": "2026-12-31T03:31:29+09:00",
   "records": {
    "269643244bbbd3b3": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
+    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -34,7 +37,7 @@
     "meetingType": "本会議",
     "meta": {
      "etag": "",
-     "last_modified": "",
+     "last_modified": "Fri, 25 Dec 2026 07:30:07 GMT",
      "sha256": "e4a66ea45de3f24ee8c81b734889967eea28a71e2673b6a9dc8bf5676aa8b515",
      "url": "https://www.town.tsubata.lg.jp/uploaded/attachment/8584.pdf"
     }
