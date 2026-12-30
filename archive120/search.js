@@ -1,3 +1,4 @@
+import {cleanPages,blocks,excerpt} from './layout.mjs?v=1';
 'use strict';
 const $=s=>document.querySelector(s),el=(tag,text)=>{const a=document.createElement(tag);a.textContent=text;return a};
 const cache=new Map(),dialog=$('dialog');
@@ -40,7 +41,7 @@ async function loadPack(code){
  const response=await fetch(code+'.bin');
  if(!response.ok)throw Error(code);
  const body=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text();
- return JSON.parse(body).map(([year,title,kind,url,body])=>({year,title,kind,url,body}));
+ return JSON.parse(body).map(([year,title,kind,url,body])=>({year,title,kind,url,body:cleanPages(body)}));
 }
 function load(code){
  if(!cache.has(code)){
@@ -99,28 +100,62 @@ function openDoc(d){
   variants.append(link,document.createElement('br'));flagSource(link);
  }
  const body=$('#body');body.replaceChildren();
+ for(const block of blocks(d.body)){
+  if(!block.rows){body.append(block.text);continue}
+  const table=el('table',''),width=Math.max(...block.rows.map(r=>r.length));
+  block.rows.forEach((row,i)=>{
+   const tr=table.insertRow();
+   for(const value of row){
+    const cell=el(block.header&&i===0?'th':'td',value);
+    if(row.length===1)cell.colSpan=width;
+    tr.append(cell);
+   }
+  });
+  body.append(table);
+ }
+ marks=[];
  if(terms.length){
-  // Keep the line breaks in the source while mapping normalized matches back to it.
-  let line='',starts=[],ends=[];
-  for(let j=0;j<d.body.length;){
-   const ch=String.fromCodePoint(d.body.codePointAt(j)),part=fold(ch);
-   for(let k=0;k<part.length;k++){starts.push(j);ends.push(j+ch.length)}
-   line+=part;j+=ch.length;
+  // Match the searchable text across node boundaries, keeping one navigation
+  // target per hit even when it spans multiple table cells.
+  const walker=document.createTreeWalker(body,NodeFilter.SHOW_TEXT),nodes=[];
+  let line='';
+  while(walker.nextNode()){
+   const node=walker.currentNode,base=line.length,starts=[],ends=[];
+   let pos=0;
+   for(const ch of node.data){
+    const part=fold(ch);
+    for(let k=0;k<part.length;k++){starts.push(pos);ends.push(pos+ch.length)}
+    pos+=ch.length;line+=part;
+   }
+   nodes.push({node,base,starts,ends});
   }
-  if(line===d.flat){
-   let at=0;const spans=[];
-   for(const w of terms){
-    for(let z=line.indexOf(w);z>=0;z=line.indexOf(w,z+w.length))spans.push([starts[z],ends[z+w.length-1]]);
+  const spans=[];
+  for(const w of terms){
+   for(let z=line.indexOf(w);z>=0;z=line.indexOf(w,z+w.length))spans.push([z,z+w.length]);
+  }
+  spans.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);
+  let index=0,last=0;
+  for(const {node,base,starts,ends} of nodes){
+   const end=base+starts.length,frag=document.createDocumentFragment();
+   let at=0;
+   while(index<spans.length&&spans[index][0]<end){
+    const [l,r]=spans[index];
+    if(l<last||r<=base){index++;continue}
+    const start=starts[Math.max(0,l-base)],stop=ends[Math.min(r,end)-base-1];
+    if(start>=at){
+     const mark=el('mark',node.data.slice(start,stop));
+     frag.append(node.data.slice(at,start),mark);
+     if(l>=base)marks.push(mark);
+     at=stop;
+    }
+    if(r>end)break;
+    last=r;index++;
    }
-   for(const [l,r] of spans.sort((a,b)=>a[0]-b[0]||b[1]-a[1])){
-    if(l<at)continue;
-    body.append(d.body.slice(at,l),el('mark',d.body.slice(l,r)));at=r;
-   }
-   body.append(d.body.slice(at));
-  }else highlight(body,d.flat,terms);
- }else body.textContent=d.body;
+   if(at){frag.append(node.data.slice(at));node.replaceWith(frag)}
+  }
+ }
  fitRules(body);
- marks=[...body.querySelectorAll('mark')];current=0;
+ current=0;
  $('#prev').hidden=$('#next').hidden=!marks.length;$('#pos').textContent='';
  dialog.showModal();dialog.scrollTop=0;move(0);
 }
@@ -136,7 +171,7 @@ function show(){
   };
   const z=d.z;
   if(terms.length)highlight(p,(z?'…':'')+d.preview+'…',terms);
-  else p.textContent=d.preview+'…';
+  else p.textContent=excerpt(d.preview)+'…';
   if(d.alternates?.length)a.append(el('small','同じ本文の原典 '+(1+d.alternates.length)+'件　'));
   fitRules(p);
   a.append(el('small',d.label+'　'+number(d.len)+'文字'),el('br',''),b,p);$('#results').append(a);
