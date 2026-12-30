@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   sync:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (vars.HDI_STOP == '' || vars.HDI_STOP == '0' || vars.HDI_STOP == 'false')
     runs-on: ubuntu-latest
     timeout-minutes: 100
     env:
@@ -38,7 +38,7 @@ jobs:
       - name: Load the public search files and test the importer
         if: steps.probe.outputs.needed == 'true'
         run: |
-          git sparse-checkout set --no-cone '/tools/minutes_sync/' '/tools/pack_meeting_library.py' '/[0-9][0-9][0-9][0-9][0-9]/bulletins.html' '/[0-9][0-9][0-9][0-9][0-9]/minutes.html' '/[0-9][0-9][0-9][0-9][0-9]/data/' '/13204/' '/13208/' '/13220/catalog.js' '/index.html' '/assets/' '/tests/meeting-library.test.mjs'
+          git sparse-checkout set --no-cone '/tools/minutes_sync/' '/tools/pack_meeting_library.py' '/[0-9][0-9][0-9][0-9][0-9]/bulletins.html' '/[0-9][0-9][0-9][0-9][0-9]/minutes.html' '/[0-9][0-9][0-9][0-9][0-9]/data/' '/13204/' '/13208/' '/13220/catalog.js' '/index.html' '/release.json' '/assets/' '/tests/meeting-library.test.mjs'
           python3 -m pip install --disable-pip-version-check zstandard==0.25.0
           python3 -m unittest discover -s tools/minutes_sync
           sha256sum --quiet -c assets/meeting-library.sha256
@@ -54,6 +54,17 @@ jobs:
           for page in [0-9][0-9][0-9][0-9][0-9]/bulletins.html; do
             git add -- "$page" "${page%/*}/data"
           done
+          # Fingerprint only the validated public data. Never grant approval here.
+          if ! git diff --cached --quiet -- assets/meeting-library.sha256; then
+            set -euo pipefail
+            test ! -L release.json
+            test -f release.json
+            git show :assets/meeting-library.sha256 | sha256sum | cut -d' ' -f1 > "$RUNNER_TEMP/public-data.sha256"
+            digest=$(cat "$RUNNER_TEMP/public-data.sha256")
+            [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
+            printf '{"approval":false,"schema":"hdi-pages-observation/1","scope":"minutes","sha256":"%s"}\n' "$digest" > release.json
+            git add -- release.json
+          fi
           if ! git diff --cached --quiet; then
             base=$(git rev-parse HEAD)
             if ! git diff --cached --quiet -- ':!tools/'; then
