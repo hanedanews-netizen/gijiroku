@@ -1,0 +1,8 @@
+#!/bin/bash
+# Run at repository root using Node 24. One JSON line per record, including
+# source id, page / line / table diagnostics and the original text digest.
+set -euo pipefail
+shopt -s nullglob
+files=(archive120/?????.bin ?????/data/*.bin ?????/20??.bin ?????/catalogue.json ?????/archive/index.json years/*/????????????????????.bin)
+test "${#files[@]}" -gt 0
+printf '%s\n' "${files[@]}" | sort | xargs -n12 -P "${JOBS:-3}" node tools/check-layout.mjs

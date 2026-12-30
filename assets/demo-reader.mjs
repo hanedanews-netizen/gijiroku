@@ -1,3 +1,4 @@
+import {cleanPages,appendLayout} from './minutes-layout.mjs?v=2';
 import {setupTables,insertTables} from './table-layout.mjs?demo=26';
 import {readingFlow} from './reading-flow.mjs?v=1';
 import './seat-identity.js?v=20261226-seat4';
@@ -60,9 +61,12 @@ export function mountReader(m,body,controls){
  function range(start,end,kind='unknown'){
   const span=el('span',null,'hdi-reader-source');span.dataset.sourceChunk='1';let at=start;
   // Preserve original offsets for the correction exercise and raw mode.
-  if(mode!=='raw'&&!validDiffs.length&&kind!=='procedure'){
+  if(mode!=='raw'&&!validDiffs.length){
    const flow=value=>readingFlow(value,kind==='speech');
-   if(!insertTables(tableState,span,start,end,text,flow))span.textContent=flow(text.slice(start,end));return span;
+   if(kind!=='procedure'&&insertTables(tableState,span,start,end,text,flow))return span;
+   const value=text.slice(start,end);
+   appendLayout(span,kind==='speech'?flow(value):cleanPages(value));
+   return span;
   }
   for(const d of validDiffs){
    const zero=d.start===d.end;

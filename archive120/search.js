@@ -1,4 +1,4 @@
-import {cleanPages,blocks,excerpt} from './layout.mjs?v=1';
+import {cleanPages,appendLayout,excerpt} from '../assets/minutes-layout.mjs?v=2';
 'use strict';
 const $=s=>document.querySelector(s),el=(tag,text)=>{const a=document.createElement(tag);a.textContent=text;return a};
 const cache=new Map(),dialog=$('dialog');
@@ -100,19 +100,7 @@ function openDoc(d){
   variants.append(link,document.createElement('br'));flagSource(link);
  }
  const body=$('#body');body.replaceChildren();
- for(const block of blocks(d.body)){
-  if(!block.rows){body.append(block.text);continue}
-  const table=el('table',''),width=Math.max(...block.rows.map(r=>r.length));
-  block.rows.forEach((row,i)=>{
-   const tr=table.insertRow();
-   for(const value of row){
-    const cell=el(block.header&&i===0?'th':'td',value);
-    if(row.length===1)cell.colSpan=width;
-    tr.append(cell);
-   }
-  });
-  body.append(table);
- }
+ appendLayout(body,d.body);
  marks=[];
  if(terms.length){
   // Match the searchable text across node boundaries, keeping one navigation

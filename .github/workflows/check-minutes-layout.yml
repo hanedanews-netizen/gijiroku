@@ -1,0 +1,23 @@
+name: Minutes layout regression
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  reader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: python3 tools/build-minutes-layout.py --check
+      - run: node --test tests/archive-layout.test.mjs tests/page-normalizer.test.mjs
+      - run: python3 -m pip install playwright && python3 -m playwright install chromium
+      - run: python3 tests/check_minutes_reader.py
+      - name: Verify all local records retain text order and inventory coverage
+        run: |
+          bash tools/check-layout.sh > "$RUNNER_TEMP/quality.jsonl"
+          python3 tools/layout-summary.py "$RUNNER_TEMP/quality.jsonl"
