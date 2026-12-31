@@ -20,13 +20,13 @@
  "state": {
   "dailyFailures": 0,
   "formalCheckedCount": 1,
-  "lastDaily": "2026-12-31T03:31:29+09:00",
-  "lastFormalCheck": "2026-12-31T03:31:29+09:00",
+  "lastDaily": "2027-01-01T03:51:57+09:00",
+  "lastFormalCheck": "2027-01-01T03:51:57+09:00",
   "records": {
    "269643244bbbd3b3": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
+    "lastFormalCheck": "2027-01-01T03:51:57+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",

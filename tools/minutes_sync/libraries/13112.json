@@ -228,13 +228,13 @@
  "state": {
   "dailyFailures": 0,
   "formalCheckedCount": 14,
-  "lastDaily": "2026-12-31T03:31:29+09:00",
-  "lastFormalCheck": "2026-12-31T03:31:29+09:00",
+  "lastDaily": "2027-01-01T03:51:57+09:00",
+  "lastFormalCheck": "2027-01-01T03:51:57+09:00",
   "records": {
    "2ff0218b1aabb11b": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
+    "lastFormalCheck": "2027-01-01T03:51:57+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -253,7 +253,7 @@
    "3493a9bb83051bcd": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
+    "lastFormalCheck": "2027-01-01T03:51:57+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -272,7 +272,7 @@
    "556ae97c70c8a4c8": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
+    "lastFormalCheck": "2027-01-01T03:51:57+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -291,7 +291,7 @@
    "65ce04bcb9039b7a": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
+    "lastFormalCheck": "2027-01-01T03:51:57+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -310,7 +310,7 @@
    "73fac9117eeb8c25": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
+    "lastFormalCheck": "2027-01-01T03:51:57+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -329,7 +329,7 @@
    "7f6f13a1d5dc2989": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
+    "lastFormalCheck": "2027-01-01T03:51:57+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -348,7 +348,7 @@
    "8c2aa79319c5d5c8": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
+    "lastFormalCheck": "2027-01-01T03:51:57+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -367,7 +367,7 @@
    "93ae4ddd11dfe77b": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
+    "lastFormalCheck": "2027-01-01T03:51:57+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -386,7 +386,7 @@
    "98163167ff44c36e": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
+    "lastFormalCheck": "2027-01-01T03:51:57+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -405,7 +405,7 @@
    "9bc2435e5f5b18bd": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
+    "lastFormalCheck": "2027-01-01T03:51:57+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -424,7 +424,7 @@
    "a1da71e7fe168200": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
+    "lastFormalCheck": "2027-01-01T03:51:57+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -443,7 +443,7 @@
    "a80b6efaf909a69c": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
+    "lastFormalCheck": "2027-01-01T03:51:57+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -462,7 +462,7 @@
    "c581da4a936c4bfe": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
+    "lastFormalCheck": "2027-01-01T03:51:57+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -481,7 +481,7 @@
    "e04e29f1c439041a": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2026-12-31T03:31:29+09:00",
+    "lastFormalCheck": "2027-01-01T03:51:57+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
