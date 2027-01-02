@@ -276,13 +276,13 @@
  "state": {
   "dailyFailures": 0,
   "formalCheckedCount": 17,
-  "lastDaily": "2027-01-02T03:54:15+09:00",
-  "lastFormalCheck": "2027-01-02T03:54:15+09:00",
+  "lastDaily": "2027-01-03T02:27:46+09:00",
+  "lastFormalCheck": "2027-01-03T02:27:46+09:00",
   "records": {
    "08ed4cb0b02646c1": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2027-01-02T03:54:15+09:00",
+    "lastFormalCheck": "2027-01-03T02:27:46+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -301,7 +301,7 @@
    "0a9fc833e5566c20": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2027-01-02T03:54:15+09:00",
+    "lastFormalCheck": "2027-01-03T02:27:46+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -320,7 +320,7 @@
    "224c1d81e9c7a08d": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2027-01-02T03:54:15+09:00",
+    "lastFormalCheck": "2027-01-03T02:27:46+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -339,7 +339,7 @@
    "342fc55a8504dd9c": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2027-01-02T03:54:15+09:00",
+    "lastFormalCheck": "2027-01-03T02:27:46+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -358,7 +358,7 @@
    "3c44a51b95e13d89": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2027-01-02T03:54:15+09:00",
+    "lastFormalCheck": "2027-01-03T02:27:46+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -377,7 +377,7 @@
    "3d674f599963a5fb": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2027-01-02T03:54:15+09:00",
+    "lastFormalCheck": "2027-01-03T02:27:46+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -396,7 +396,7 @@
    "5247721cf2046f9b": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2027-01-02T03:54:15+09:00",
+    "lastFormalCheck": "2027-01-03T02:27:46+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -415,7 +415,7 @@
    "5595a35ee521b59c": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2027-01-02T03:54:15+09:00",
+    "lastFormalCheck": "2027-01-03T02:27:46+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -434,7 +434,7 @@
    "60f615d1366a1ac7": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2027-01-02T03:54:15+09:00",
+    "lastFormalCheck": "2027-01-03T02:27:46+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -453,7 +453,7 @@
    "6f190d82583c3435": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2027-01-02T03:54:15+09:00",
+    "lastFormalCheck": "2027-01-03T02:27:46+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -472,7 +472,7 @@
    "b690ab394340caa5": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2027-01-02T03:54:15+09:00",
+    "lastFormalCheck": "2027-01-03T02:27:46+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -491,7 +491,7 @@
    "c0216af8b8f278db": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2027-01-02T03:54:15+09:00",
+    "lastFormalCheck": "2027-01-03T02:27:46+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -510,7 +510,7 @@
    "c1b79bf09c504d08": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2027-01-02T03:54:15+09:00",
+    "lastFormalCheck": "2027-01-03T02:27:46+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -529,7 +529,7 @@
    "c2da92e882220be9": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2027-01-02T03:54:15+09:00",
+    "lastFormalCheck": "2027-01-03T02:27:46+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -539,7 +539,7 @@
     "meetingDate": "2025-12-10",
     "meetingType": "本会議・定例会",
     "meta": {
-     "etag": "",
+     "etag": "\"01e8f6eb\"",
      "last_modified": "Thu, 14 May 2026 08:16:45 GMT",
      "sha256": "0c96d28e4bc4ee707e3c465fb1cc7d5c3a466e205c57023abe199e6b038a7cc4",
      "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00000100/00000185/20260312171647.pdf"
@@ -548,7 +548,7 @@
    "d4f59b27f9b5ecd2": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2027-01-02T03:54:15+09:00",
+    "lastFormalCheck": "2027-01-03T02:27:46+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -567,7 +567,7 @@
    "de2249b7fcc2dcc5": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2027-01-02T03:54:15+09:00",
+    "lastFormalCheck": "2027-01-03T02:27:46+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
@@ -586,7 +586,7 @@
    "de72e053f6e4ba89": {
     "acquiredAt": "2026-12-29T22:06:59+09:00",
     "firstSeen": "2026-12-29T22:06:59+09:00",
-    "lastFormalCheck": "2027-01-02T03:54:15+09:00",
+    "lastFormalCheck": "2027-01-03T02:27:46+09:00",
     "locations": [
      {
       "observed": "2026-12-29T22:06:59+09:00",
